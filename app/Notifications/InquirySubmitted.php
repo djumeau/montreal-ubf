@@ -35,8 +35,14 @@ class InquirySubmitted extends Notification
                 'name' => $this->inquiry->name,
             ]))
             ->greeting(__('contact.email_church_greeting'))
-            ->line(__('contact.email_church_from', ['name' => $this->inquiry->name, 'email' => $this->inquiry->email]))
-            ->line(__('contact.email_church_message', ['inquiry' => $this->inquiry->inquiry->label()]));
+            ->line(__('contact.email_church_from', ['name' => $this->inquiry->name, 'email' => $this->inquiry->email]));
+
+        // Approximate place, when it is known (estimated from the IP address, which isn't kept)
+        if ($place = $this->inquiry->location?->place_label) {
+            $mail->line(__('contact.email_church_location', ['place' => $place]));
+        }
+
+        $mail->line(__('contact.email_church_message', ['inquiry' => $this->inquiry->inquiry->label()]));
 
         // One paragraph per line of the message, so its line breaks are kept
         foreach (preg_split('/\R+/', trim($this->inquiry->message)) as $line) {

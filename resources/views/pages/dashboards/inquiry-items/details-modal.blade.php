@@ -46,6 +46,9 @@
                             </a>
                             <span x-show="inquiry.signedIn" class="text-xs italic">{{ __('dashboard/manage-inquiries/index.inquiry_signed_in') }}</span>
                             <span><i class="fa-regular fa-clock mr-1" aria-hidden="true"></i><span x-text="inquiry.sentAt"></span></span>
+                            <span x-show="inquiry.location" title="{{ __('dashboard/manage-inquiries/index.inquiry_location_hint') }}">
+                                <i class="fa-solid fa-location-dot mr-1" aria-hidden="true"></i><span x-text="inquiry.location"></span>
+                            </span>
                         </div>
 
                         <!-- The message, line breaks kept -->

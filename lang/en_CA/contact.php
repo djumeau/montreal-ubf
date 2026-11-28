@@ -32,6 +32,7 @@ return [
     "email_church_subject" => "New message: :inquiry (:name)",
     "email_church_greeting" => "New message from the contact page",
     "email_church_from" => "From: :name (:email)",
+    "email_church_location" => "Approximate location: :place (estimated from the IP address)",
     "email_church_message" => "Message (:inquiry):",
     "email_church_action" => "Manage Inquiries",
 
