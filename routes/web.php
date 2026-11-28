@@ -207,11 +207,11 @@ Route::middleware('auth')->group(function () {
 
 });
 
-// Route to clear cache and views altogether
+// Route to clear cache and views altogether (signed in only: log in first after a deploy)
 Route::get('/clear-all', function () {
     Artisan::call('optimize:clear');
     return 'All caches and compiled views have been cleared!';
-});
+})->middleware('auth');
 
 // Migration status (read-only): lists each migration as Ran / Pending
 Route::get('/migration-status', function () {
