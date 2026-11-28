@@ -2,8 +2,12 @@
 
 namespace App\Support\Analytics;
 
+use App\Models\AnalyticsDocumentEvent;
 use App\Models\AnalyticsPageView;
+use App\Models\BibleStudy;
+use App\Models\StudyAttachment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
@@ -39,6 +43,83 @@ class AnalyticsRecorder
         } catch (Throwable $exception) {
             report($exception);
         }
+    }
+
+    /**
+     * Count a Bible study document download (a PDF opened in a tab or a DOCX saved) once its access check passed and
+     * its file was found. Returns whether it counts, for the attachment's "views" counter.
+     *
+     * Not counted: Admin / Elder, bots, prefetches, HEAD requests, partial requests that don't start at the beginning
+     * of the file (PDF viewers fetching the rest), and the same visitor getting the same file again within
+     * config('analytics.dedup_minutes') (refreshes, retries). The analytics row is also left out when analytics is off
+     * or the browser sends Global Privacy Control; the "views" counter, which holds no personal data, still counts.
+     */
+    public function documentDownload(Request $request, StudyAttachment $attachment): bool
+    {
+        try {
+            if (!$request->isMethod('GET')
+                || $this->eligibility->isPrefetch($request)
+                || $this->eligibility->isBot($request->userAgent())
+                || $this->eligibility->isStaff($request->user())
+                || !self::startsAtBeginning($request)
+                || $this->isRepeat($request, $attachment)) {
+                return false;
+            }
+
+            if (config('analytics.enabled') && !$this->eligibility->optedOut($request)) {
+                $study = $attachment->bibleStudy;
+
+                AnalyticsDocumentEvent::create([
+                    'event_type' => AnalyticsDocumentEvent::DOWNLOAD,
+                    'study_attachment_id' => $attachment->id,
+                    'bible_study_id' => $study?->id,
+                    'document_name' => mb_substr($attachment->name_with_extension, 0, 191),
+                    'document_locale' => $attachment->locale,
+                    'document_type' => $attachment->type,
+                    'document_format' => $attachment->extension,
+                    'study_label' => $study ? self::studyLabel($study) : null,
+                    'viewer_role' => $request->user()?->role?->value,
+                ] + $this->visitorDetails($request));
+            }
+
+            return true;
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return true; // The download went ahead: the "views" counter counts it as before
+        }
+    }
+
+    /**
+     * Whether this visitor already got this file within the last config('analytics.dedup_minutes') minutes;
+     * if not, remembers that they just did. Keyed by a hash of the day's visitor key, not by the visitor.
+     */
+    private function isRepeat(Request $request, StudyAttachment $attachment): bool
+    {
+        $key = 'analytics:download:' . hash('sha256', $this->visitorKey->for($request) . '|' . $attachment->id);
+
+        return !Cache::store(config('analytics.cache_store'))
+            ->add($key, true, now()->addMinutes(config('analytics.dedup_minutes')));
+    }
+
+    /**
+     * No Range header, or one asking from the first byte ("bytes=0-"): the start of a download, not a later piece of it.
+     */
+    private static function startsAtBeginning(Request $request): bool
+    {
+        $range = $request->headers->get('Range');
+
+        return $range === null || preg_match('/^bytes=0-/i', trim($range)) === 1;
+    }
+
+    /**
+     * Short label kept with the download in case the study is deleted later, e.g. "Jn 1:1-18" (English abbreviation).
+     */
+    private static function studyLabel(BibleStudy $study): ?string
+    {
+        $label = trim(($study->book?->abbreviation_en ?? '') . ' ' . ($study->bible_passage ?? ''));
+
+        return $label !== '' ? mb_substr($label, 0, 191) : null;
     }
 
     /**
