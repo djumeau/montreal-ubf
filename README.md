@@ -126,13 +126,19 @@ Production runs on shared cPanel hosting with no SSH access:
 - `analytics:close-month`, daily at 00:30: summarizes each finished month, then deletes its detailed rows. It catches up by itself on missed days or months.
 - `analytics:update-geoip`, Wednesdays at 03:00: downloads the latest MaxMind GeoLite2 City database, only when MaxMind has a newer one.
 
-They need one cron job in cPanel → **Cron Jobs**, every 15 minutes (`*/15 * * * *`), running:
+They need one cron job in cPanel → **Cron Jobs**, with **Common Settings → Once Per Fifteen Minutes** (`*/15 * * * *`; a single number in Minute, e.g. `5`, would run it only once an hour and miss the task times). Command:
 
 ```
-/usr/local/bin/php /home/ACCOUNT/PATH-TO-SITE/artisan schedule:run >> /dev/null 2>&1
+cd /home/ACCOUNT/SITE-FOLDER && /opt/alt/php84/usr/bin/php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Replace `ACCOUNT` and `PATH-TO-SITE` with the site's folder (the one holding `artisan`). On HostPapa the PHP binary may be version-specific, e.g. `/usr/local/bin/ea-php84`; the PHP version shown in cPanel → **MultiPHP Manager** tells which. The task times fall on a quarter hour, so a 15-minute cron always reaches them.
+- `/home/ACCOUNT/SITE-FOLDER`: the folder holding `artisan` (the home directory is shown in cPanel's **General Information** panel).
+- `/opt/alt/php84/usr/bin/php`: the server runs CloudLinux, so cron jobs need its command-line PHP. `/usr/local/bin/ea-php84` and `/opt/cpanel/ea-php84/...` don't exist there, and the default `php` is a web (cgi-fcgi) build. Change `84` to follow the site's PHP version.
+- The task times fall on a quarter hour, so a 15-minute cron always reaches them.
+
+**Testing a change to the cron job**: temporarily send the output to a file instead of `/dev/null`, e.g. `>> /home/ACCOUNT/cron-test.log 2>&1`, set Minute to `*` (every minute), and read the file in File Manager. `No scheduled commands are ready to run.` means it works; "No such file or directory" means a wrong folder or PHP path. Then set Minute back to `*/15`, restore `/dev/null` and delete the file.
+
+**Checking it later**: the output isn't kept, but `storage/logs/laravel.log` gets an `Analytics: close-month` line each night at 00:30, and `Analytics: GeoLite2 database updated` when a newer database was installed (`storage/app/geoip/GeoLite2-City.mmdb.sha256` appears after the first update).
 
 ### Analytics
 
