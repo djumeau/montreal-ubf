@@ -11,7 +11,33 @@ return [
         "documents" => "Documents",
         "locations" => "Visitor Locations",
         "technology" => "Devices & Browsers",
+        "monthly" => "Monthly Summary",
+        "yearly" => "Yearly Summary",
     ],
+
+    // Monthly / Yearly Summary
+    "month" => "Month",
+    "year" => "Year",
+    "no_summary" => "No summary yet. Each month is summarized on the night after it ends; its summary then appears here.",
+    "summary_of" => "Summary of :month, made on :date. Details of a month are deleted once it is summarized, so only these totals remain.",
+    "year_of" => "{1} :year: 1 month summarized so far.|[2,*] :year: :count months summarized so far.",
+    "summary_hint" => "Summaries of finished months. The current month is in the other sections.",
+    "chart_traffic_monthly" => "Page views and visitors per month",
+    "chart_downloads_monthly" => "Downloads per month",
+
+    // CSV export
+    "export_csv" => "Download CSV",
+    "level" => "Level",
+    "place" => "Place",
+    "levels" => [
+        "country" => "Country",
+        "region" => "Region",
+        "city" => "City",
+    ],
+    "kind" => "Kind",
+    "value" => "Value",
+    "category" => "Category",
+    "total" => "Total",
 
     // Filters
     "period" => "Period",

@@ -12,7 +12,8 @@ use Illuminate\Http\Request;
  */
 final class AnalyticsFilters
 {
-    public const SECTIONS = ['overview', 'pages', 'documents', 'locations', 'technology'];
+    public const SECTIONS = ['overview', 'pages', 'documents', 'locations', 'technology', 'monthly', 'yearly'];
+    public const SUMMARY_SECTIONS = ['monthly', 'yearly']; // From the closed months' summaries, not the detailed rows
     public const RANGES = ['month', 'today', '7d', '30d', 'custom']; // "month": this month so far (the default)
     private const MAX_DAYS = 366;
 
@@ -25,7 +26,14 @@ final class AnalyticsFilters
         public readonly ?string $country = null,  // e.g. "CA"
         public readonly ?int $study = null,       // Bible study id (downloads)
         public readonly ?int $document = null,    // Study attachment id (downloads)
+        public readonly ?string $month = null,    // Monthly Summary: "2026-11" (null: the latest closed month)
+        public readonly ?int $year = null,        // Yearly Summary: 2026 (null: this year)
     ) {
+    }
+
+    public function isSummary(): bool
+    {
+        return in_array($this->section, self::SUMMARY_SECTIONS, true);
     }
 
     public static function fromRequest(Request $request): self
@@ -55,6 +63,8 @@ final class AnalyticsFilters
             country: preg_match('/^[A-Z]{2}$/', $country) ? $country : null,
             study: self::positiveInt($request->query('study')),
             document: self::positiveInt($request->query('document')),
+            month: is_string($month = $request->query('month')) && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month) ? $month : null,
+            year: is_string($year = $request->query('year')) && preg_match('/^\d{4}$/', $year) ? (int) $year : null,
         );
     }
 
@@ -120,6 +130,8 @@ final class AnalyticsFilters
             'country' => $this->country,
             'study' => $this->study,
             'document' => $this->document,
+            'month' => $this->month,
+            'year' => $this->year,
         ], $changes);
 
         return array_filter($query, fn ($value) => $value !== null && $value !== '');

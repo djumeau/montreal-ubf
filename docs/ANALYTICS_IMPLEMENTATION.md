@@ -2,7 +2,7 @@
 
 **Document:** `ANALYTICS_IMPLEMENTATION.md`\
 **Project:** Montreal UBF website\
-**Status:** Proposed technical specification\
+**Status:** Implemented on branch `feature/analytics` (November 2026); see section 12 for the decisions taken\
 **Audience:** Claude AI, Laravel developers, and project maintainers
 
 ------------------------------------------------------------------------
@@ -571,3 +571,56 @@ When working on this project:
 > propose a concrete implementation plan that fits the codebase.
 > Identify privacy/consent decisions and any questions that must be
 > answered before migrations or tracking are implemented.
+
+------------------------------------------------------------------------
+
+## 12. Implementation decisions (November 2026)
+
+The sections above are the original specification. This section records
+what was built and where it departs from the proposal.
+
+### Decisions confirmed by the site owner
+
+| Decision | Implemented as |
+|---|---|
+| Visitor identification | Cookieless. A 16-hex-character key, an HMAC of IP address and user agent with a random salt made each Montreal day; yesterday's salt is deleted, so keys can't be linked across days. "Visitors" are reported as **visitor-days** (each day's unique visitors added up) with a daily average. |
+| Access | Admin and Elder (`canManageRoles()`), through the `view-analytics` gate and a controller check. |
+| Database | MySQL in production, PostgreSQL locally, SQLite in tests: portable schema, dates stored as `Y-m-d` (`App\Casts\DateOnly`). No proxy, so `REMOTE_ADDR` is used and forwarded headers are not trusted. |
+| Geolocation | MaxMind GeoLite2 City, read locally with `geoip2/geoip2`; updated weekly by `analytics:update-geoip`. Attribution in the privacy policy and on the Visitor Locations section. |
+| Document events | A PDF opened in a tab and a DOCX saved both count as a **download** (`event_type = download`). The `views` counter on study cards keeps its label and follows the same counting rules. |
+| Retention | Detailed rows hold the current month only. `analytics:close-month` (daily, 00:30 Montreal) summarizes each finished month into `analytics_months` and `analytics_monthly_stats`, then deletes its detailed rows (`ANALYTICS_KEEP_CLOSED_MONTHS`, default 0, can keep the last closed month as a backup). Monthly and Yearly Summary sections read the summaries. |
+
+### Data model as built
+
+- `analytics_locations`: country, region code and name, city. No IP address, no IP hash, no coordinates.
+- `analytics_page_views` (instead of `analytics_visits`): page key (English and French routes count as one page), route, path without query string, subject id (study or event), locale, visitor key, other-site referrer domain, browser / OS / device families, signed in or not, location.
+- `analytics_document_events`: attachment and study (null on delete) plus a copy of the file name, language, type, format and a study label (e.g. "Jn 1:1-18"); visitor key, role of a signed-in viewer, signed in or not, referrer domain, browser / OS / device, location. No user id.
+- `analytics_months` / `analytics_monthly_stats`: a closed month's totals and its breakdowns (dimension, item, label, total, visitors).
+
+### What is counted
+
+- **Pages**: only the routes listed in `config/analytics.php` (`pages`), on GET requests answered 200 with HTML, recorded after the response is sent (`TrackPageView::terminate`).
+- **Downloads**: `/documents/{attachment}`, after the access check passed and the file was found. The same visitor getting the same file within 30 minutes counts once; HEAD requests and Range requests not starting at byte 0 don't count.
+- **Not counted**: Admin and Elder, bots and scripts (user agent pattern in `config/analytics.php`), prefetches, browsers sending Global Privacy Control, the dashboard, login and every unlisted route. For downloads, GPC or analytics turned off skip the analytics row but the anonymous `views` counter still counts.
+- Recording never breaks a page or a download: failures are only logged.
+
+### Code map
+
+- `config/analytics.php`, `config/cache.php` (`analytics` store, untouched by `/clear-all`)
+- `app/Http/Middleware/TrackPageView.php`, `app/Http/Controllers/StudyAttachmentController.php`, `app/Http/Controllers/AnalyticsController.php`
+- `app/Support/Analytics/`: `TrackingEligibility`, `VisitorKey`, `ClientIp`, `UserAgentParser`, `GeoLocator` / `MaxMindGeoLocator` / `GeoLocation`, `LocationResolver`, `AnalyticsRecorder`, `AnalyticsFilters`, `AnalyticsReport`, `MonthlySummary`, `SummaryReport`
+- `app/Console/Commands/CloseAnalyticsMonth.php`, `app/Console/Commands/UpdateGeoIpDatabase.php`, `routes/console.php`
+- `resources/views/pages/dashboards/analytics.blade.php` and `resources/views/pages/dashboards/analytics/`
+- `lang/{en_CA,fr_CA}/dashboard/analytics/index.php`; privacy policy in `lang/{en_CA,fr_CA}/home/index.php`
+- Tests in `tests/Feature/Analytics/` and `tests/Unit/Analytics/`
+
+### Exports
+
+`/analytics/export` and `/analytique/exporter` download the section shown as CSV (UTF-8 with BOM; `;`
+separator in French for Excel). Totals only: no visitor keys or addresses. Limited to Admin and Elder,
+20 a minute, and logged with the user id.
+
+### Still open
+
+- A Law 25 / privacy review of the policy wording before going live.
+- Rollups were not needed beyond the monthly summaries at this site's volume.

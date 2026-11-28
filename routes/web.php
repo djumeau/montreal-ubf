@@ -123,6 +123,7 @@ Route::middleware('auth')->group(function () {
 
     // Analytics (Admin / Elder): ?section=overview|pages|documents|locations|technology and filters
     Route::get('/analytics', [AnalyticsController::class, 'index'])->middleware('can:view-analytics')->name('analytics');
+    Route::get('/analytics/export', [AnalyticsController::class, 'export'])->middleware(['can:view-analytics', 'throttle:20,1'])->name('analytics.export');
 
     // Manage Home Page actions - Upload hero images (desktop / mobile), Delete a slide (both of its images)
     Route::post('/manage-home-page/hero-images', [HeroImageController::class, 'store'])->name('hero-images.store');
@@ -192,6 +193,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/gerer-page-accueil', [DashboardController::class, 'manageHomePage'])->name('gerer-page-accueil');
 
     Route::get('/analytique', [AnalyticsController::class, 'index'])->middleware('can:view-analytics')->name('analytique');
+    Route::get('/analytique/exporter', [AnalyticsController::class, 'export'])->middleware(['can:view-analytics', 'throttle:20,1'])->name('analytique.exporter');
 
     // Profile related routes - Avatar, User name and User Password
 
@@ -294,6 +296,17 @@ Route::get('/fresh-migrations', function () {
         return 'Error: ' . $e->getMessage();
     }
 });
+
+// Analytics, if the cron job isn't running: summarize finished months (then delete their details) / update the GeoLite2 database
+Route::get('/run-analytics-close-month', function () {
+    Artisan::call('analytics:close-month');
+    return response('<pre>' . e(Artisan::output()) . '</pre>');
+})->middleware('auth');
+
+Route::get('/run-geoip-update', function () {
+    Artisan::call('analytics:update-geoip');
+    return response('<pre>' . e(Artisan::output()) . '</pre>');
+})->middleware('auth');
 
 // Seeds only the events and event_attachments tables (replaces the events there); users and studies are untouched
 Route::get('/run-event-seeder', function () {

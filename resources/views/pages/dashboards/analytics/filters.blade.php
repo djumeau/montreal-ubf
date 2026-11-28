@@ -68,9 +68,13 @@
         {{ $text('showing', ['from' => $filters->from->isoFormat('ll'), 'to' => $filters->to->isoFormat('ll')]) }}
     </span>
 
-    @if ($filters->narrowed() || $filters->range !== 'month')
-        <a href="{{ url()->current() }}?section={{ $section }}" class="text-sm text-sky-400 hover:text-sky-300 hover:underline">
-            {{ $text('clear_filters') }}
-        </a>
-    @endif
+    <div class="flex flex-wrap items-center gap-4">
+        @if ($filters->narrowed() || $filters->range !== 'month')
+            <a href="{{ url()->current() }}?section={{ $section }}" class="text-sm text-sky-400 hover:text-sky-300 hover:underline">
+                {{ $text('clear_filters') }}
+            </a>
+        @endif
+
+        <x-analytics::export-button :filters="$filters" />
+    </div>
 </div>

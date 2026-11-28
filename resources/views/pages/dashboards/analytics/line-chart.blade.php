@@ -2,6 +2,8 @@
     'title',
     'days',    // ['2026-11-01', ...]
     'series',  // [['name' => 'Page views', 'color' => '#338ced', 'values' => [3, 0, 5, ...]], ...] (one y-axis: same unit)
+    'labels' => null,     // Instead of the days' dates, e.g. months: ['Jan 2026', ...]
+    'axisTitle' => null,  // First column of the table, "Day" by default
 ])
 
 {{-- Line chart drawn on the server (inline SVG, no chart library), with a crosshair and tooltip on hover and the same
@@ -19,7 +21,7 @@
     $x = fn (int $index) => $count === 1 ? 50 : $index / ($count - 1) * 100; // Percent across
     $y = fn (int|float $value) => 100 - $value / $top * 100;                  // Percent down
 
-    $dayLabels = array_map(fn ($day) => \Carbon\Carbon::parse($day)->isoFormat('ll'), $days);
+    $dayLabels = $labels ?? array_map(fn ($day) => \Carbon\Carbon::parse($day)->isoFormat('ll'), $days);
     $axisLabels = array_unique([0, intdiv($count - 1, 2), $count - 1]); // First, middle and last day under the chart
 @endphp
 
@@ -124,7 +126,7 @@
             <table class="w-full text-left tabular-nums">
                 <thead class="sticky top-0 bg-slate-900 text-slate-100">
                     <tr>
-                        <th class="py-1 pr-3 font-bold">{{ __('dashboard/analytics/index.day') }}</th>
+                        <th class="py-1 pr-3 font-bold">{{ $axisTitle ?? __('dashboard/analytics/index.day') }}</th>
                         @foreach ($series as $line)
                             <th class="py-1 pr-3 font-bold text-right">{{ $line['name'] }}</th>
                         @endforeach

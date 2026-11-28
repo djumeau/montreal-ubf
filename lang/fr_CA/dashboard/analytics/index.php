@@ -11,7 +11,33 @@ return [
         "documents" => "Documents",
         "locations" => "Provenance des visiteurs",
         "technology" => "Appareils et navigateurs",
+        "monthly" => "Résumé mensuel",
+        "yearly" => "Résumé annuel",
     ],
+
+    // Résumés mensuel et annuel
+    "month" => "Mois",
+    "year" => "Année",
+    "no_summary" => "Aucun résumé pour l'instant. Chaque mois est résumé dans la nuit qui suit sa fin; son résumé apparaît ensuite ici.",
+    "summary_of" => "Résumé de :month, produit le :date. Les détails d'un mois sont supprimés une fois celui-ci résumé; seuls ces totaux restent.",
+    "year_of" => "{0,1} :year : 1 mois résumé jusqu'à présent.|[2,*] :year : :count mois résumés jusqu'à présent.",
+    "summary_hint" => "Résumés des mois terminés. Le mois en cours se trouve dans les autres sections.",
+    "chart_traffic_monthly" => "Pages vues et visiteurs par mois",
+    "chart_downloads_monthly" => "Téléchargements par mois",
+
+    // Exportation CSV
+    "export_csv" => "Télécharger le CSV",
+    "level" => "Niveau",
+    "place" => "Lieu",
+    "levels" => [
+        "country" => "Pays",
+        "region" => "Région",
+        "city" => "Ville",
+    ],
+    "kind" => "Catégorie",
+    "value" => "Valeur",
+    "category" => "Catégorie",
+    "total" => "Total",
 
     // Filtres
     "period" => "Période",

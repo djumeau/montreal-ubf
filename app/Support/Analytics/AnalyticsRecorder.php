@@ -115,7 +115,7 @@ class AnalyticsRecorder
     /**
      * Short label kept with the download in case the study is deleted later, e.g. "Jn 1:1-18" (English abbreviation).
      */
-    private static function studyLabel(BibleStudy $study): ?string
+    public static function studyLabel(BibleStudy $study): ?string
     {
         $label = trim(($study->book?->abbreviation_en ?? '') . ' ' . ($study->bible_passage ?? ''));
 

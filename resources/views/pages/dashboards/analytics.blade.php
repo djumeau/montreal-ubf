@@ -35,11 +35,25 @@
 
                 <x-analytics::tabs :filters="$filters" />
 
-                <x-analytics::filters :filters="$filters" :options="$report->filterOptions()" />
+                @if ($filters->isSummary())
+                    <x-analytics::summary-picker :filters="$filters" :summaryMonth="$summaryMonth" :summaryYear="$summaryYear"
+                        :closedMonths="$closedMonths" :years="$years" />
+                @else
+                    <x-analytics::filters :filters="$filters" :options="$report->filterOptions()" />
+                @endif
 
                 <section id="analytics-{{ $filters->section }}" class="px-4 pb-4 space-y-4">
 
-                    <x-dynamic-component :component="'analytics::sections.' . $filters->section" :report="$report" />
+                    @switch ($filters->section)
+                        @case ('monthly')
+                            <x-analytics::sections.monthly :summary="$summary" :summaryMonth="$summaryMonth" />
+                            @break
+                        @case ('yearly')
+                            <x-analytics::sections.yearly :summary="$summary" :summaryYear="$summaryYear" />
+                            @break
+                        @default
+                            <x-dynamic-component :component="'analytics::sections.' . $filters->section" :report="$report" />
+                    @endswitch
 
                     <x-analytics::notes />
 

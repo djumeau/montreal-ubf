@@ -117,3 +117,27 @@ Production runs on shared cPanel hosting with no SSH access:
 - `/clear-all`: always on, signed-in users only; clears caches (`optimize:clear`).
 - `/migration-status`: always on, signed-in users only; lists migrations as Ran / Pending.
 - `/run-migrations`, `/run-seeders`, `/fresh-migrations`, `/reset-migrations`, `/repair-storage` and the seeder routes: in a commented-out block. Uncomment only for the one deploy that needs them, then comment them out again. **`/run-seeders`, `/fresh-migrations` and `/reset-migrations` wipe live data**, and some of these routes don't require sign-in.
+- `/run-analytics-close-month` and `/run-geoip-update`: in the same commented-out block, signed-in users only; a fallback for the two scheduled analytics tasks if the cron job isn't running.
+
+### Scheduled tasks (cron)
+
+[routes/console.php](routes/console.php) schedules two analytics tasks (Montreal time):
+
+- `analytics:close-month`, daily at 00:30: summarizes each finished month, then deletes its detailed rows. It catches up by itself on missed days or months.
+- `analytics:update-geoip`, Wednesdays at 03:00: downloads the latest MaxMind GeoLite2 City database, only when MaxMind has a newer one.
+
+They need one cron job in cPanel → **Cron Jobs**, every 15 minutes (`*/15 * * * *`), running:
+
+```
+/usr/local/bin/php /home/ACCOUNT/PATH-TO-SITE/artisan schedule:run >> /dev/null 2>&1
+```
+
+Replace `ACCOUNT` and `PATH-TO-SITE` with the site's folder (the one holding `artisan`). On HostPapa the PHP binary may be version-specific, e.g. `/usr/local/bin/ea-php84`; the PHP version shown in cPanel → **MultiPHP Manager** tells which. The task times fall on a quarter hour, so a 15-minute cron always reaches them.
+
+### Analytics
+
+First-party analytics of the public pages and the Bible study downloads, on the **Analytics** / **Statistiques du site** dashboard page (Admin and Elder). See [docs/ANALYTICS_IMPLEMENTATION.md](docs/ANALYTICS_IMPLEMENTATION.md).
+
+- **Settings** in `.env` (see `.env.example`): `ANALYTICS_ENABLED`, `ANALYTICS_KEEP_CLOSED_MONTHS` (0: a month's details are deleted once it is summarized; 1: kept one more month), `MAXMIND_ACCOUNT_ID` and `MAXMIND_LICENSE_KEY` (never commit them). `ANALYTICS_TEST_IP` is for local development only.
+- **Location database**: `storage/app/geoip/GeoLite2-City.mmdb`, not in Git. Upload it once through File Manager (MaxMind account → Download files → GeoLite City, *GeoIP2 Binary (.mmdb)*, extract the `.mmdb` from the `.tar.gz`); the weekly task then keeps it current. Without it, everything works but places are unknown.
+- **Nothing to configure for visitors**: no cookie is set and no outside service is called; the privacy policy describes what is recorded.
