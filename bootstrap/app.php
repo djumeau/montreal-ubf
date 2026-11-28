@@ -6,6 +6,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\TrackPageView;
 use App\Http\Middleware\UploadRedirect;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SetLocale::class,
             UploadRedirect::class,
+            TrackPageView::class, // Counts public page views after the response is sent (config/analytics.php)
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
