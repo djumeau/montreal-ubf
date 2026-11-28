@@ -17,6 +17,7 @@ class DashboardAccessTest extends TestCase
         '/manage-users', '/gerer-utilisateurs',
         '/manage-series', '/gerer-serie',
         '/manage-studies', '/gerer-etudes',
+        '/manage-schedule', '/gerer-horaire',
     ];
 
     public function test_management_pages_are_refused_below_the_management_roles(): void
