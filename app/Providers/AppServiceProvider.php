@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Support\Analytics\GeoLocator;
+use App\Support\Analytics\MaxMindGeoLocator;
+use App\Support\Analytics\TrackingEligibility;
+use App\Support\Analytics\VisitorKey;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Schema;
@@ -13,7 +17,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Analytics: one of each per request (the page-to-route map and the GeoLite2 reader are loaded once)
+        $this->app->singleton(TrackingEligibility::class);
+        $this->app->singleton(VisitorKey::class);
+        $this->app->singleton(GeoLocator::class, fn () => new MaxMindGeoLocator(config('analytics.geoip.database')));
     }
 
     /**
