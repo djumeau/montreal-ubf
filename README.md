@@ -1,21 +1,21 @@
 # Montreal UBF
 
-A bilingual (English / French) Laravel web app for the Montreal University Bible Fellowship community — home page, about/events/giving pages, a Bible study library with downloadable resources, and an authenticated dashboard for members to manage their profile and avatar.
+A bilingual (English / French) Laravel web app for the Montreal University Bible Fellowship (CBU Montréal) community: public pages, a Bible study library with downloadable question sheets, a weekly schedule of events, and a role-based dashboard where leaders manage the site's content.
 
-See [project-spec.md](project-spec.md) for the original product spec (the 2026 Francophone Bible Conference site) that this project grew out of.
+See [project-spec.md](docs/project-spec.md) for the original product spec (the 2026 Francophone Bible Conference site) that this project grew out of.
 
 ## Tech Stack
 
-- **Backend:** Laravel 13 (PHP 8.3), SQLite by default
-- **Frontend:** Blade views, Alpine.js, Tailwind CSS v4, Vite
-- **Testing:** PHPUnit
+- **Backend:** Laravel 13 (PHP 8.3+), SQLite by default, database queue
+- **Frontend:** Blade views and components, Alpine.js, Tailwind CSS v4, Vite, GSAP, Font Awesome
+- **Testing:** PHPUnit (feature tests in [tests/Feature](tests/Feature))
 
 ## Requirements
 
 - PHP 8.3+
 - Composer
-- Node.js + npm
-- [Laravel Herd](https://herd.laravel.com/) (recommended for local dev on this project) or any PHP dev server
+- Node.js 22+ and npm
+- [Laravel Herd](https://herd.laravel.com/) (recommended for local development) or any PHP dev server
 
 ## Getting Started
 
@@ -28,23 +28,19 @@ php artisan key:generate
 
 touch database/database.sqlite
 php artisan migrate
+php artisan storage:link
 ```
 
 ### Run the app
 
-If you're using Herd, the site is served automatically at its configured `.test` domain. Otherwise, run everything (server, queue listener, Vite) together:
+With Herd, the site is served automatically at its `.test` domain, so you only need Vite (and the queue listener if you're testing anything that sends mail):
 
 ```bash
-composer dev
-```
-
-Or individually:
-
-```bash
-php artisan serve
-php artisan queue:listen
 npm run dev
+php artisan queue:listen
 ```
+
+Without Herd, `composer dev` starts the PHP server, the queue listener and Vite together (using `concurrently`).
 
 ### Build frontend assets for production
 
@@ -55,28 +51,69 @@ npm run build
 ## Testing
 
 ```bash
-composer test
+composer test     # or: php artisan test
 ```
 
 ## Localization
 
-Routes and content are duplicated for English (`en_CA`) and French (`fr_CA`) — e.g. `/events` and `/evenements`. Translation strings live in [lang/en_CA](lang/en_CA) and [lang/fr_CA](lang/fr_CA). Language switching is handled by `SwitchLanguageController` via `/language/{locale}`.
+Every public page has an English (`en_CA`) and a French (`fr_CA`) route, e.g. `/events` and `/evenements`, `/manage-studies` and `/gerer-etudes`. Translation strings live in [lang/en_CA](lang/en_CA) and [lang/fr_CA](lang/fr_CA), and `/language/{locale}` switches language (`SwitchLanguageController`). Content such as study titles, series names and events is stored in both languages.
 
-## Key Features
+## Features
 
-- **Public pages** — Home, About, Events, Giving, Bible Books, Study Series, and Bible Studies, each with EN/FR routes.
-- **Bible study library** — `BibleStudyController` and related models (`BibleBook`, `StudySeries`, `BibleStudy`, `StudyAttachment`) power a browsable library of studies with downloadable attachments.
-- **Questionnaire/PDF viewer** — `QuestionnaireController` serves PDF resources via `/view-pdf/{dir}/{filename}` (and the French equivalent).
-- **Authentication** — Email/password login (`LoginController`) protecting the member dashboard.
-- **Member dashboard** — Authenticated users can update their profile and upload/stream an avatar image (`ProfileController`, `DashboardController`).
+### Public site
+
+- **Home**: hero slideshow, events featured on the home page, and the Bible study of the next Sunday service with its question sheets.
+- **About, Giving, Contact, Privacy policy**: the contact form stores inquiries for the dashboard.
+- **Events**: list and detail pages, with images and downloadable attachments.
+- **Bible studies**: library browsable by series, book or keyword; question sheets in the visitor's language, other files for signed-in users.
+- **Bible study schedule**: the upcoming weekly studies.
+
+### Dashboard (signed-in users)
+
+Access depends on the user's role, from lowest to highest: Guest, User, Music, Member, Leader, Elder, Admin ([app/Enums/Role.php](app/Enums/Role.php)).
+
+| Page | Manages |
+|---|---|
+| Profile | Name, password and profile picture |
+| Manage Users | Accounts, roles and password resets |
+| Manage Series | Study series, their related book and images (desktop, mobile, square) |
+| Manage Studies | Bible studies, their images and PDF/DOCX attachments per language |
+| Manage Schedule | Events (Sunday services, Bible studies, activities), weekly copying, images and attachments |
+| Manage Inquiries | Messages from the contact form |
+| Manage Prayer Topics | Prayer topics and their order |
+| Manage Home Page | Hero slideshow images |
 
 ## Project Structure Notes
 
-- `app/Http/Controllers` — one controller per feature area (see routes above).
-- `app/Models` — Eloquent models for Bible content (`BibleBook`, `BibleStudy`, `StudySeries`, `StudyAttachment`) and `User`.
-- `resources/views/pages` and `resources/views/resources` — Blade views grouped by feature.
-- `database/migrations` — includes the base Laravel tables plus Bible content tables and a migration adding roles/avatar support to users.
+- [app/Http/Controllers](app/Http/Controllers): one controller per feature area; dashboard pages are served by `DashboardController`, `ScheduleController`, `InquiryController` and `PrayerTopicsController`.
+- [app/Models](app/Models): `BibleBook`, `StudySeries`, `BibleStudy`, `StudyAttachment`, `Event`, `EventAttachment`, `Inquiry`, `PrayerTopic`, `User`.
+- [app/Enums](app/Enums): roles, event categories, inquiry types and prayer categories.
+- [app/Support](app/Support): helpers such as `HeroImages`, `StudyStorage` and `SafeHtml`.
+- [resources/views/pages](resources/views/pages): Blade pages grouped by feature; dashboard pages are in `pages/dashboards`.
+- [resources/views/components](resources/views/components): shared Blade components (header, home page sections, form inputs, image previews...).
+- [docs](docs): project documentation.
 
-### Maintenance routes (dev only)
+### File storage
 
-`routes/web.php` contains a commented-out block of helper routes for local/dev use — `/reset-migrations`, `/fresh-migrations`, `/run-migrations`, `/run-seeders`. They wrap `artisan migrate`/`db:seed` over HTTP and are disabled by default; uncomment them only for local/dev use, and never leave them enabled in a public environment since they're unauthenticated.
+- **Images** (public): `storage/app/public/images/...`, served through the `public/storage` link. Study images are stored by series and passage, e.g. `images/john_2026/jn_01.01-18/`.
+- **Documents** (private): `storage/app/private/documents/...`, served through `/documents/{attachment}` so access rules and view counts apply.
+- Uploaded file names are kept but made safe: lower case, no accents, spaces turned into `_`.
+
+## Deployment
+
+Production runs on shared cPanel hosting with no SSH access:
+
+1. Push to GitHub, then in cPanel → **Git Version Control**, click **Update from Remote**.
+2. `vendor/`, `public/build/` and `storage/app/` are not in Git, so upload them through File Manager when they change:
+   - after `composer update`: run `composer install --no-dev --optimize-autoloader`, zip `vendor/`, then run `composer install` to restore dev tools locally;
+   - after any CSS/JS or Blade class change: `npm run build`, then zip `public/build/`.
+   - Zip with `tar -a -cf name.zip *` from **inside** the folder, and extract the zip **inside** the matching folder on the server.
+3. Log in, then visit `/clear-all` to clear Laravel's caches.
+
+### Maintenance routes
+
+[routes/web.php](routes/web.php) has a few helper routes that run Artisan over HTTP, since the server has no shell:
+
+- `/clear-all`: always on, signed-in users only; clears caches (`optimize:clear`).
+- `/migration-status`: always on, signed-in users only; lists migrations as Ran / Pending.
+- `/run-migrations`, `/run-seeders`, `/fresh-migrations`, `/reset-migrations`, `/repair-storage` and the seeder routes: in a commented-out block. Uncomment only for the one deploy that needs them, then comment them out again. **`/run-seeders`, `/fresh-migrations` and `/reset-migrations` wipe live data**, and some of these routes don't require sign-in.
