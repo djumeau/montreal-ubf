@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\BibleStudy;
 use App\Models\StudyAttachment;
+use App\Support\Analytics\AnalyticsRecorder;
 use App\Support\StudyStorage;
 
 use Illuminate\Auth\AuthenticationException;
@@ -17,9 +18,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class StudyAttachmentController extends Controller
 {
-    // @desc Show a PDF in the browser or download a DOCX, counting the view (Admin / Elder previews don't count)
+    // @desc Show a PDF in the browser or download a DOCX, counting the download (Admin / Elder previews don't count)
     // @route GET /documents/{attachment}
-    public function show(Request $request, StudyAttachment $attachment): StreamedResponse
+    public function show(Request $request, StudyAttachment $attachment, AnalyticsRecorder $analytics): StreamedResponse
     {
         // Lectures and other files need a User role or above: visitors log in first (then come back here), Guest accounts are refused
         if (! $attachment->isPublic() && ! $request->user()?->canViewAllAttachments()) {
@@ -31,7 +32,9 @@ class StudyAttachmentController extends Controller
 
         abort_unless($disk->exists($path), 404);
 
-        if (! $request->user()?->canManageRoles()) {
+        // Counted once access is granted and the file found: once per visitor per 30 minutes, not for bots or
+        // the later pieces a PDF viewer asks for; also recorded for the Analytics dashboard (see AnalyticsRecorder)
+        if (! $request->user()?->canManageRoles() && $analytics->documentDownload($request, $attachment)) {
             $attachment->increment('views');
         }
 

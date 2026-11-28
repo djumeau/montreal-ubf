@@ -7,7 +7,7 @@ return [
     "unauthorized" => "Action non autorisée.",
     "consent" => [
         "title" => "Respect de votre vie privée",
-        "content_1" => "Nous utilisons des témoins (cookies) nécessaires pour mémoriser votre langue et maintenir votre connexion. Votre nom et votre courriel sont recueillis uniquement pour gérer votre compte ou répondre à un message que vous nous envoyez. En acceptant, vous permettez aussi l'affichage de Google Maps sur les pages d'événements.",
+        "content_1" => "Nous utilisons des témoins (cookies) nécessaires pour mémoriser votre langue et maintenir votre connexion. Votre nom et votre courriel sont recueillis uniquement pour gérer votre compte ou répondre à un message que vous nous envoyez. Nous comptons aussi les visites nous-mêmes, de façon anonyme et sans témoins, pour voir comment le site est utilisé. En acceptant, vous permettez aussi l'affichage de Google Maps sur les pages d'événements.",
         "content_2" => "Pour en savoir plus, consultez notre",
         "content_3" => "Politique de confidentialité",
         "accept" => "Tout accepter",
@@ -19,7 +19,7 @@ return [
 
         "last_updated" => "Dernière mise à jour : le :date",
 
-        'intro' => 'Bienvenue sur notre site web. Nous nous engageons à traiter vos renseignements personnels de manière transparente et sécurisée, en conformité avec la Loi 25 du Québec. Nous limitons la collecte au strict minimum et n\'utilisons aucun outil de publicité ou de mesure d\'audience. Cette politique décrit ce que le site fait réellement de vos renseignements.',
+        'intro' => 'Bienvenue sur notre site web. Nous nous engageons à traiter vos renseignements personnels de manière transparente et sécurisée, en conformité avec la Loi 25 du Québec. Nous limitons la collecte au strict minimum et n\'utilisons ni publicité ni service externe de mesure d\'audience : nous comptons les visites nous-mêmes, de façon anonyme et sans témoins (voir la section 1). Cette politique décrit ce que le site fait réellement de vos renseignements.',
 
         // Chaque section : un titre, un paragraphe et, au besoin, une liste à puces ('items') affichée sous le paragraphe
         'sections' => [
@@ -32,6 +32,7 @@ return [
                     'Témoins (cookies) : uniquement des témoins d\'origine essentiels. L\'un mémorise votre langue pendant 30 jours; les autres maintiennent votre connexion et protègent les formulaires contre les requêtes falsifiées, et expirent à la déconnexion ou après une période d\'inactivité. Ils sont déposés quel que soit votre choix sur la bannière de consentement, car le site ne peut pas fonctionner sans eux.',
                     'Choix de consentement : votre réponse sur la bannière de consentement est enregistrée dans votre propre navigateur (et non sur nos serveurs) pendant 30 jours, après quoi nous vous la redemandons. Vous pouvez la modifier en tout temps à l\'aide du lien « Préférences de témoins » au bas de chaque page.',
                     'Données techniques : la session qui maintient votre connexion peut enregistrer votre adresse IP et le type de votre navigateur, et notre hébergeur conserve des journaux de serveur habituels (adresse IP, pages demandées, erreurs) afin d\'assurer le fonctionnement et la sécurité du site.',
+                    'Statistiques de visite : pour savoir quelles pages et quels documents d\'étude sont utilisés, le site compte lui-même les pages vues et les téléchargements de documents, sans témoins et sans aucun service externe. Pour chacun, il enregistre la page ou le document, la date et l\'heure, la langue, la famille de navigateur, de système d\'exploitation et d\'appareil (par exemple « Firefox, Windows, ordinateur »), le domaine du site web d\'où vous venez, le cas échéant, le fait que vous étiez connecté ou non (et, pour les téléchargements de documents, votre rôle), ainsi qu\'un lieu approximatif (pays, région et ville) estimé d\'après votre adresse IP. Votre adresse IP n\'est utilisée qu\'un instant pour estimer ce lieu et n\'est jamais conservée. Pour compter les visiteurs sans les identifier, le site tire aussi de votre adresse IP et de votre navigateur un code qui change chaque jour, qui ne peut pas être rattaché à vous ni relié d\'un jour à l\'autre. Les visites des navigateurs qui envoient le signal Global Privacy Control ne sont pas comptées.',
                 ],
             ],
             [
@@ -42,12 +43,13 @@ return [
                     'vous envoyer les courriels indispensables liés à votre compte : un message de bienvenue avec un mot de passe temporaire à la création du compte, et un nouveau mot de passe temporaire si un ancien ou un administrateur le réinitialise;',
                     'vous confirmer par courriel la réception d\'un message envoyé par le formulaire de contact (votre message n\'est pas repris dans cette confirmation) et y répondre;',
                     'afficher le site dans la langue de votre choix;',
+                    'mesurer, sous forme de statistiques anonymes, quelles pages et quels documents d\'étude sont utilisés et dans quelles régions, afin d\'améliorer le site et nos études;',
                     'protéger le site contre le pourriel et les abus. Le formulaire de contact utilise un champ caché, une vérification du délai d\'envoi et une limite du nombre de messages envoyés sur une courte période; aucun service de vérification tiers (CAPTCHA) n\'est utilisé.',
                 ],
             ],
             [
                 'title' => '3. Qui peut voir vos renseignements',
-                'text' => 'L\'accès est limité aux personnes qui en ont besoin. Seuls les anciens et les administrateurs peuvent voir la liste des comptes (nom, adresse courriel et rôle) et les messages envoyés par le formulaire de contact. Ils peuvent créer un compte, en changer le rôle, en réinitialiser le mot de passe ou le supprimer; ils ne voient jamais votre mot de passe. Votre photo de profil est conservée dans un dossier privé et n\'apparaît pas sur les pages publiques. Les demandes de prière et les demandes pastorales envoyées par le formulaire de contact sont lues uniquement par les anciens et les administrateurs et ne sont pas publiées sur le site.',
+                'text' => 'L\'accès est limité aux personnes qui en ont besoin. Seuls les anciens et les administrateurs peuvent voir la liste des comptes (nom, adresse courriel et rôle) et les messages envoyés par le formulaire de contact. Ils peuvent créer un compte, en changer le rôle, en réinitialiser le mot de passe ou le supprimer; ils ne voient jamais votre mot de passe. Votre photo de profil est conservée dans un dossier privé et n\'apparaît pas sur les pages publiques. Les demandes de prière et les demandes pastorales envoyées par le formulaire de contact sont lues uniquement par les anciens et les administrateurs et ne sont pas publiées sur le site. Les statistiques de visite ne sont présentées qu\'aux anciens et aux administrateurs, sous forme de totaux; les lieux comptant peu de visites sont regroupés.',
             ],
             [
                 'title' => '4. Hébergement et conservation des données',
@@ -56,12 +58,14 @@ return [
                     'Compte : conservé tant que votre compte demeure actif. Sa suppression efface définitivement votre profil et votre photo de profil.',
                     'Messages du formulaire de contact : conservés, avec leur copie dans notre boîte de réception, seulement le temps nécessaire pour répondre à votre demande et en assurer le suivi, puis supprimés par un ancien ou un administrateur. Ces messages ne sont pas rattachés à un compte : la suppression de votre compte ne les efface pas, mais vous pouvez nous demander de le faire (voir la section 7).',
                     'Témoin de langue et choix de consentement : 30 jours.',
+                    'Statistiques de visite : conservées en détail seulement jusqu\'à la fin du mois. Chaque mois est ensuite réduit à des totaux (par exemple, les vues par page, les téléchargements par document et les visites par pays), et ses détails sont supprimés.',
                 ],
             ],
             [
                 'title' => '5. Services tiers et liens externes',
                 'text' => 'Nous ne vendons, ne louons ni ne partageons vos renseignements personnels avec des annonceurs ou des entreprises d\'analyse, et le site ne charge aucun script de publicité, de suivi ou de réseaux sociaux. Vos renseignements ne sont transmis qu\'aux fournisseurs de services nécessaires au fonctionnement du site : notre hébergeur web et, pour les messages du formulaire de contact, Google (Gmail), comme l\'indique la section 4.',
                 'items' => [
+                    'Estimation du lieu : le lieu approximatif d\'une visite est déterminé sur notre propre serveur à l\'aide de la base de données GeoLite2 de MaxMind; votre adresse IP n\'est transmise ni à MaxMind ni à personne d\'autre. Ce produit comprend des données GeoLite2 créées par MaxMind, disponibles sur https://www.maxmind.com.',
                     'Google Maps : les pages d\'événements peuvent afficher une carte. Elle n\'est chargée que si vous choisissez « Tout accepter » sur la bannière de consentement; sinon, elle demeure désactivée et rien n\'est demandé à Google.',
                     'Dons en ligne : ce site ne traite aucun don et ne reçoit ni ne conserve jamais vos renseignements de paiement. La page des dons renvoie à Zeffy, qui recueille et traite votre don sur son propre site, selon sa propre politique de confidentialité.',
                     'Liens externes : certaines pages contiennent des liens vers d\'autres services (Google Maps, Zoom, Zeffy, BibleGateway, startbiblestudy.org, ubf.org, Facebook, Instagram, X). Rien ne leur est transmis tant que vous ne suivez pas le lien; ils peuvent ensuite recueillir des renseignements, comme votre adresse IP, selon leurs propres politiques de confidentialité.',

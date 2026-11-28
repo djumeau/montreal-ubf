@@ -25,8 +25,13 @@ class DashboardController extends Controller
 
     // @desc Show the manage users page
     // @route GET /manage-users
-    public function manageUsers(): View
+    public function manageUsers(Request $request): View
     {
+        // Refused below the management roles, not only hidden in the page
+        if (!$request->user()->canManageRoles()) {
+            abort(403, __('home/index.unauthorized'));
+        }
+
         $user = Auth::user();
         $users = User::orderBy('name')->paginate(10);
         $adminCount = User::where('role', Role::ADMIN)->count();
@@ -35,8 +40,13 @@ class DashboardController extends Controller
 
     // @desc Show the manage series page
     // @route GET /manage-series
-    public function manageSeries(): View
+    public function manageSeries(Request $request): View
     {
+        // Refused below the management roles, not only hidden in the page
+        if (!$request->user()->canManageRoles()) {
+            abort(403, __('home/index.unauthorized'));
+        }
+
         $user = Auth::user();
         $seriesList = StudySeries::withCount('bibleStudies')
             ->with('book')
@@ -50,6 +60,11 @@ class DashboardController extends Controller
     // @route GET /manage-studies
     public function manageStudies(Request $request): View
     {
+        // Refused below the management roles, not only hidden in the page
+        if (!$request->user()->canManageRoles()) {
+            abort(403, __('home/index.unauthorized'));
+        }
+
         $user = Auth::user();
 
         // Optional ?series={id} filter (e.g. from the Studies button on Manage Series); ignored if the series doesn't exist

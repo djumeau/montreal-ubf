@@ -42,6 +42,11 @@ class ScheduleController extends Controller
     // @route GET /manage-schedule
     public function manage(Request $request): View
     {
+        // Refused below the management roles, not only hidden in the page
+        if (!$request->user()->canManageRoles()) {
+            abort(403, __('home/index.unauthorized'));
+        }
+
         $user = Auth::user();
         $period = $this->period($request);
 

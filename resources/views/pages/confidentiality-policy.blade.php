@@ -18,10 +18,10 @@
     {{-- Dynamic localized date rendering --}}
     <p class="text-xs italic text-slate-100 mb-2">
         @if ($isFrench)
-            {{ __('home/index.privacy.last_updated', ['date' => \Carbon\Carbon::parse('2026-10-07')->isoFormat('D MMMM YYYY')]) }}
+            {{ __('home/index.privacy.last_updated', ['date' => \Carbon\Carbon::parse('2026-11-28')->isoFormat('D MMMM YYYY')]) }}
             {{-- Output: Dernière mise à jour : le 7 octobre 2026 --}}
         @else
-            {{ __('home/index.privacy.last_updated', ['date' => \Carbon\Carbon::parse('2026-10-07')->isoFormat('MMMM D, YYYY')]) }}
+            {{ __('home/index.privacy.last_updated', ['date' => \Carbon\Carbon::parse('2026-11-28')->isoFormat('MMMM D, YYYY')]) }}
             {{-- Output: Last updated: October 7, 2026 --}}
         @endif
     </p>

@@ -53,6 +53,14 @@ return [
             'lock_path' => storage_path('framework/cache/data'),
         ],
 
+        // Analytics: the day's visitor salt, duplicate-download marks and IP -> location lookups (see config/analytics.php).
+        // A store of its own, so clearing the app cache (/clear-all) doesn't change the visitor keys in the middle of a day
+        'analytics' => [
+            'driver' => 'file',
+            'path' => storage_path('framework/cache/analytics'),
+            'lock_path' => storage_path('framework/cache/analytics'),
+        ],
+
         'storage' => [
             'driver' => 'storage',
             'disk' => env('CACHE_STORAGE_DISK'),
