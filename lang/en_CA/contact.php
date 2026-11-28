@@ -13,6 +13,7 @@ return [
     "subject" => "Subject",
     "message" => "Message*",
     "send" => "Send",
+    "processing" => "Processing request...",
     "status_received" => "Thanks! We've received your message and will be in touch soon.",
 
     "inquiring_about" => "Inquiry",

@@ -24,7 +24,11 @@
             </div>
         @endif
 
-        <form class="w-full ml-4" action="{{ route('contact.store') }}" method="POST">
+        <!-- Sent once: the button turns off and "Processing request..." shows until the page comes back.
+             Coming back with the browser's Back button turns the button on again -->
+        <form class="w-full ml-4" action="{{ route('contact.store') }}" method="POST"
+            x-data="{ processing: false }" @submit="processing = true"
+            @pageshow.window="if ($event.persisted) processing = false">
             @csrf
 
             <div class="absolute left-[-9999px]" aria-hidden="true">
@@ -53,9 +57,11 @@
                         class="underline text-sky-400 hover:text-sky-300">{{ __('nav.confidentiality.title') }}</a>.
                 </p>
 
-                <x-submit>
+                <x-submit x-bind:disabled="processing">
                     {{ __('contact.send') }}
                 </x-submit>
+
+                <x-processing :text="__('contact.processing')" />
 
             </div>
 

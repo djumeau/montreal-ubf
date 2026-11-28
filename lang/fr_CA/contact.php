@@ -13,6 +13,7 @@ return [
     "subject" => "Sujet",
     "message" => "Message*",
     "send" => "Envoyer",
+    "processing" => "Traitement de la demande en cours...",
     "status_received" => "Merci! Nous avons reçu votre message et vous répondrons sous peu.",
 
     "inquiring_about" => "Sujet",
