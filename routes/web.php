@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Artisan;
 
 use App\Http\Controllers\LoginController;
 
+use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
@@ -120,6 +121,9 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/manage-home-page', [DashboardController::class, 'manageHomePage'])->name('manage-home-page');
 
+    // Analytics (Admin / Elder): ?section=overview|pages|documents|locations|technology and filters
+    Route::get('/analytics', [AnalyticsController::class, 'index'])->middleware('can:view-analytics')->name('analytics');
+
     // Manage Home Page actions - Upload hero images (desktop / mobile), Delete a slide (both of its images)
     Route::post('/manage-home-page/hero-images', [HeroImageController::class, 'store'])->name('hero-images.store');
     Route::delete('/manage-home-page/hero-images/{slide}', [HeroImageController::class, 'destroy'])
@@ -186,6 +190,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/gerer-sujets-de-priere', [PrayerTopicsController::class, 'index'])->name('gerer-sujets-de-priere');
 
     Route::get('/gerer-page-accueil', [DashboardController::class, 'manageHomePage'])->name('gerer-page-accueil');
+
+    Route::get('/analytique', [AnalyticsController::class, 'index'])->middleware('can:view-analytics')->name('analytique');
 
     // Profile related routes - Avatar, User name and User Password
 

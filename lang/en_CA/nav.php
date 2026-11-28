@@ -79,5 +79,9 @@ return [
                         "url" => "/manage-home-page",
                         "name" => "manage-home-page",
                  ],
+    "analytics" => [ "title" => "Analytics",
+                        "url" => "/analytics",
+                        "name" => "analytics",
+                 ],
 
 ];

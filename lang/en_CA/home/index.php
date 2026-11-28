@@ -7,7 +7,7 @@ return [
     "unauthorized" => "Unauthorized action.",
     "consent" => [
         "title" => "Respecting your privacy",
-        "content_1" => "We use necessary cookies to remember your language and keep you signed in. Your name and email are collected only to manage your account or to answer a message you send us. Accepting also allows Google Maps to be displayed on event pages.",
+        "content_1" => "We use necessary cookies to remember your language and keep you signed in. Your name and email are collected only to manage your account or to answer a message you send us. We also count visits ourselves, anonymously and without cookies, to see how the site is used. Accepting also allows Google Maps to be displayed on event pages.",
         "content_2" => "To learn more, read our ",
         "content_3" => "Privacy Policy",
         "accept" => "Accept All",
@@ -17,7 +17,7 @@ return [
     "privacy" => [
         "title" => "Privacy Policy",
         "last_updated" => "Last updated: :date",
-        'intro' => 'Welcome to our web site. We are committed to processing your personal information transparently and securely, in compliance with Quebec\'s Law 25. We keep what we collect to a minimum, and we do not use advertising or audience measurement tools. This policy describes what the site actually does with your information.',
+        'intro' => 'Welcome to our web site. We are committed to processing your personal information transparently and securely, in compliance with Quebec\'s Law 25. We keep what we collect to a minimum, and we do not use advertising or any outside audience measurement service: we count visits ourselves, anonymously and without cookies (see section 1). This policy describes what the site actually does with your information.',
 
         // Each section: a title, a paragraph and, optionally, a bulleted list ('items') shown under the paragraph
         'sections' => [
@@ -30,6 +30,7 @@ return [
                     'Cookies: only first-party, necessary cookies. One remembers your language for 30 days; the others keep you signed in and protect forms against forged requests, and expire when you sign out or after a period of inactivity. They are set whatever your choice on the consent banner, because the site cannot work without them.',
                     'Consent choice: your answer on the consent banner is saved in your own browser (not on our servers) for 30 days, after which we ask again. You can change it at any time with the "Cookie preferences" link at the bottom of every page.',
                     'Technical data: the session that keeps you signed in may record your IP address and browser type, and our hosting provider keeps standard server logs (IP address, pages requested, errors) to keep the site running and secure.',
+                    'Visit statistics: to see which pages and study documents are used, the site counts page views and document downloads itself, without cookies and without any outside service. For each one, it records the page or document, the date and time, the language, the family of browser, operating system and device (for example "Firefox, Windows, computer"), the domain of the website you came from, if any, whether you were signed in (and, for document downloads, your role), and an approximate location (country, region and city) estimated from your IP address. Your IP address is used only for an instant to estimate that location and is never stored. To count visitors without identifying them, the site also derives from your IP address and browser a code that changes every day, which cannot be traced back to you or linked from one day to the next. Visits from browsers that send the Global Privacy Control signal are not counted.',
                 ],
             ],
             [
@@ -40,12 +41,13 @@ return [
                     'send essential account emails: a welcome message with a temporary password when your account is created, and a new temporary password if an Elder or an Administrator resets it;',
                     'confirm by email that we received a message sent through the contact form (your own message is not repeated in that confirmation), and reply to it;',
                     'display the site in the language you chose;',
+                    'measure, as anonymous statistics, which pages and study documents are used and from which regions, so we can improve the site and our studies;',
                     'protect the site against spam and abuse. The contact form uses a hidden field, a timing check and a limit on the number of messages sent in a short time; no third-party verification service (CAPTCHA) is involved.',
                 ],
             ],
             [
                 'title' => '3. Who Can See Your Information',
-                'text' => 'Access is limited to the people who need it. Only Elders and Administrators can see the list of accounts (name, email address and role) and the messages sent through the contact form. They can create an account, change its role, reset its password or delete it; they never see your password. Your profile picture is kept in a private folder and is not shown on public pages. Prayer requests and pastoral inquiries sent through the contact form are read only by Elders and Administrators and are not published on the site.',
+                'text' => 'Access is limited to the people who need it. Only Elders and Administrators can see the list of accounts (name, email address and role) and the messages sent through the contact form. They can create an account, change its role, reset its password or delete it; they never see your password. Your profile picture is kept in a private folder and is not shown on public pages. Prayer requests and pastoral inquiries sent through the contact form are read only by Elders and Administrators and are not published on the site. Visit statistics are shown only to Elders and Administrators, as totals; places with few visits are grouped together.',
             ],
             [
                 'title' => '4. Data Storage and Retention',
@@ -54,12 +56,14 @@ return [
                     'Account: kept for as long as your account remains active. Deleting it permanently removes your profile and your profile picture.',
                     'Contact form messages: kept, with their copy in our inbox, only for as long as needed to reply and follow up on your inquiry, then deleted by an Elder or an Administrator. These messages are not attached to an account: deleting your account does not delete them, but you can ask us to do so (see section 7).',
                     'Language cookie and consent choice: 30 days.',
+                    'Visit statistics: kept in detail only until the end of the month. Each month is then reduced to totals (for example, views per page, downloads per document and visits per country), and its details are deleted.',
                 ],
             ],
             [
                 'title' => '5. Third-Party Services and External Links',
                 'text' => 'We do not sell, rent or share your personal information with advertisers or analytics companies, and the site loads no advertising, tracking or social media scripts. Your information is only passed to the service providers we need to run the site: our web hosting provider and, for contact form messages, Google (Gmail), as described in section 4.',
                 'items' => [
+                    'Location estimate: the approximate location of a visit is found on our own server with the GeoLite2 database from MaxMind; your IP address is not sent to MaxMind or anyone else. This product includes GeoLite2 data created by MaxMind, available from https://www.maxmind.com.',
                     'Google Maps: event pages can display a map. It is only loaded if you choose "Accept All" on the consent banner; otherwise it stays disabled and nothing is requested from Google.',
                     'Online giving: this site does not process donations and never receives or stores your payment details. The giving page links to Zeffy, which collects and processes your donation on its own site under its own privacy policy.',
                     'External links: some pages link to other services (Google Maps, Zoom, Zeffy, BibleGateway, startbiblestudy.org, ubf.org, Facebook, Instagram, X). Nothing is sent to them until you follow the link; they may then collect information such as your IP address under their own privacy policies.',

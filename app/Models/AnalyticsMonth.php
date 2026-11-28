@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\DateOnly;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -24,7 +25,7 @@ class AnalyticsMonth extends Model
     protected function casts(): array
     {
         return [
-            'month' => 'date',
+            'month' => DateOnly::class, // "2026-11-01" on every database
             'closed_at' => 'datetime',
         ];
     }

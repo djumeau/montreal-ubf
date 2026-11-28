@@ -81,5 +81,9 @@ return [
                         "url" => "/gerer-page-accueil",
                         "name" => "gerer-page-accueil",
                  ],
+    "analytics" => [ "title" => "Statistiques du site",
+                        "url" => "/analytique",
+                        "name" => "analytique",
+                 ],
 
 ];

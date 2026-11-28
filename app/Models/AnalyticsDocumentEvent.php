@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\DateOnly;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -41,7 +42,7 @@ class AnalyticsDocumentEvent extends Model
     {
         return [
             'occurred_at' => 'datetime',
-            'occurred_on' => 'date',
+            'occurred_on' => DateOnly::class,
             'is_authenticated' => 'boolean',
         ];
     }

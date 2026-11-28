@@ -20,6 +20,8 @@
 
     $isManageHomePageActive = request()->routeIs('manage-home-page') || request()->routeIs('gerer-page-accueil');
 
+    $isAnalyticsActive = request()->routeIs('analytics') || request()->routeIs('analytique');
+
     // Manage Inquiries button: "(total - N new)"; new = not read yet (no follow-up, or one without a read date)
     if (auth()->user()->canManageRoles()) {
         $inquiryCount = \App\Models\Inquiry::count();
@@ -56,6 +58,9 @@
 
         <x-feature-button :url="__('nav.manage-prayer-topics.url')" :isActive="$isManagePrayerTopicsActive"
             icon="fa-hands-praying">{{ __('nav.manage-prayer-topics.title') }}</x-feature-button>
+
+        <x-feature-button :url="__('nav.analytics.url')" :isActive="$isAnalyticsActive"
+            icon="fa-chart-line">{{ __('nav.analytics.title') }}</x-feature-button>
 
     @endif
 

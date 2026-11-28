@@ -2,12 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Support\Analytics\GeoLocator;
 use App\Support\Analytics\MaxMindGeoLocator;
 use App\Support\Analytics\TrackingEligibility;
 use App\Support\Analytics\VisitorKey;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 
 class AppServiceProvider extends ServiceProvider
@@ -30,6 +32,12 @@ class AppServiceProvider extends ServiceProvider
     {
         // 2. Add this line right here:
         Schema::defaultStringLength(191);
+
+        // Analytics dashboard: the management roles (Admin, Elder), like the other management pages
+        Gate::define('view-analytics', fn (User $user) => $user->canManageRoles());
+
+        // Components kept with the Analytics dashboard page, e.g. <x-analytics::bar-list :rows="$rows" />
+        Blade::anonymousComponentPath(resource_path('views/pages/dashboards/analytics'), 'analytics');
 
         // Components kept with the Bible Study Schedule page, e.g. <x-study-schedule::week-head />
         Blade::anonymousComponentPath(resource_path('views/pages/bible-study-schedule/components'), 'study-schedule');
