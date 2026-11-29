@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\InquiryType;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Inquiry extends Model
@@ -16,6 +17,7 @@ class Inquiry extends Model
         'user',
         'inquiry',
         'message',
+        'location_id',
     ];
 
     protected function casts(): array
@@ -32,6 +34,14 @@ class Inquiry extends Model
     public function management(): HasOne
     {
         return $this->hasOne(ManageInquiry::class);
+    }
+
+    /**
+     * Approximate place the message was sent from (estimated from the IP address, which isn't kept); null when unknown.
+     */
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(AnalyticsLocation::class, 'location_id');
     }
 
 }

@@ -27,4 +27,11 @@
 
     <span><i class="fa-regular fa-clock mr-1" aria-hidden="true"></i>{{ $sentAt }}</span>
 
+    <!-- Approximate place it was sent from (estimated from the IP address), when known -->
+    @if ($inquiry->location)
+        <span title="{{ __('dashboard/manage-inquiries/index.inquiry_location_hint') }}">
+            <i class="fa-solid fa-location-dot mr-1" aria-hidden="true"></i>{{ __('dashboard/manage-inquiries/index.inquiry_location', ['place' => $inquiry->location->place_label]) }}
+        </span>
+    @endif
+
 </div>

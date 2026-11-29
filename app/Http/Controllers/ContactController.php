@@ -9,6 +9,8 @@ use App\Models\Event;
 use App\Models\Inquiry;
 use App\Notifications\InquiryReceived;
 use App\Notifications\InquirySubmitted;
+use App\Support\Analytics\ClientIp;
+use App\Support\Analytics\LocationResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -63,7 +65,7 @@ class ContactController extends Controller
 
     // @desc Handle contact form submission
     // @route POST /contact
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, LocationResolver $locations): RedirectResponse
     {
         // Honeypot: real visitors never see or fill this field, so anything in it means a bot.
         // Bots that fail either check are told "it worked" anyway so they don't learn to adapt.
@@ -86,6 +88,9 @@ class ContactController extends Controller
             'user' => Auth::check(),
             'inquiry' => $validated['inquiring_about'],
             'message' => $validated['message'],
+            // Approximate place (city, region, country) from the IP address, which isn't kept; null when unknown.
+            // The lookup never fails the message (see LocationResolver)
+            'location_id' => $locations->idFor(ClientIp::of($request)),
         ]);
 
         // Two emails: the full message to the church, and a confirmation (without the message) to the visitor.

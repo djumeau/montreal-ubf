@@ -25,6 +25,8 @@ return [
     "answer_undone" => "Answer undone: the message is back to Read.",
     "inquiry_answered" => "Answered",
     "inquiry_signed_in" => "(signed in)",
+    "inquiry_location" => ":place (approx.)",
+    "inquiry_location_hint" => "Approximate place, estimated from the IP address when the message was sent (the address itself isn't kept). VPNs and mobile networks can show another place.",
     "inquiry_answered_on" => "Answered :date",
     "inquiry_answered_by" => "by :name",
 ];

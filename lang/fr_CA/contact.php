@@ -13,6 +13,7 @@ return [
     "subject" => "Sujet",
     "message" => "Message*",
     "send" => "Envoyer",
+    "processing" => "Traitement de la demande en cours...",
     "status_received" => "Merci! Nous avons reçu votre message et vous répondrons sous peu.",
 
     "inquiring_about" => "Sujet",
@@ -32,6 +33,7 @@ return [
     "email_church_subject" => "Nouveau message : :inquiry (:name)",
     "email_church_greeting" => "Nouveau message de la page Contact",
     "email_church_from" => "De : :name (:email)",
+    "email_church_location" => "Lieu approximatif : :place (estimé d'après l'adresse IP)",
     "email_church_message" => "Message (:inquiry) :",
     "email_church_action" => "Gérer les demandes",
 

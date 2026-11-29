@@ -23,7 +23,7 @@ class InquiryController extends Controller
         $user = $request->user();
 
         // Every message in one list, newest first, 5 per page, with its follow-up (read, answered, by whom, note)
-        $inquiries = Inquiry::with('management.answeredBy')
+        $inquiries = Inquiry::with(['management.answeredBy', 'location'])
             ->latest()
             ->paginate(5)
             ->withQueryString()

@@ -25,6 +25,8 @@ return [
     "answer_undone" => "Réponse annulée : le message est de nouveau à Lue.",
     "inquiry_answered" => "Répondue",
     "inquiry_signed_in" => "(connecté)",
+    "inquiry_location" => ":place (approx.)",
+    "inquiry_location_hint" => "Lieu approximatif, estimé d'après l'adresse IP au moment de l'envoi (l'adresse elle-même n'est pas conservée). Les RPV (VPN) et les réseaux mobiles peuvent indiquer un autre lieu.",
     "inquiry_answered_on" => "Répondue le :date",
     "inquiry_answered_by" => "par :name",
 ];

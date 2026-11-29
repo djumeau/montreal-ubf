@@ -52,6 +52,16 @@ class AnalyticsLocation extends Model
     }
 
     /**
+     * City, region and country, leaving out the parts that aren't known: "Sherbrooke, Quebec, Canada" / "Paris, Île-de-France, France".
+     * The country is in the page's (or the email's) language.
+     * Usage: $location->place_label
+     */
+    public function getPlaceLabelAttribute(): string
+    {
+        return implode(', ', array_filter([$this->city_name, $this->region_name, $this->country_name]));
+    }
+
+    /**
      * Usage: $location->country_name
      */
     public function getCountryNameAttribute(): string

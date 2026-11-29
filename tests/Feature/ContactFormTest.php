@@ -100,4 +100,31 @@ class ContactFormTest extends TestCase
 
         $this->assertSame(1, Inquiry::count());
     }
+
+    public function test_the_send_button_turns_off_and_shows_processing_while_sending(): void
+    {
+        $this->withCookie('locale', 'en_CA')->get(route('contact'))
+            ->assertOk()
+            ->assertSee('@submit="processing = true"', false)
+            ->assertSee('x-bind:disabled="processing"', false)
+            ->assertSee('Processing request...');
+
+        $this->withCookie('locale', 'fr_CA')->get(route('contact'))->assertSee('Traitement de la demande en cours...');
+    }
+
+    public function test_a_second_click_that_gets_through_is_not_saved_twice(): void
+    {
+        Notification::fake();
+
+        $this->submit();
+        $this->post(route('contact.store'), [ // Same page, sent again before the first answer came back
+            'name' => 'Marie Tremblay',
+            'email' => 'marie@example.com',
+            'inquiring_about' => InquiryType::WORSHIP->value,
+            'message' => "First line\nSecond line",
+        ])->assertSessionHas('status');
+
+        $this->assertSame(1, Inquiry::count());
+        Notification::assertSentOnDemandTimes(InquirySubmitted::class, 1);
+    }
 }

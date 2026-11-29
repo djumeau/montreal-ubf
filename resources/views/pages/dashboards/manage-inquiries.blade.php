@@ -11,6 +11,9 @@
         'email' => $inquiry->email,
         'signedIn' => $inquiry->user,
         'sentAt' => $dateTime($inquiry->created_at),
+        'location' => $inquiry->location
+            ? __('dashboard/manage-inquiries/index.inquiry_location', ['place' => $inquiry->location->place_label])
+            : null,
         'message' => $inquiry->message,
         // Same order as the item's badge (see inquiry-items/notification): answered, then read, then new
         'status' => match (true) {
