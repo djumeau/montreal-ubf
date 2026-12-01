@@ -232,7 +232,7 @@ Route::get('/migration-status', function () {
 })->middleware('auth');
 
 // Migrations -- Comment out when not in use.
-/*
+
 Route::get('/run-migrations', function () {
     try {
         //1. clear config cache
@@ -345,4 +345,3 @@ Route::get('/run-seeders', function () {
     }
 
 });
-*/
