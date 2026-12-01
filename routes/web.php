@@ -232,7 +232,7 @@ Route::get('/migration-status', function () {
 })->middleware('auth');
 
 // Migrations -- Comment out when not in use.
-/*
+
 Route::get('/run-migrations', function () {
     try {
         //1. clear config cache
@@ -255,6 +255,19 @@ Route::get('/run-prayer-topic-seeder', function () {
     } catch (\Exception $e) {
         return response('Failed: ' . $e->getMessage(), 500);
     }
+})->middleware('auth');
+
+// JSON API client: creates it (or replaces its token) and shows the token once, e.g. /create-api-client?name=www site&role=elder
+// Administrators only. Copy the token into the other site's .env, then comment this route out again.
+Route::get('/create-api-client', function () {
+    abort_unless(request()->user()->isAdmin(), 403);
+
+    Artisan::call('api-client:create', [
+        'name' => (string) request('name'),
+        '--role' => (string) request('role', 'guest'),
+    ]);
+
+    return response('<pre>' . e(Artisan::output()) . '</pre>');
 })->middleware('auth');
 
 // Study storage repair -- Comment out when not in use.
@@ -332,4 +345,3 @@ Route::get('/run-seeders', function () {
     }
 
 });
-*/

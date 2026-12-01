@@ -88,9 +88,18 @@ class Event extends Model
      */
     public function scopeVisibleTo(Builder $query, ?User $user): void
     {
-        $roles = array_filter(Role::cases(), fn (Role $role) => $role === Role::GUEST || $user?->role->atLeast($role));
+        $query->visibleToRole($user?->role ?? Role::GUEST);
+    }
 
-        $query->whereIn('minimum_profile', array_map(fn (Role $role) => $role->value, $roles));
+    /**
+     * Events open to a role: those whose minimum profile is that role or one below it (used by the JSON API, which has a role but no user).
+     * Usage: Event::visibleToRole(Role::MEMBER)
+     */
+    public function scopeVisibleToRole(Builder $query, Role $role): void
+    {
+        $roles = array_filter(Role::cases(), fn (Role $minimum) => $role->atLeast($minimum));
+
+        $query->whereIn('minimum_profile', array_map(fn (Role $minimum) => $minimum->value, $roles));
     }
 
     /**
