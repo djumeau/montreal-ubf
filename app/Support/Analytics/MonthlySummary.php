@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
  * config('analytics.keep_closed_months') closed months of them as a backup.
  *
  * Breakdowns kept per month (dimension => item):
- *   day / download_day => "2026-11-03";  page => "about" or "bible-study:12";  referrer, locale, browser, os, device;
+ *   day / download_day => "2026-11-03";  page_day => "about|2026-11-03";  country_day / download_country_day => "CA|2026-11-03";  page => "about" or "bible-study:12";  referrer, locale, browser, os, device;
  *   country, region ("CA|QC"), city ("CA|QC|Sherbrooke"), download_country;  document => attachment id;  study => study id;
  *   download_format, download_type, download_locale, download_audience (role, or "anonymous").
  */
@@ -76,6 +76,9 @@ class MonthlySummary
             $stats = collect()
                 ->merge($this->days($views(), 'day', withVisitors: true))
                 ->merge($this->days($downloads(), 'download_day'))
+                ->merge($this->daysBy($views(), 'page_day', 'page_key'))
+                ->merge($this->daysBy($views(), 'country_day', 'country_code'))
+                ->merge($this->daysBy($downloads(), 'download_country_day', 'country_code'))
                 ->merge($this->pages($views()))
                 ->merge($this->column($views()->whereNotNull('referrer_domain'), 'referrer', 'referrer_domain'))
                 ->merge($this->column($views(), 'locale', 'locale'))
@@ -142,6 +145,31 @@ class MonthlySummary
                 'item' => substr((string) $row->occurred_on, 0, 10),
                 'total' => (int) $row->total,
                 'visitors' => $withVisitors ? (int) $row->visitors : 0,
+            ]);
+    }
+
+    /**
+     * Each day's totals per page or per country, item "about|2026-11-03" or "CA|2026-11-03", so the dashboard's
+     * Page and Country filters still work on finished months. Details pages count together under their page key.
+     */
+    private function daysBy(Builder $query, string $dimension, string $column): Collection
+    {
+        $table = $query->getModel()->getTable();
+
+        if ($column === 'country_code') {
+            $query->join('analytics_locations', 'analytics_locations.id', '=', "{$table}.location_id");
+            $column = 'analytics_locations.country_code';
+        }
+
+        return $query
+            ->select("{$table}.occurred_on", "{$column} AS grouped", DB::raw('COUNT(*) AS total'), DB::raw("COUNT(DISTINCT {$table}.visitor_key) AS visitors"))
+            ->groupBy("{$table}.occurred_on", $column)
+            ->toBase()->get()
+            ->map(fn ($row) => [
+                'dimension' => $dimension,
+                'item' => $row->grouped . '|' . substr((string) $row->occurred_on, 0, 10),
+                'total' => (int) $row->total,
+                'visitors' => (int) $row->visitors,
             ]);
     }
 

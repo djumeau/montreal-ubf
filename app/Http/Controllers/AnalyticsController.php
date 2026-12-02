@@ -40,10 +40,17 @@ class AnalyticsController extends Controller
         $text = fn (string $key) => __('dashboard/analytics/index.' . $key);
 
         [$name, $header, $rows] = match ($filters->section) {
-            'overview' => ['daily', [$text('day'), $text('page_views'), $text('visitors'), $text('downloads')], (function () use ($report) {
-                $daily = $report->daily();
+            // Per week or per month like the charts. The first column is the period's first day ("2026-11-29", a Sunday)
+            // or its month ("2026-11"), which spreadsheets sort and read as dates, unlike "Week of Nov 29"
+            'overview' => [$filters->by === 'week' ? 'weekly' : 'monthly', [$text('groupings.' . $filters->by), $text('page_views'), $text('visitors'), $text('downloads')], (function () use ($report, $filters) {
+                $series = $report->series();
 
-                return collect($daily['days'])->map(fn ($day, $index) => [$day, $daily['page_views'][$index], $daily['visitors'][$index], $daily['downloads'][$index]]);
+                return collect($series['periods'])->map(fn ($start, $index) => [
+                    $filters->by === 'week' ? $start : substr($start, 0, 7),
+                    $series['page_views'][$index],
+                    $series['visitors'][$index],
+                    $series['downloads'][$index],
+                ]);
             })()],
             'pages' => ['pages', [$text('page'), $text('page_views'), $text('visitors')],
                 $report->topPages(1000)->map(fn ($row) => [$row['label'], $row['total'], $row['visitors']])],

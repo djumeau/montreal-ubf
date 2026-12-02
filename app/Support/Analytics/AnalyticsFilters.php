@@ -14,7 +14,8 @@ final class AnalyticsFilters
 {
     public const SECTIONS = ['overview', 'pages', 'documents', 'locations', 'technology', 'monthly', 'yearly'];
     public const SUMMARY_SECTIONS = ['monthly', 'yearly']; // From the closed months' summaries, not the detailed rows
-    public const RANGES = ['month', 'today', '7d', '30d', 'custom']; // "month": this month so far (the default)
+    public const RANGES = ['month', 'today', '7d', '30d', '3m', '12m', 'custom']; // "month": this month so far (the default)
+    public const GROUPINGS = ['week', 'month']; // Charts: one point per week (Sunday to Saturday, the default) or per month
     private const MAX_DAYS = 366;
 
     public function __construct(
@@ -28,6 +29,7 @@ final class AnalyticsFilters
         public readonly ?int $document = null,    // Study attachment id (downloads)
         public readonly ?string $month = null,    // Monthly Summary: "2026-11" (null: the latest closed month)
         public readonly ?int $year = null,        // Yearly Summary: 2026 (null: this year)
+        public readonly string $by = 'week',      // Charts grouped by "week" or "month"
     ) {
     }
 
@@ -47,6 +49,8 @@ final class AnalyticsFilters
             'today' => [$today, $today],
             '7d' => [$today->subDays(6), $today],
             '30d' => [$today->subDays(29), $today],
+            '3m' => [$today->subMonthsNoOverflow(2)->startOfMonth(), $today],   // This month and the two before it
+            '12m' => [$today->subMonthsNoOverflow(11)->startOfMonth(), $today], // This month and the eleven before it
             'custom' => self::customDates($request, $today),
             default => [$today->startOfMonth(), $today],
         };
@@ -65,6 +69,7 @@ final class AnalyticsFilters
             document: self::positiveInt($request->query('document')),
             month: is_string($month = $request->query('month')) && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month) ? $month : null,
             year: is_string($year = $request->query('year')) && preg_match('/^\d{4}$/', $year) ? (int) $year : null,
+            by: in_array($request->query('by'), self::GROUPINGS, true) ? $request->query('by') : 'week',
         );
     }
 
@@ -132,6 +137,7 @@ final class AnalyticsFilters
             'document' => $this->document,
             'month' => $this->month,
             'year' => $this->year,
+            'by' => $this->by === 'week' ? null : $this->by, // The default is left out of links
         ], $changes);
 
         return array_filter($query, fn ($value) => $value !== null && $value !== '');

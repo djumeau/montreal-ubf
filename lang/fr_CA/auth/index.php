@@ -6,6 +6,8 @@ return [
     "login" => "Connexion",
     "logged_in" => "Connexion réussie.",
     "logged_out" => "Vous avez été déconnecté.",
+    "session_expired" => "Votre session a expiré. Veuillez vous reconnecter et soumettre à nouveau vos modifications.",
+    "page_expired" => "Cette page avait expiré : vos modifications n'ont pas été enregistrées. Veuillez réessayer.",
     "submit" => "Soumettre",
     "name" => "Nom complet",
     "email" => "Courriel",

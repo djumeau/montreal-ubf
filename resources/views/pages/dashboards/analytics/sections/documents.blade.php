@@ -3,13 +3,11 @@
 {{-- Documents: downloads over time, the most downloaded files and studies, and who downloads what --}}
 @php
     $text = fn (string $key, array $replace = []) => __('dashboard/analytics/index.' . $key, $replace);
-    $daily = $report->daily();
     $documents = $report->topDocuments(20);
 @endphp
 
-<x-analytics::line-chart :title="$text('chart_downloads')" :days="$daily['days']" :series="[
-    ['name' => $text('downloads'), 'color' => '#00a888', 'values' => $daily['downloads']],
-]" />
+<x-analytics::trend-chart :report="$report" kind="downloads" />
+<x-analytics::trend-notes :report="$report" />
 
 <!-- Most downloaded documents: a table, since each file has several facts -->
 <section class="border border-slate-600 rounded-sm p-3">

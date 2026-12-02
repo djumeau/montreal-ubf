@@ -46,6 +46,8 @@ return [
         "today" => "Today",
         "7d" => "Last 7 days",
         "30d" => "Last 30 days",
+        "3m" => "Last 3 months",
+        "12m" => "Last 12 months",
         "custom" => "Custom dates",
     ],
     "from" => "From",
@@ -79,6 +81,20 @@ return [
     "chart_downloads" => "Downloads per day",
     "show_table" => "Show as a table",
     "day" => "Day",
+    "group_by" => "Show the charts by",
+    "groupings" => [
+        "week" => "Week",
+        "month" => "Month",
+    ],
+    "week_of" => "Week of :date",
+    "chart_traffic_weekly" => "Page views and visitors per week",
+    "chart_downloads_weekly" => "Downloads per week",
+    "note_partial_week" => "Weeks run from Sunday to Saturday. The first or last week only counts the days from :from to :to.",
+    "note_partial_month" => "The first or last month only counts the days from :from to :to.",
+    "note_unfiltered" => "Finished months only keep their figures per page or per country, not both together nor per study or document: with these filters, they show 0.",
+    "note_lists_from" => "The charts include finished months, but the lists below only cover :date onward. For earlier months, see the Monthly and Yearly Summaries.",
+    "note_lists_none" => "The charts include finished months, but the lists below only cover the current month. For earlier months, see the Monthly and Yearly Summaries.",
+    "week_date_format" => "MMM D", // Carbon isoFormat: "Nov 29"
 
     // Lists
     "top_pages" => "Most viewed pages",

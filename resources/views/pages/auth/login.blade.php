@@ -14,6 +14,13 @@
 
     <div>
 
+        {{-- Sent here after submitting a form with an expired session (TokenMismatchException in bootstrap/app.php) --}}
+        @if (session('session_expired'))
+            <div role="alert" class="w-90 justify-self-center mb-4 p-3 border rounded-sm border-amber-500 text-amber-300 text-sm">
+                <i class="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true"></i>{{ __('auth/index.session_expired') }}
+            </div>
+        @endif
+
         <form class="flex flex-col rounded-sm shadow-md text-white border border-white p-4 w-90 justify-self-center gap-y-4 items-center" novalidate action="{{ $isFrench ? route('connexion.authentifier') : route('login.authenticate')}}" method="POST">
             @csrf
 
