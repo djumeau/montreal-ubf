@@ -19,6 +19,8 @@ return [
     "dont_have_account" => "Don't have an account?",
     "logged_in" => "You have logged in.",
     "logged_out" => "You have been logged out.",
+    "session_expired" => "Your session has expired. Please log in again and resubmit your changes.",
+    "page_expired" => "This page had expired, so your changes were not saved. Please try again.",
     "registered_successfully" => "Registered successfully!",
     "validation" => [
         "name_required" => "Name is required.",

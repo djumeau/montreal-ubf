@@ -4,7 +4,6 @@
 @php
     $text = fn (string $key, array $replace = []) => __('dashboard/analytics/index.' . $key, $replace);
     $totals = $report->totals();
-    $daily = $report->daily();
     $sectionLink = fn (string $section) => url()->current() . '?' . http_build_query($report->filters->query(['section' => $section]));
 @endphp
 
@@ -17,14 +16,9 @@
         :hint="$text('countries_hint')" />
 </div>
 
-<x-analytics::line-chart :title="$text('chart_traffic')" :days="$daily['days']" :series="[
-    ['name' => $text('page_views'), 'color' => '#338ced', 'values' => $daily['page_views']],
-    ['name' => $text('visitors'), 'color' => '#e76624', 'values' => $daily['visitors']],
-]" />
-
-<x-analytics::line-chart :title="$text('chart_downloads')" :days="$daily['days']" :series="[
-    ['name' => $text('downloads'), 'color' => '#00a888', 'values' => $daily['downloads']],
-]" />
+<x-analytics::trend-chart :report="$report" kind="traffic" />
+<x-analytics::trend-chart :report="$report" kind="downloads" />
+<x-analytics::trend-notes :report="$report" />
 
 <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
     <x-analytics::bar-list :title="$text('top_pages')" :href="$sectionLink('pages')"

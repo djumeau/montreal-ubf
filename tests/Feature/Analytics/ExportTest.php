@@ -92,8 +92,8 @@ class ExportTest extends TestCase
     {
         $content = $this->withCookie('locale', 'fr_CA')->actingAs($this->admin)->get('/analytique/exporter?section=overview')->streamedContent();
 
-        $this->assertSame(['Jour', 'Pages vues', 'Visiteurs', 'Téléchargements'], $this->csv($content, ';')[0]);
-        $this->assertContains(['2026-11-20', '2', '2', '0'], $this->csv($content, ';'));
+        $this->assertSame(['Semaine', 'Pages vues', 'Visiteurs', 'Téléchargements'], $this->csv($content, ';')[0]);
+        $this->assertContains(['2026-11-15', '2', '2', '0'], $this->csv($content, ';')); // Friday Nov 20 is in the week starting Sunday Nov 15
     }
 
     public function test_exports_are_logged(): void

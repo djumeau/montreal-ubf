@@ -37,7 +37,12 @@
 }" class="border border-slate-600 rounded-sm p-3">
 
     <figcaption class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <h4 class="font-bold text-slate-100">{{ $title }}</h4>
+        <div class="flex flex-wrap items-center gap-3">
+            <h4 class="font-bold text-slate-100">{{ $title }}</h4>
+
+            {{-- Optional buttons next to the title, e.g. <x-slot:actions><x-analytics::period-toggle ... /></x-slot:actions> --}}
+            {{ $actions ?? '' }}
+        </div>
 
         {{-- Legend from two series up; a single series is named by the title --}}
         @if (count($series) > 1)

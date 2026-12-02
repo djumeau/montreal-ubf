@@ -4,10 +4,14 @@ namespace App\Support\Analytics;
 
 use App\Models\AnalyticsDocumentEvent;
 use App\Models\AnalyticsLocation;
+use App\Models\AnalyticsMonth;
+use App\Models\AnalyticsMonthlyStat;
 use App\Models\AnalyticsPageView;
 use App\Models\BibleStudy;
 use App\Models\Event;
 use App\Models\StudyAttachment;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -57,31 +61,74 @@ class AnalyticsReport
 
     /**
      * Overview figures: ['page_views', 'visitor_days', 'average_daily_visitors', 'downloads', 'countries'].
+     * Added up from daily(), so finished months count too. Visitor keys change daily, so each day's unique
+     * visitors added up are the visitor-days.
      */
     public function totals(): array
     {
         return $this->memo[__FUNCTION__] ??= (function () {
-            $pageViews = $this->pageViews()->count();
-            $visitorDays = $this->pageViews()->distinct()->count('visitor_key'); // Keys change daily: distinct keys = visitor-days
-
-            $countries = AnalyticsLocation::query()
-                ->whereIn('id', $this->pageViews()->whereNotNull('location_id')->select('location_id'))
-                ->orWhereIn('id', $this->downloads()->whereNotNull('location_id')->select('location_id'))
-                ->distinct()
-                ->count('country_code');
+            $daily = $this->daily();
+            $visitorDays = array_sum($daily['visitors']);
 
             return [
-                'page_views' => $pageViews,
+                'page_views' => array_sum($daily['page_views']),
                 'visitor_days' => $visitorDays,
                 'average_daily_visitors' => round($visitorDays / $this->filters->dayCount(), 1),
-                'downloads' => $this->downloads()->count(),
-                'countries' => $countries,
+                'downloads' => array_sum($daily['downloads']),
+                'countries' => $this->countryCodes()->count(),
             ];
         })();
     }
 
     /**
-     * Day by day, every day of the range (0 on days without any): ['days' => [...], 'page_views' => [...], 'visitors' => [...], 'downloads' => [...]].
+     * Countries that visits or downloads came from: the details' places, plus the finished months' "country_day" and
+     * "download_country_day" lines. Months closed before those lines were kept give their whole month's countries.
+     * Summaries don't say which page or document a country's visits were for, so with those filters only the details count.
+     */
+    private function countryCodes(): Collection
+    {
+        $codes = AnalyticsLocation::query()
+            ->whereIn('id', $this->pageViews()->whereNotNull('location_id')->select('location_id'))
+            ->orWhereIn('id', $this->downloads()->whereNotNull('location_id')->select('location_id'))
+            ->distinct()
+            ->pluck('country_code');
+
+        $daily = $this->daily();
+        $summarizedDays = array_slice($daily['days'], 0, $daily['summarized']); // The range's first days, before the details
+
+        if (!$summarizedDays || $this->filters->page || $this->filters->study || $this->filters->document) {
+            return $codes->unique()->values();
+        }
+
+        [$first, $last] = [$summarizedDays[0], end($summarizedDays)];
+
+        $months = AnalyticsMonth::query()
+            ->whereBetween('month', [substr($first, 0, 7) . '-01', $last])
+            ->with(['stats' => fn ($query) => $query->whereIn('dimension', ['country_day', 'download_country_day', 'country', 'download_country'])])
+            ->get();
+
+        foreach ($months as $month) {
+            $days = $month->stats->filter(fn ($stat) => str_ends_with($stat->dimension, '_day'));
+
+            $codes = $codes->merge($days->isNotEmpty()
+                ? $days->filter(fn ($stat) => substr($stat->item, -10) >= $first && substr($stat->item, -10) <= $last) // "CA|2026-11-03"
+                    ->map(fn ($stat) => explode('|', $stat->item)[0])
+                : $month->stats->pluck('item')); // Closed before the day lines were kept: the whole month's countries
+        }
+
+        return $codes
+            ->when($this->filters->country, fn ($codes, $country) => $codes->intersect([$country]))
+            ->unique()
+            ->values();
+    }
+
+    /**
+     * Day by day, every day of the range (0 on days without any):
+     * ['days' => [...], 'page_views' => [...], 'visitors' => [...], 'downloads' => [...], 'summarized' => 12].
+     *
+     * Days before the details kept (finished months) come from their monthly summaries: the whole site's, one page's
+     * or one country's day lines. "summarized": how many days of the range are before the details kept;
+     * "unfiltered": true when a filter can't be applied to them, so they stay at 0 (for the note under the charts).
      */
     public function daily(): array
     {
@@ -100,13 +147,103 @@ class AnalyticsReport
 
             $days = $this->filters->days();
 
+            // Days without details: all of them before the first day kept, or every day when nothing is kept yet
+            $firstDetailed = $this->earliestDay();
+            $summarizedDays = array_values(array_filter($days, fn ($day) => $firstDetailed === null || $day < $firstDetailed));
+
+            $unfiltered = false; // A filter the summaries can't apply (finished months then stay at 0)
+
+            if ($summarizedDays) {
+                $viewSummary = $this->summarizedDays('page_views', $summarizedDays[0], end($summarizedDays));
+                $downloadSummary = $this->summarizedDays('downloads', $summarizedDays[0], end($summarizedDays));
+
+                $views = $views->union($viewSummary ?? []); // union(): adds the summarized days next to the detailed ones
+                $downloads = $downloads->union($downloadSummary ?? []);
+                $unfiltered = $viewSummary === null || $downloadSummary === null;
+            }
+
             return [
                 'days' => $days,
                 'page_views' => array_map(fn ($day) => (int) ($views[$day]->total ?? 0), $days),
                 'visitors' => array_map(fn ($day) => (int) ($views[$day]->visitors ?? 0), $days),
                 'downloads' => array_map(fn ($day) => (int) ($downloads[$day]->total ?? 0), $days),
+                'summarized' => count($summarizedDays),
+                'unfiltered' => $unfiltered,
             ];
         })();
+    }
+
+    /**
+     * The days added up per week (Sunday to Saturday) or per month, as the filters ask ("by"), for the charts:
+     * ['periods' => ['2026-11-29', ...], 'labels' => ['Week of Nov 29', ...], 'page_views' => [...], 'visitors' => [...],
+     * 'downloads' => [...], 'summarized' => 12, 'unfiltered' => false]. Visitors are visitor-days, so they add up too.
+     * The first and last periods can be partial: a week or month is cut at the range's ends.
+     */
+    public function series(): array
+    {
+        return $this->memo[__FUNCTION__] ??= (function () {
+            $daily = $this->daily();
+            $byMonth = $this->filters->by === 'month';
+            $totals = ['page_views' => [], 'visitors' => [], 'downloads' => []];
+
+            foreach ($daily['days'] as $index => $day) {
+                $date = CarbonImmutable::parse($day);
+                $start = ($byMonth ? $date->startOfMonth() : $date->startOfWeek(CarbonInterface::SUNDAY))->toDateString();
+
+                foreach (array_keys($totals) as $series) {
+                    $totals[$series][$start] = ($totals[$series][$start] ?? 0) + $daily[$series][$index];
+                }
+            }
+
+            $periods = array_keys($totals['page_views']);
+            $locale = app()->getLocale();
+
+            return [
+                'periods' => $periods,
+                'labels' => array_map(fn ($start) => $byMonth
+                    ? CarbonImmutable::parse($start)->locale($locale)->isoFormat('MMM YYYY') // "Nov 2026", "nov. 2026"
+                    : __('dashboard/analytics/index.week_of', [ // "Week of Nov 29", "Semaine du 29 nov."
+                        'date' => CarbonImmutable::parse($start)->locale($locale)->isoFormat(__('dashboard/analytics/index.week_date_format')),
+                    ]),
+                    $periods),
+                'page_views' => array_values($totals['page_views']),
+                'visitors' => array_values($totals['visitors']),
+                'downloads' => array_values($totals['downloads']),
+                'summarized' => $daily['summarized'],
+                'unfiltered' => $daily['unfiltered'],
+            ];
+        })();
+    }
+
+    /**
+     * Finished months' days from their summaries, keyed by day ("2026-11-03" => row with total and visitors): the whole
+     * site's, one page's ("page_day") or one country's ("country_day"). Null when the filters ask for more than the
+     * summaries keep: a page and a country together, or a study or document.
+     */
+    private function summarizedDays(string $source, string $first, string $last): ?Collection
+    {
+        $filters = $this->filters;
+
+        [$dimension, $key] = match (true) {
+            $source === 'page_views' && !$filters->page && !$filters->country => ['day', null],
+            $source === 'page_views' && !$filters->country => ['page_day', $filters->page],
+            $source === 'page_views' && !$filters->page => ['country_day', $filters->country],
+            $source === 'downloads' && !$filters->study && !$filters->document && !$filters->country => ['download_day', null],
+            $source === 'downloads' && !$filters->study && !$filters->document => ['download_country_day', $filters->country],
+            default => [null, null],
+        };
+
+        if ($dimension === null) {
+            return null;
+        }
+
+        $prefix = $key === null ? '' : "{$key}|"; // "about|2026-11-03": same prefix, so the text still sorts like dates
+
+        return AnalyticsMonthlyStat::query()
+            ->where('dimension', $dimension)
+            ->whereBetween('item', [$prefix . $first, $prefix . $last])
+            ->get(['item', 'total', 'visitors'])
+            ->keyBy(fn ($row) => substr($row->item, -10));
     }
 
     /**
