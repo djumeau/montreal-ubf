@@ -5,6 +5,8 @@ namespace Tests\Feature\Analytics;
 use App\Enums\Role;
 use App\Models\Event;
 use App\Models\User;
+use App\Support\Analytics\MaxMindNetworkLookup;
+use App\Support\Analytics\NetworkLookup;
 use App\Support\Analytics\TrackingEligibility;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -32,7 +34,7 @@ class TrackingEligibilityTest extends TestCase
      */
     private function request(string $path, string $method = 'GET', array $headers = [], ?User $user = null): Request
     {
-        $server = ['HTTP_USER_AGENT' => self::BROWSER];
+        $server = ['HTTP_USER_AGENT' => self::BROWSER, 'HTTP_ACCEPT_LANGUAGE' => 'en-CA,en;q=0.9', 'HTTP_SEC_FETCH_MODE' => 'navigate'];
         foreach ($headers as $name => $value) {
             $server['HTTP_' . strtoupper(str_replace('-', '_', $name))] = $value;
         }
@@ -53,6 +55,74 @@ class TrackingEligibilityTest extends TestCase
     public function test_a_browser_get_request_is_counted(): void
     {
         $this->assertTrue($this->eligibility->visitor($this->request('/about')));
+    }
+
+    public function test_scripts_copying_a_browsers_user_agent_without_its_headers_are_not_counted(): void
+    {
+        $firefox = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0';
+        $iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 15_8 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Mobile/15E148 Safari/604.1';
+        $oldChrome = 'Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/70.0.3538.110 Safari/537.36';
+
+        // No languages: no browser leaves this out
+        $this->assertFalse($this->eligibility->visitor($this->request('/about', headers: ['Accept-Language' => ''])));
+
+        // Chrome and Firefox always send Sec-Fetch-Mode
+        $this->assertFalse($this->eligibility->visitor($this->request('/about', headers: ['Sec-Fetch-Mode' => ''])));
+        $this->assertFalse($this->eligibility->visitor($this->request('/about', headers: ['User-Agent' => $firefox, 'Sec-Fetch-Mode' => ''])));
+
+        // Older iPhones and old Chrome versions don't send it: still counted with their languages
+        $this->assertTrue($this->eligibility->visitor($this->request('/about', headers: ['User-Agent' => $iphone, 'Sec-Fetch-Mode' => ''])));
+        $this->assertTrue($this->eligibility->visitor($this->request('/about', headers: ['User-Agent' => $oldChrome, 'Sec-Fetch-Mode' => ''])));
+
+        // The check can be turned off (ANALYTICS_REQUIRE_BROWSER_HEADERS=false)
+        config(['analytics.require_browser_headers' => false]);
+        $this->assertTrue($this->eligibility->visitor($this->request('/about', headers: ['Accept-Language' => '', 'Sec-Fetch-Mode' => ''])));
+    }
+
+    public function test_visits_from_hosting_companies_are_not_counted(): void
+    {
+        // A fake lookup: 3.x.x.x is a cloud (like Amazon's), anything else isn't
+        $eligibility = new TrackingEligibility(new class implements NetworkLookup {
+            public function isHosting(string $ip): bool
+            {
+                return str_starts_with($ip, '3.');
+            }
+        });
+
+        $from = function (string $ip) {
+            $request = $this->request('/about');
+            $request->server->set('REMOTE_ADDR', $ip);
+
+            return $request;
+        };
+
+        $this->assertFalse($eligibility->visitor($from('3.15.20.1')));   // Cloud
+        $this->assertTrue($eligibility->visitor($from('132.210.1.1')));  // University network
+        $this->assertTrue($eligibility->visitor($from('192.168.1.20'))); // Private network: not looked up
+
+        config(['analytics.hosting_networks.enabled' => false]);         // ANALYTICS_EXCLUDE_HOSTING=false
+        $this->assertTrue($eligibility->visitor($from('3.15.20.1')));
+    }
+
+    public function test_the_asn_database_recognizes_clouds_but_not_ordinary_networks(): void
+    {
+        $database = storage_path('app/geoip/GeoLite2-ASN.mmdb');
+        if (!is_file($database)) {
+            $this->markTestSkipped('GeoLite2 ASN database not downloaded to ' . $database);
+        }
+
+        $lookup = new MaxMindNetworkLookup($database);
+
+        $this->assertTrue($lookup->isHosting('8.8.8.8'));      // Google
+        $this->assertTrue($lookup->isHosting('52.94.236.248')); // Amazon (AWS)
+        $this->assertFalse($lookup->isHosting('132.210.1.1'));  // Université de Sherbrooke
+        $this->assertFalse($lookup->isHosting('24.48.0.1'));    // Videotron (home internet in Quebec)
+        $this->assertFalse($lookup->isHosting('127.0.0.1'));    // Not public: never looked up
+    }
+
+    public function test_without_the_asn_database_visits_are_counted_as_before(): void
+    {
+        $this->assertFalse((new MaxMindNetworkLookup('/nowhere/GeoLite2-ASN.mmdb'))->isHosting('8.8.8.8'));
     }
 
     public function test_bots_scripts_and_missing_user_agents_are_not_counted(): void

@@ -5,6 +5,8 @@ namespace App\Providers;
 use App\Models\User;
 use App\Support\Analytics\GeoLocator;
 use App\Support\Analytics\MaxMindGeoLocator;
+use App\Support\Analytics\MaxMindNetworkLookup;
+use App\Support\Analytics\NetworkLookup;
 use App\Support\Analytics\TrackingEligibility;
 use App\Support\Analytics\VisitorKey;
 use Illuminate\Support\ServiceProvider;
@@ -23,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(TrackingEligibility::class);
         $this->app->singleton(VisitorKey::class);
         $this->app->singleton(GeoLocator::class, fn () => new MaxMindGeoLocator(config('analytics.geoip.database')));
+        $this->app->singleton(NetworkLookup::class, fn () => new MaxMindNetworkLookup(config('analytics.geoip.asn_database')));
     }
 
     /**

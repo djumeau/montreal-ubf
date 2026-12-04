@@ -8,6 +8,7 @@ use App\Models\BibleStudy;
 use App\Models\StudyAttachment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
@@ -24,24 +25,73 @@ class AnalyticsRecorder
     }
 
     /**
-     * Record a public page view, if the request and its response count (see TrackingEligibility).
+     * A page view, step 1, when a public page is sent: if the request and page count (see TrackingEligibility), the
+     * token the page sends back once it has been seen (TrackPageView adds the script that does it). Nothing is written yet.
+     * The token is encrypted with the app key, so it can't be read or made up, and holds the page, where the visitor came
+     * from (the signal's own referrer would be the page itself), the day's visitor key and when the page was sent.
      */
-    public function pageView(Request $request, Response $response): void
+    public function pendingView(Request $request, Response $response): ?string
     {
         try {
             if (!$this->eligibility->visitor($request) || !$page = $this->eligibility->page($request, $response)) {
-                return;
+                return null;
             }
 
-            AnalyticsPageView::create([
+            return Crypt::encryptString(json_encode([
                 'page_key' => $page['key'],
                 'route_name' => $page['route'],
                 'path' => self::path($request),
                 'subject_id' => $page['subject_id'],
                 'locale' => app()->getLocale(),
-            ] + $this->visitorDetails($request));
+                'referrer_domain' => self::referrerDomain($request),
+                'visitor_key' => $this->visitorKey->for($request),
+                'sent_at' => now()->getTimestamp(),
+            ]));
         } catch (Throwable $exception) {
             report($exception);
+
+            return null;
+        }
+    }
+
+    /**
+     * A page view, step 2, when the page's signal arrives: counted if the token is genuine, comes from the visitor the
+     * page was sent to, at least config('analytics.confirm_seconds') and at most config('analytics.confirm_within_minutes')
+     * after the page was sent, hasn't been used yet, and the signal itself passes TrackingEligibility::person().
+     */
+    public function confirmView(Request $request, string $token): bool
+    {
+        try {
+            $view = json_decode(Crypt::decryptString($token), true, flags: JSON_THROW_ON_ERROR);
+        } catch (Throwable) {
+            return false; // Not a token from this site: ignored without a log entry
+        }
+
+        try {
+            $age = now()->getTimestamp() - (int) ($view['sent_at'] ?? 0);
+
+            if ($age < config('analytics.confirm_seconds')
+                || $age > config('analytics.confirm_within_minutes') * 60
+                || !$this->eligibility->person($request)
+                || !hash_equals((string) ($view['visitor_key'] ?? ''), $this->visitorKey->for($request))
+                || !Cache::add('analytics:view:' . hash('sha256', $token), true, now()->addMinutes(config('analytics.confirm_within_minutes') + 5))) {
+                return false;
+            }
+
+            AnalyticsPageView::create([
+                'page_key' => $view['page_key'],
+                'route_name' => $view['route_name'],
+                'path' => $view['path'],
+                'subject_id' => $view['subject_id'],
+                'locale' => $view['locale'],
+                'referrer_domain' => $view['referrer_domain'],
+            ] + $this->visitorDetails($request));
+
+            return true;
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return false;
         }
     }
 
@@ -49,10 +99,12 @@ class AnalyticsRecorder
      * Count a Bible study document download (a PDF opened in a tab or a DOCX saved) once its access check passed and
      * its file was found. Returns whether it counts, for the attachment's "views" counter.
      *
-     * Not counted: Admin / Elder, bots, prefetches, HEAD requests, partial requests that don't start at the beginning
-     * of the file (PDF viewers fetching the rest), and the same visitor getting the same file again within
-     * config('analytics.dedup_minutes') (refreshes, retries). The analytics row is also left out when analytics is off
-     * or the browser sends Global Privacy Control; the "views" counter, which holds no personal data, still counts.
+     * Not counted: Admin / Elder, bots, scripts without a browser's headers, data centres, prefetches, HEAD requests,
+     * partial requests that don't start at the beginning of the file (PDF viewers fetching the rest), visitors without
+     * a counted page view that day (config('analytics.downloads_need_page_view')), and the same visitor getting the same
+     * file again within config('analytics.dedup_minutes') (refreshes, retries). The analytics row is also left out when
+     * analytics is off or the browser sends Global Privacy Control; the "views" counter, which holds no personal data,
+     * still counts (without the page view check: there are no page views to look at).
      */
     public function documentDownload(Request $request, StudyAttachment $attachment): bool
     {
@@ -60,13 +112,22 @@ class AnalyticsRecorder
             if (!$request->isMethod('GET')
                 || $this->eligibility->isPrefetch($request)
                 || $this->eligibility->isBot($request->userAgent())
+                || $this->eligibility->lacksBrowserHeaders($request)
+                || $this->eligibility->fromHosting($request)
                 || $this->eligibility->isStaff($request->user())
-                || !self::startsAtBeginning($request)
+                || !self::startsAtBeginning($request)) {
+                return false;
+            }
+
+            $recorded = config('analytics.enabled') && !$this->eligibility->optedOut($request);
+
+            // Checked before isRepeat, so a file fetched before any page was seen doesn't hold back the next try
+            if (($recorded && config('analytics.downloads_need_page_view') && !$this->hasSeenAPage($request))
                 || $this->isRepeat($request, $attachment)) {
                 return false;
             }
 
-            if (config('analytics.enabled') && !$this->eligibility->optedOut($request)) {
+            if ($recorded) {
                 $study = $attachment->bibleStudy;
 
                 AnalyticsDocumentEvent::create([
@@ -88,6 +149,19 @@ class AnalyticsRecorder
 
             return true; // The download went ahead: the "views" counter counts it as before
         }
+    }
+
+    /**
+     * Whether this visitor had a counted (confirmed) page view today. The visitor key changes every day, so the key
+     * alone means "today"; the date is there for the table's occurred_on index.
+     */
+    private function hasSeenAPage(Request $request): bool
+    {
+        $now = now()->setTimezone(config('analytics.timezone'));
+
+        return AnalyticsPageView::where('occurred_on', $now->toDateString())
+            ->where('visitor_key', $this->visitorKey->for($request))
+            ->exists();
     }
 
     /**

@@ -25,6 +25,7 @@ class UpdateGeoIpTest extends TestCase
             'analytics.geoip.database' => $this->target,
             'analytics.geoip.account_id' => '123456',
             'analytics.geoip.license_key' => 'test-key',
+            'analytics.geoip.asn_database' => null, // The City database only, except in the ASN test
         ]);
     }
 
@@ -92,25 +93,58 @@ class UpdateGeoIpTest extends TestCase
         $this->assertSame([], File::directories($this->directory));
     }
 
-    public function test_a_valid_database_replaces_the_current_one(): void
+    /**
+     * A MaxMind-like archive of a real database, e.g. GeoLite2-City_20261127/GeoLite2-City.mmdb in a .tar.gz.
+     */
+    private function archiveOf(string $edition): string
     {
-        $real = storage_path('app/geoip/GeoLite2-City.mmdb');
+        $real = storage_path("app/geoip/{$edition}.mmdb");
         if (!is_file($real)) {
-            $this->markTestSkipped('GeoLite2 database not downloaded to ' . $real);
+            $this->markTestSkipped("{$edition} database not downloaded to {$real}");
         }
 
         // The fake download holds the whole archive in memory (the real command streams it to disk)
         ini_set('memory_limit', '1G');
 
-        // A MaxMind-like archive: GeoLite2-City_20261127/GeoLite2-City.mmdb in a .tar.gz
-        $build = "{$this->directory}/build";
+        $build = "{$this->directory}/build-" . uniqid(); // A folder per archive: PHP keeps an archive it opened at a path
         File::ensureDirectoryExists($build);
         $tar = new PharData("{$build}/archive.tar");
-        $tar->addFile($real, 'GeoLite2-City_20261127/GeoLite2-City.mmdb');
+        $tar->addFile($real, "{$edition}_20261127/{$edition}.mmdb");
         $tar->compress(\Phar::GZ);
         $archive = File::get("{$build}/archive.tar.gz");
         unset($tar);
         File::deleteDirectory($build);
+
+        return $archive;
+    }
+
+    public function test_the_asn_database_is_updated(): void
+    {
+        $asn = "{$this->directory}/GeoLite2-ASN.mmdb";
+        config(['analytics.geoip.database' => null, 'analytics.geoip.asn_database' => $asn]); // The ASN database only
+
+        $this->fakeMaxMind($this->archiveOf('GeoLite2-ASN'));
+        $this->artisan('analytics:update-geoip')->assertSuccessful()->expectsOutputToContain('GeoLite2-ASN: GeoLite2 database updated');
+
+        $this->assertSame(md5_file(storage_path('app/geoip/GeoLite2-ASN.mmdb')), md5_file($asn));
+        Http::assertSent(fn ($request) => str_contains($request->url(), '/databases/GeoLite2-ASN/download'));
+    }
+
+    public function test_a_city_database_sent_as_the_asn_one_is_refused(): void
+    {
+        $asn = "{$this->directory}/GeoLite2-ASN.mmdb";
+        config(['analytics.geoip.database' => null, 'analytics.geoip.asn_database' => $asn]);
+
+        $this->fakeMaxMind($this->archiveOf('GeoLite2-City'));
+        $this->artisan('analytics:update-geoip')->assertFailed()->expectsOutputToContain('Unexpected database type');
+
+        $this->assertFileDoesNotExist($asn);
+    }
+
+    public function test_a_valid_database_replaces_the_current_one(): void
+    {
+        $real = storage_path('app/geoip/GeoLite2-City.mmdb');
+        $archive = $this->archiveOf('GeoLite2-City');
 
         File::put($this->target, 'old database');
         $this->fakeMaxMind($archive);

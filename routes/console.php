@@ -19,7 +19,7 @@ Schedule::command('analytics:close-month')
     ->timezone('America/Toronto')
     ->withoutOverlapping();
 
-// Analytics: latest MaxMind GeoLite2 City database (MaxMind publishes on Tuesdays and Fridays)
+// Analytics: latest MaxMind GeoLite2 City and ASN databases (MaxMind publishes on Tuesdays and Fridays)
 Schedule::command('analytics:update-geoip')
     ->weeklyOn(3, '03:00') // Wednesdays
     ->timezone('America/Toronto')

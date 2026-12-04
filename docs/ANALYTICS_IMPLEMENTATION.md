@@ -599,9 +599,9 @@ what was built and where it departs from the proposal.
 
 ### What is counted
 
-- **Pages**: only the routes listed in `config/analytics.php` (`pages`), on GET requests answered 200 with HTML, recorded after the response is sent (`TrackPageView::terminate`).
-- **Downloads**: `/documents/{attachment}`, after the access check passed and the file was found. The same visitor getting the same file within 30 minutes counts once; HEAD requests and Range requests not starting at byte 0 don't count.
-- **Not counted**: Admin and Elder, bots and scripts (user agent pattern in `config/analytics.php`), prefetches, browsers sending Global Privacy Control, the dashboard, login and every unlisted route. For downloads, GPC or analytics turned off skip the analytics row but the anonymous `views` counter still counts.
+- **Pages**: only the routes listed in `config/analytics.php` (`pages`), on GET requests answered 200 with HTML, in two steps. `TrackPageView` adds a small script before `</body>` holding an encrypted one-time token (`AnalyticsRecorder::pendingView`); once the page has loaded and stayed visible `confirm_seconds` (3) seconds, the script posts the token to `POST /analytics/view` (`PageViewSignalController`), and `AnalyticsRecorder::confirmView` writes the row if the token is genuine, from the same visitor, at least 3 seconds and at most `confirm_within_minutes` old, and not used before.
+- **Downloads**: `/documents/{attachment}`, after the access check passed and the file was found, and only if the same visitor had a counted page view that day (`downloads_need_page_view`). The same visitor getting the same file within 30 minutes counts once; HEAD requests and Range requests not starting at byte 0 don't count.
+- **Not counted**: Admin and Elder, bots and scripts (user agent pattern in `config/analytics.php`), requests without a real browser's headers (`Accept-Language`; `Sec-Fetch-Mode` from recent Chrome and Firefox), visits from data-centre networks (`hosting_networks`, looked up in the GeoLite2 ASN database), prefetches, browsers sending Global Privacy Control, the dashboard, login and every unlisted route. For downloads, GPC or analytics turned off skip the analytics row but the anonymous `views` counter still counts (without the page view check).
 - Recording never breaks a page or a download: failures are only logged.
 
 ### Code map
