@@ -3,6 +3,23 @@
 // Moteurs de recherche et aperçus de liens : le nom du site termine chaque titre de page, et la description par défaut
 // sert aux pages qui n'en donnent pas (moins de 160 caractères environ, la longueur affichée dans les résultats)
 return [
-    "site_name" => "CBU Montréal UBF",
-    "default_description" => "Une communauté chrétienne d'étudiants et de familles à Montréal, dédiée à l'étude de la Bible et à l'annonce de l'évangile sur les campus du monde entier.",
+    "site_name" => "CBU Montréal",
+    "default_description" => "Une communauté chrétienne d'étudiants et de familles à Montréal, dédiée à l'étude biblique et à l'évangélisation sur les campus du monde entier.",
+
+    // Descriptions des pages au contenu fixe (moins de 160 caractères environ chacune)
+    "pages" => [
+        "about" => "Fondée en 1991, CBU Montréal fait partie de l'Église University Bible Fellowship, un ministère dans 96 pays. Découvrez notre mission et notre confession de foi.",
+        "contact" => "Des questions sur nos études bibliques, nos services ou nos événements? Écrivez à CBU Montréal et nous vous répondrons bientôt.",
+        "giving" => "Soutenez CBU Montréal : donnez en personne au service du dimanche ou en ligne par Zeffy pour soutenir notre ministère et l'évangélisation des campus du monde.",
+        "events" => "Événements à venir et passés de CBU Montréal : services du dimanche, conférences, études bibliques et activités fraternelles.",
+        "bible_studies" => "Études bibliques de CBU Montréal : feuilles de questions et lectures (accessibles à la communauté), classées par séries thématiques et par livres de la Bible.",
+        "bible_study_schedule" => "Horaire hebdomadaire des études bibliques et des services de CBU Montréal, en personne et en ligne. Trouvez une étude et demandez à y participer.",
+        "privacy" => "Comment CBU Montréal traite vos renseignements personnels selon la Loi 25 du Québec : ce que le site recueille, pourquoi, et vos droits.",
+    ],
+
+    // Pages des études bibliques : les téléchargements de l'étude dans la langue affichée, après son passage et sa série
+    "study_downloads" => [
+        "public" => "Feuille de questions disponible.",
+        "restricted" => "Lecture disponible pour les utilisateurs.",
+    ],
 ];

@@ -5,11 +5,11 @@
     $earliestDay = $report->earliestDay();
 @endphp
 
-<x-layout class="bg-slate-900" textColor="text-white">
+<x-layout noindex class="bg-slate-900" textColor="text-white">
 
     <!-- dashboards/analytics.blade.php -->
 
-    <x-slot name="title">{{ __('header.name') }} - {{ $text('title') }}</x-slot>
+    <x-slot name="title">{{ $text('title') }}</x-slot>
 
     <h2 class='text-right text-2xl font-bold pt-18 pb-6'>{{ __('dashboard/index.welcome', ['name' => $user->name]) }}
     </h2>

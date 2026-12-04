@@ -3,6 +3,23 @@
 // Search engines and link previews: the site name ends every page title, and the default description is used by
 // pages that give none (keep it under about 160 characters, the length search results show)
 return [
-    "site_name" => "CBU Montréal UBF",
-    "default_description" => "A Christian community of students and families in Montréal, dedicated to Bible study and to sharing the gospel on campuses around the world.",
+    "site_name" => "Montreal UBF",
+    "default_description" => "A Christian community of students and families in Montreal, dedicated to Bible study and to sharing the gospel on campuses around the world.",
+
+    // Descriptions of the pages with fixed content (under about 160 characters each)
+    "pages" => [
+        "about" => "Founded in 1991, Montreal UBF is part of the University Bible Fellowship church, a ministry in 96 countries. Read our mission and statement of faith.",
+        "contact" => "Questions about our Bible studies, worship services or events? Send a message to Montreal UBF and we will get back to you soon.",
+        "giving" => "Support the work of Montreal UBF: give in person during Sunday worship or online through Zeffy to support our ministry and for world campus evangelism.",
+        "events" => "Upcoming and past events of Montreal UBF: Sunday worship services, conferences, Bible studies and fellowship activities.",
+        "bible_studies" => "Bible study resources from Montreal UBF: question sheets and lectures (available for the community), organized by topical series and by books of the Bible.",
+        "bible_study_schedule" => "Weekly schedule of Montreal UBF Bible studies and Sunday worship services, in person and online. Find a study and ask to join.",
+        "privacy" => "How Montreal UBF handles your personal information under Quebec's Law 25: what the site collects, why, and your rights.",
+    ],
+
+    // Bible study pages: the downloads of the study in the current language, after its passage and series
+    "study_downloads" => [
+        "public" => "Question sheet available.",
+        "restricted" => "Lecture available for users.",
+    ],
 ];

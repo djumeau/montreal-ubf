@@ -1,6 +1,6 @@
-<x-layout class="bg-slate-900" textColor="text-white">
+<x-layout :description="__('seo.pages.contact')" class="bg-slate-900" textColor="text-white">
 
-    <x-slot name="title">{{ __('header.name') }} - {{ __('contact.title') }}</x-slot>
+    <x-slot name="title">{{ __('contact.title') }}</x-slot>
 
     <x-slot name="hero">
         <x-page-banner

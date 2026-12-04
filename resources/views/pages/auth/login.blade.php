@@ -6,9 +6,9 @@
 
 @endphp
 
-<x-layout class="bg-slate-900" textColor="text-white">
+<x-layout noindex class="bg-slate-900" textColor="text-white">
 
-    <x-slot name="title">{{ __('header.name') }} - {{ __('auth/index.login') }}</x-slot>
+    <x-slot name="title">{{ __('auth/index.login') }}</x-slot>
 
     <h1 class='text-right text-4xl font-bold pb-8 pt-18'>{{ __('auth/index.login') }}</h1>
 

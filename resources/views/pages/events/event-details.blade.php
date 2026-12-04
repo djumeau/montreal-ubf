@@ -41,11 +41,20 @@ $richTextClass = 'mt-3 text-slate-200 leading-relaxed space-y-3
                                                 [&_blockquote]:border-l-2 [&_blockquote]:border-slate-500 [&_blockquote]:pl-3 [&_blockquote]:italic
                                                 [&_a]:text-sky-400 [&_a]:underline hover:[&_a]:text-sky-300';
 
+    // Search engines and link previews: the date and place first (search results cut the description at about
+    // 160 characters), then the event's own description; its desktop image (16:9). Events for members only stay out
+    // of search engines
+    $seoDescription = collect([$dateLines[0], $event->location_name])->filter()->implode(' · ')
+        . ($event->current_description ? ' — ' . $event->current_description : '');
+
 @endphp
 
-<x-layout class="bg-slate-900" textColor="text-white">
+<x-layout class="bg-slate-900" textColor="text-white"
+    :description="$seoDescription"
+    :image="$event->imageUrl('desktop')"
+    :noindex="$event->minimum_profile !== \App\Enums\Role::GUEST">
 
-    <x-slot name="title">{{ __('header.name') }} - {{ $event->current_title }}</x-slot>
+    <x-slot name="title">{{ $event->current_title }}</x-slot>
 
     <x-slot name="hero">
         <x-page-banner :title="__('events/index.title')" :subtitle="__('events/index.subtitle')" desktop='storage/images/events/events_01-desktop.jpg'

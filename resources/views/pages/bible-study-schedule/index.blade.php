@@ -1,6 +1,6 @@
-<x-layout class="bg-slate-900" textColor="text-white">
+<x-layout :description="__('seo.pages.bible_study_schedule')" class="bg-slate-900" textColor="text-white">
 
-    <x-slot name="title">{{ __('header.name') }} - {{ __('bible-study-schedule/index.title') }}</x-slot>
+    <x-slot name="title">{{ __('bible-study-schedule/index.title') }}</x-slot>
 
     <x-slot name="hero">
         <x-page-banner :title="__('bible-study-schedule/index.title')" desktop='storage/images/events/bible_study_schedule-desktop.jpg'

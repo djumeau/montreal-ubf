@@ -20,14 +20,14 @@
 
 @endphp
 
-<x-layout x-data="{ isOpen: false,
+<x-layout :description="__('seo.pages.giving')" x-data="{ isOpen: false,
                     videoSrc: '{{ $filePath }}' }"
         class="giving bg-slate-900"
         textColor="text-white">
 
     <!-- Video source: {{ $filePath }} -->
 
-    <x-slot name="title">{{ __('header.name') }} – {{  __('giving.title') }}</x-slot>
+    <x-slot name="title">{{  __('giving.title') }}</x-slot>
 
     <x-slot name="hero">
         <x-page-banner
