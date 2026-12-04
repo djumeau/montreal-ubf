@@ -6,9 +6,14 @@
     $newLocale = ($locale === 'en_CA' ? 'fr_CA' : 'en_CA');
 
     // Language switch: straight to the same page's address in the other language (/apropos <-> /about, with the same
-    // event and search), which sets the language; pages with one address only change the language cookie
-    $switchUrl = \App\Support\LocalizedRoutes::url(request()->route(), $newLocale, request()->query())
-        ?? route('locale', $newLocale);
+    // event and search), which sets the language; pages with one address only change the language cookie.
+    // Except to the French home page: "/" sends a visitor whose cookie still says English on to "/en" (SetLocale),
+    // so that switch goes through the language route, which saves French first and then goes to "/"
+    $switchesToFrenchHome = \App\Support\LocalizedRoutes::nameIn(request()->route()?->getName(), $newLocale) === 'home';
+
+    $switchUrl = $switchesToFrenchHome
+        ? route('locale', $newLocale)
+        : (\App\Support\LocalizedRoutes::url(request()->route(), $newLocale, request()->query()) ?? route('locale', $newLocale));
 
     $logoFilePath = 'images/icons/logo_ubf_white.svg';
 

@@ -62,6 +62,23 @@ class LocalizedRoutesTest extends TestCase
         $this->withCookie('locale', 'fr_CA')->get('/')->assertOk();
     }
 
+    public function test_the_language_switch_goes_from_the_english_home_page_to_the_french_one(): void
+    {
+        // "/" sends a visitor whose cookie says English on to "/en": the switch must save French before going to "/"
+        $switch = route('locale', 'fr_CA');
+
+        $this->withCookie('locale', 'en_CA')->get('/en')->assertSee('href="' . $switch . '"', false);
+
+        $this->withCookie('locale', 'en_CA')->from(url('/en'))->get($switch)
+            ->assertRedirect(route('home'))
+            ->assertCookie('locale', 'fr_CA');
+
+        $this->withCookie('locale', 'fr_CA')->get('/')->assertOk()->assertSee('<html lang="fr-CA">', false); // Stays in French
+
+        // And back: straight to "/en"
+        $this->withCookie('locale', 'fr_CA')->get('/')->assertSee('href="' . route('home.en') . '"', false);
+    }
+
     public function test_the_contact_page_is_english_at_contact_and_french_at_nous_joindre(): void
     {
         $this->get('/contact')->assertOk()->assertSee('<html lang="en-CA">', false);
