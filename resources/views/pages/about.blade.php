@@ -1,8 +1,8 @@
 @use('App\Enums\Role')
 
-<x-layout class="bg-slate-900" textColor="text-white">
+<x-layout :description="__('seo.pages.about')" class="bg-slate-900" textColor="text-white">
 
-     <x-slot name="title">{{ __('header.name') }} – {{ __('about/index.title')}}</x-slot>
+     <x-slot name="title">{{ __('about/index.title')}}</x-slot>
 
     <x-slot name="hero">
         <x-page-banner

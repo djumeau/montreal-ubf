@@ -4,9 +4,9 @@
 
 @endphp
 
-<x-layout class="bg-slate-900" textColor="text-white">
+<x-layout :description="__('seo.pages.privacy')" class="bg-slate-900" textColor="text-white">
 
-    <x-slot name="title">{{ __('header.name') }} – {{ __('nav.confidentiality.title') }}</x-slot>
+    <x-slot name="title">{{ __('nav.confidentiality.title') }}</x-slot>
 
     <x-slot name="hero">
         <x-page-banner

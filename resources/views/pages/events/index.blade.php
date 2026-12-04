@@ -27,9 +27,9 @@
     };
 @endphp
 
-<x-layout class="bg-slate-900" textColor="text-white">
+<x-layout :description="__('seo.pages.events')" class="bg-slate-900" textColor="text-white">
 
-    <x-slot name="title">{{ __('header.name') }} - {{ __('events/index.title') }}</x-slot>
+    <x-slot name="title">{{ __('events/index.title') }}</x-slot>
 
     <x-slot name="hero">
         <x-page-banner :title="__('events/index.title')" :subtitle="__('events/index.subtitle')"

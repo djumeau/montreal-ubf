@@ -20,11 +20,11 @@
     $uploadedOn = fn (array $image) => $text('uploaded_on', ['date' => $image['uploaded_at']->isoFormat('ll')]);
 @endphp
 
-<x-layout class="bg-slate-900" textColor="text-white">
+<x-layout noindex class="bg-slate-900" textColor="text-white">
 
     <!-- dashboards/manage-home-page.blade.php -->
 
-    <x-slot name="title">{{ __('header.name') }} - {{ __('dashboard/index.title') }}</x-slot>
+    <x-slot name="title">{{ __('dashboard/index.title') }}</x-slot>
 
     <h2 class='text-right text-2xl font-bold pt-18 pb-6'>{{ __('dashboard/index.welcome', ['name' => $user->name]) }}
     </h2>

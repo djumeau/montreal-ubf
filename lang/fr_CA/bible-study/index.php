@@ -2,7 +2,7 @@
 
 return [
     "title" => "Études bibliques",
-    "create" => "Créer un leçon",
+    "create" => "Créer une étude",
     "old_testament" => "Ancien Testament",
     "new_testament" => "Nouveau Testament",
     "chapters" => "Chapitres",

@@ -25,9 +25,9 @@
     }
 @endphp
 
-<x-layout class="bg-slate-900" textColor="text-white">
+<x-layout :description="__('seo.pages.bible_studies')" class="bg-slate-900" textColor="text-white">
 
-    <x-slot name="title">{{ __('header.name') }} - {{ __('bible-study/index.resources_title') }}</x-slot>
+    <x-slot name="title">{{ __('bible-study/index.resources_title') }}</x-slot>
 
     <!-- Hero Banner: full width from the top of the page, behind the fixed header (pt-16 keeps the text below it).
          Filtered series' desktop image, else the default series image -->
