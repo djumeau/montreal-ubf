@@ -212,7 +212,7 @@ class DocumentDownloadTest extends TestCase
         $lecture = $this->attachment('lecture', 'jn_01.01-18.lec', 'pdf');
         $missing = $this->study->attachments()->create(['locale' => 'en_CA', 'type' => 'question_sheet', 'filename' => 'gone', 'extension' => 'pdf']);
 
-        $this->get(route('attachments.show', $lecture))->assertRedirect(route('login')); // Visitors log in first
+        $this->get(route('attachments.show', $lecture))->assertRedirect(route('connexion')); // Visitors log in first, on the login page of the default language (French)
         $this->actingAs(User::factory()->create(['role' => Role::GUEST]))->get(route('attachments.show', $lecture))->assertForbidden();
         $this->get(route('attachments.show', $missing))->assertNotFound();
 

@@ -34,9 +34,13 @@ use App\Http\Controllers\SwitchLanguageController;
 use App\Http\Controllers\GivingController;
 use App\View\Components\ConfidentialityPolicy;
 
-// en_CA and fr_CA
+// Home page: "/" in French (the site's default language), "/en" in English; a visitor who chose English is sent from "/"
+// to "/en" (see SetLocale). Contact: "/contact" in English, "/nous-joindre" in French; the form sends to "/contact"
+// in both languages (config/localized-routes.php)
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/en', [HomeController::class, 'index'])->name('home.en');
 Route::get('/contact', [ContactController::class, 'index'])->name('contact');
+Route::get('/nous-joindre', [ContactController::class, 'index'])->name('nous-joindre');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
 
 // en_CA

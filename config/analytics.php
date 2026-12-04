@@ -27,9 +27,9 @@ return [
     | "subject": route parameter holding the id of the study or event shown, so each one can be reported on.
     */
     'pages' => [
-        'home' => ['routes' => ['home']],
+        'home' => ['routes' => ['home', 'home.en']],
         'about' => ['routes' => ['about', 'apropos']],
-        'contact' => ['routes' => ['contact']],
+        'contact' => ['routes' => ['contact', 'nous-joindre']],
         'giving' => ['routes' => ['giving', 'donner']],
         'privacy' => ['routes' => ['confidentiality', 'confidentialite']],
         'events' => ['routes' => ['events', 'evenements']],

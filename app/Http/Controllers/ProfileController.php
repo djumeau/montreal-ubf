@@ -104,7 +104,7 @@ class ProfileController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')->with('success', __('dashboard/profile/index.account_deleted'));
+        return redirect()->route(__('nav.home.name'))->with('success', __('dashboard/profile/index.account_deleted'));
     }
 
     /**

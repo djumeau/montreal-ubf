@@ -12,11 +12,15 @@
     // It is as tall as one line of text and the link's content starts at the top, so it stays next to the first line
     // when the title wraps
     $isCross = $icon === 'cross';
+
+    // The address arrives already escaped: App\View\Components\NavLink is a class component, so Laravel escapes its
+    // attributes, both url="{{ … }}" and :url="…". Printed as is: escaping it again would turn the "&" of a query
+    // string (the language switch keeps the page's search) into "&amp;amp;"
 @endphp
 
 @if ($isMobile)
 
-    <a  href="{{ $url }}"
+    <a  href="{!! $url !!}"
         class="{{ $isCross ? 'flex items-start' : 'block' }} p-3 hover:bg-blue-700 {{ $active ? 'text-gray-400 opacity-100!' : 'text-white' }}"
         {{ $active ? 'aria-disabled=true tabindex=-1' : '' }}>
 
@@ -31,7 +35,7 @@
 
     </a>
 @else
-    <a href="{{ $url }}"
+    <a href="{!! $url !!}"
         class="inline-flex justify-between {{ $isCross ? 'items-start' : 'items-center' }}  {{ $active ? 'text-gray-400 opacity-100!' : 'text-white' }}"
         {{ $active ? 'aria-disabled=true tabindex=-1' : '' }}>
 

@@ -40,7 +40,7 @@ class RegisterController extends Controller
         $user = User::create($validatedData);
 
         // Redirect to login pae after registration
-        return redirect()->route('login')->with('success', __('auth/index.registered_successfully'));
+        return redirect()->route(__('nav.login.name'))->with('success', __('auth/index.registered_successfully'));
     }
 
 }

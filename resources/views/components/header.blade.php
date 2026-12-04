@@ -5,16 +5,21 @@
     $isFrench = ($locale === 'fr_CA');
     $newLocale = ($locale === 'en_CA' ? 'fr_CA' : 'en_CA');
 
+    // Language switch: straight to the same page's address in the other language (/apropos <-> /about, with the same
+    // event and search), which sets the language; pages with one address only change the language cookie
+    $switchUrl = \App\Support\LocalizedRoutes::url(request()->route(), $newLocale, request()->query())
+        ?? route('locale', $newLocale);
+
     $logoFilePath = 'images/icons/logo_ubf_white.svg';
 
-    $homeActive = request()->routeIs('home');
+    $homeActive = request()->routeIs('home', 'home.en');
     $aboutActive = request()->routeIs('about') || request()->routeIs('apropos');
     $eventsActive = request()->routeIs('events', 'evenements'); // List page only, so the link stays clickable on event details pages
     $bibleStudiesActive = request()->routeIs('bible-studies', 'etudes-bibliques');
     $scheduleActive = request()->routeIs('bible-study-schedule', 'horaire-etudes-bibliques');
     $givingActive =request()->routeIs('giving') || request()->routeIs('donner');
     $privacyActive = request()->routeIs('confidentiality') || request()->routeIs('confidentialite');
-    $contactActive = request()->routeIs('contact');
+    $contactActive = request()->routeIs('contact', 'nous-joindre');
 
     if ($locale === 'fr_CA') {
         $logoFilePath = 'images/icons/logo_cbu_white.svg';
@@ -32,14 +37,14 @@
 
             <!-- Row 1: Logo and Site Name -->
             <div id="row 1" class="flex items-center">
-                @if (request()->routeIs('home'))
+                @if (request()->routeIs('home', 'home.en'))
                     <div class="mt-2 mb-0 inline-flex items-center">
                         <img src="{{ asset( $logoFilePath ) }}" style="width: 80px; height: 60px;"
                         alt="{{__('header.logo_alt')}}" />
                         <h1 class="text-xl md:text-lg lg:text-2xl font-bold whitespace-nowrap">{{__('header.name')}}</h1>
                     </div>
                 @else
-                    <a href="{{ route('home') }}" class="inline-flex items-center">
+                    <a href="{{ route(__('nav.home.name')) }}" class="inline-flex items-center">
                         <img src="{{ asset( $logoFilePath ) }}" style="width: 80px; height: 60px;"
                         alt="{{__('header.logo_alt')}}" />
                         <h1 class="text-xl md:text-lg lg:text-2xl font-bold whitespace-nowrap">{{__('header.name')}}</h1>
@@ -125,7 +130,7 @@
 
             <x-nav-link url="{{ __('nav.contact.url') }}" :active="$contactActive" >{{__('nav.contact.title')}}</x-nav-link>
 
-            <x-nav-link url="{{route('locale', $newLocale)}}" icon="globe">
+            <x-nav-link :url="$switchUrl" icon="globe">
                 {{Str::upper(Str::before($newLocale, '_'))}}
             </x-nav-link>
 
@@ -184,7 +189,7 @@
 
         <x-nav-link url="{{ __('nav.contact.url') }}" :active="$contactActive" :isMobile='true'>{{__('nav.contact.title')}}</x-nav-link>
 
-        <x-nav-link url="{{route('locale', $newLocale)}}" icon="globe" :isMobile='true' class="mb-2">
+        <x-nav-link :url="$switchUrl" icon="globe" :isMobile='true' class="mb-2">
             {{Str::upper(Str::before($newLocale, '_'))}}
         </x-nav-link>
 

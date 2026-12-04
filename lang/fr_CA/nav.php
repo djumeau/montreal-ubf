@@ -2,6 +2,9 @@
 
 return [
 
+    "home" => [ "url" => "/",
+                "name" => "home",
+              ],
     "info" => [ "title" => "Infos" ],
     "about_us" => [ "title" => "À propos",
                     "url" => "/apropos",
@@ -54,8 +57,8 @@ return [
                         "name" => "confidentialite",
                 ],
     "contact" => [ "title" => "Contact",
-                        "url" => "/contact",
-                        "name" => "contact",
+                        "url" => "/nous-joindre",
+                        "name" => "nous-joindre",
                  ],
     "manage-series" => [ "title" => "Gérer les séries",
                         "url" => "/gerer-serie",

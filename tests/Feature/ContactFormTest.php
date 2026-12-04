@@ -109,7 +109,7 @@ class ContactFormTest extends TestCase
             ->assertSee('x-bind:disabled="processing"', false)
             ->assertSee('Processing request...');
 
-        $this->withCookie('locale', 'fr_CA')->get(route('contact'))->assertSee('Traitement de la demande en cours...');
+        $this->get(route('nous-joindre'))->assertSee('Traitement de la demande en cours...'); // The French address
     }
 
     public function test_a_second_click_that_gets_through_is_not_saved_twice(): void

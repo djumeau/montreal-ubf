@@ -27,6 +27,15 @@ return Application::configure(basePath: dirname(__DIR__))
             UploadRedirect::class,
             TrackPageView::class, // Counts public page views after the response is sent (config/analytics.php)
         ]);
+
+        // Pages that need an account send visitors to the login page in their language (/login or /connexion),
+        // then back to the page once logged in. The language is set before the login check, which Laravel otherwise
+        // runs first
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
+            prepend: SetLocale::class,
+        );
+        $middleware->redirectGuestsTo(fn () => route(__('nav.login.name')));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
@@ -49,7 +58,7 @@ return Application::configure(basePath: dirname(__DIR__))
             $previous = $referer && str_starts_with($referer, $request->getSchemeAndHttpHost()) ? $referer : null;
 
             if (Auth::check()) {
-                $response = redirect($previous ?? route('home'))->with('success', __('auth/index.page_expired'));
+                $response = redirect($previous ?? route(__('nav.home.name')))->with('success', __('auth/index.page_expired'));
             } else {
                 if ($previous) {
                     redirect()->setIntendedUrl($previous);

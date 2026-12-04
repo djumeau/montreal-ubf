@@ -29,7 +29,7 @@ class LoginController extends Controller
         if (Auth::attempt($credentials)) {
             //Regenerate the session to prevent fixation attacks.
             $request->session()->regenerate();
-            return redirect()->intended(route('home'))->with('success', __('auth/index.logged_in'));
+            return redirect()->intended(route(__('nav.home.name')))->with('success', __('auth/index.logged_in'));
         }
 
         //If auth fails, redirect with errors.

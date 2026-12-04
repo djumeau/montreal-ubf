@@ -50,7 +50,7 @@ class ManagePrayerTopicsTest extends TestCase
         $this->topic(['parent_id' => $topic->id, 'topic_en' => 'Pray for the speakers']);
 
         $this->actingAs($this->admin)
-            ->get(route('manage-prayer-topics'))
+            ->get(route('gerer-sujets-de-priere'))
             ->assertOk()
             ->assertSeeInOrder(['Pray for the fall conference', 'Pray for the speakers'])
             ->assertSee('1 sous-sujet'); // "# Subtopics" button of the main topic (the test locale is fr_CA)
@@ -217,7 +217,7 @@ class ManagePrayerTopicsTest extends TestCase
         $this->assertSame(['C', 'A', 'B'], $this->order());
 
         $this->actingAs($this->admin)
-            ->get(route('manage-prayer-topics'))
+            ->get(route('gerer-sujets-de-priere'))
             ->assertSeeInOrder(['(C)', '(A)', '(Sub 2)', '(Sub 1)', '(B)']); // The test locale is fr_CA: the English text is the one in parentheses
 
         $this->actingAs($this->admin)

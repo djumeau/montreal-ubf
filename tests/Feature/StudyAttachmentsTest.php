@@ -219,7 +219,7 @@ class StudyAttachmentsTest extends TestCase
             $attachment = $this->study->attachments()->create(['locale' => 'en_CA', 'type' => $type, 'filename' => "jn_01.{$type}", 'extension' => 'pdf']);
             Storage::disk('local')->put($attachment->storage_path, 'pdf');
 
-            $this->get(route('attachments.show', $attachment))->assertRedirect(route('login')); // Visitors log in first
+            $this->get(route('attachments.show', $attachment))->assertRedirect(route('connexion')); // Visitors log in first, on the login page of the default language (French)
 
             $this->actingAs(User::factory()->create(['role' => Role::GUEST]))
                 ->get(route('attachments.show', $attachment))
@@ -267,9 +267,7 @@ class StudyAttachmentsTest extends TestCase
         $en = $featured->attachments()->create(['locale' => 'en_CA', 'type' => 'question_sheet', 'filename' => 'jn_11.55-12.19.q', 'extension' => 'pdf']);
         $fr = $featured->attachments()->create(['locale' => 'fr_CA', 'type' => 'question_sheet', 'filename' => 'jn_11.55-12.19.q.fr', 'extension' => 'pdf']);
 
-        config(['app.locale' => 'en_CA']); // Default language when no 'locale' cookie is set (SetLocale)
-
-        $this->get('/')
+        $this->get(route('home.en')) // The English home page
             ->assertOk()
             ->assertSee(route('attachments.show', $en))
             ->assertDontSee(route('attachments.show', $fr))

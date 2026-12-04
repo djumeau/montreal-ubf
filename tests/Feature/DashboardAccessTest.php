@@ -44,8 +44,9 @@ class DashboardAccessTest extends TestCase
 
     public function test_management_pages_send_visitors_to_the_login(): void
     {
+        // To the login page in the language of the address: /login from /manage-users, /connexion from /gerer-utilisateurs
         foreach (self::MANAGEMENT_PAGES as $page) {
-            $this->get($page)->assertRedirect(route('login'));
+            $this->get($page)->assertRedirect(route(str_starts_with($page, '/gerer') ? 'connexion' : 'login'));
         }
     }
 
@@ -54,7 +55,7 @@ class DashboardAccessTest extends TestCase
         // Not run for real: it would clear this machine's caches and compiled views
         Artisan::shouldReceive('call')->once()->with('optimize:clear');
 
-        $this->get('/clear-all')->assertRedirect(route('login'));
+        $this->get('/clear-all')->assertRedirect(route('connexion')); // One address: the login page of the default language (French)
 
         $this->actingAs(User::factory()->create(['role' => Role::USER]))
             ->get('/clear-all')

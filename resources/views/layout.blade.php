@@ -24,7 +24,7 @@
     // Featured study (BibleStudy id) shown under the hero on mobile and desktop: the Bible study of the next
     // Sunday worship service that has one (events of the Manage Schedule dashboard). Home page only, where it is shown;
     // without such a service, nothing is featured (see the study component)
-    $nextService = request()->is('/')
+    $nextService = request()->routeIs('home', 'home.en')
         ? \App\Models\Event::where('category', \App\Enums\EventCategory::SUNDAY_SERVICE)
             ->whereNotNull('bible_study_id')
             ->upcoming()
@@ -39,7 +39,7 @@
 
     // Hero slides uploaded on Manage Home Page (those with both a desktop and a mobile image), newest first.
     // Home page only; without any, the hero keeps its skyline image
-    $heroSlides = request()->is('/')
+    $heroSlides = request()->routeIs('home', 'home.en')
         ? \App\Support\HeroImages::all()->where('complete', true)->values()
         : collect();
 
@@ -75,7 +75,7 @@
 
     <x-header />
 
-    @if(request()->is('/'))
+    @if(request()->routeIs('home', 'home.en'))
 
         <!-- Mobile Hero -->
         <div class='block md:hidden'>

@@ -68,7 +68,7 @@ class ManageStudiesTest extends TestCase
         // Localized route (/manage-studies or /gerer-etudes), as the button builds it
         $url = route(__('nav.manage-studies.name'), ['series' => $this->series->id]);
 
-        $this->actingAs($this->admin)->get('/manage-series')
+        $this->actingAs($this->admin)->get('/gerer-serie') // The French address, as the button's address is built in French
             ->assertOk()
             ->assertSee('href="' . e($url) . '"', false);
 

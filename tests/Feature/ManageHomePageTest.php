@@ -18,7 +18,7 @@ class ManageHomePageTest extends TestCase
         Storage::fake('private');
 
         $this->actingAs(User::factory()->create(['role' => Role::ADMIN]))
-            ->get(route('manage-home-page'))
+            ->get(route('gerer-page-accueil'))
             ->assertOk()
             ->assertSee("Gérer la page d'accueil") // The test locale is fr_CA
             ->assertSee('fa-house');
@@ -31,7 +31,7 @@ class ManageHomePageTest extends TestCase
     public function test_the_feature_button_shows_on_the_other_dashboard_pages(): void
     {
         $this->actingAs(User::factory()->create(['role' => Role::ADMIN]))
-            ->get(route('manage-prayer-topics'))
+            ->get(route('gerer-sujets-de-priere'))
             ->assertOk()
             ->assertSee('href="/gerer-page-accueil"', false);
     }

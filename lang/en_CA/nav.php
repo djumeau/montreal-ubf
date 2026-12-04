@@ -1,6 +1,9 @@
 <?php
 
 return [
+    "home" => [ "url" => "/en",
+                "name" => "home.en",
+              ],
     "info" => [ "title" => "Info" ],
     "about_us" => [ "title" => "About Us",
                     "url" => "/about",

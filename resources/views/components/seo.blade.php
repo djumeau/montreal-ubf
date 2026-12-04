@@ -44,6 +44,26 @@
     $locale = app()->getLocale();
     $alternateLocale = $locale === 'fr_CA' ? 'en_CA' : 'fr_CA';
 
+    // hreflang: the page's address in each language (config/localized-routes.php), so search engines show each
+    // visitor the version in their language. Same rule as the canonical URL: only the page number is kept. French,
+    // the site's default language, is also the version for any other language (x-default). Pages with one address,
+    // and pages kept out of search engines, have none
+    $alternates = [];
+
+    if (!$noindex) {
+        $query = $page > 1 ? ['page' => $page] : [];
+
+        foreach (['fr_CA' => 'fr-CA', 'en_CA' => 'en-CA'] as $alternate => $hreflang) {
+            if ($url = \App\Support\LocalizedRoutes::url(request()->route(), $alternate, $query)) {
+                $alternates[$hreflang] = $url;
+            }
+        }
+
+        if ($alternates) {
+            $alternates['x-default'] = $alternates['fr-CA'];
+        }
+    }
+
 @endphp
 
 <title>{{ $fullTitle }}</title>
@@ -54,6 +74,10 @@
 @else
     <link rel="canonical" href="{{ $canonical }}">
 @endif
+
+@foreach ($alternates as $hreflang => $url)
+    <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ $url }}">
+@endforeach
 
 {{-- Open Graph: link previews on Facebook, Messenger, WhatsApp, LinkedIn, iMessage, … --}}
 <meta property="og:site_name" content="{{ $siteName }}">

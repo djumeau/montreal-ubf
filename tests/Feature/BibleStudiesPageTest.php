@@ -16,6 +16,7 @@ class BibleStudiesPageTest extends TestCase
     private BibleStudy $study;
 
     private string $seriesUrl; // Study cards show once a series is picked
+    private string $frenchSeriesUrl;
 
     protected function setUp(): void
     {
@@ -26,6 +27,7 @@ class BibleStudiesPageTest extends TestCase
         $series = StudySeries::create(['name_en' => 'The Gospel of John', 'name_fr' => "L'évangile de Jean"]);
         $this->study = BibleStudy::create(['study_series_id' => $series->id, 'bible_passage' => '3:1-21', 'title_en' => 'A New Birth', 'title_fr' => 'Une nouvelle naissance']);
         $this->seriesUrl = '/bible-studies?series=' . $series->id;
+        $this->frenchSeriesUrl = '/etudes-bibliques?series=' . $series->id; // The French address shows the page in French
     }
 
     public function test_page_starts_with_series_cards_most_recent_first(): void
@@ -104,7 +106,7 @@ class BibleStudiesPageTest extends TestCase
         $this->study->attachments()->create(['locale' => 'fr_CA', 'type' => 'other', 'filename' => 'jn_03.carte.fr', 'extension' => 'docx']);
 
         $this->actingAs(User::factory()->create(['role' => Role::USER]))
-            ->get($this->seriesUrl)
+            ->get($this->frenchSeriesUrl)
             ->assertSee('jn_03.carte.fr.docx (A)');
     }
 
@@ -114,7 +116,7 @@ class BibleStudiesPageTest extends TestCase
         $this->study->attachments()->create(['locale' => 'fr_CA', 'type' => 'question_sheet', 'filename' => 'jn_03.01-21.gbs.q.fr', 'extension' => 'pdf']);
         $this->study->attachments()->create(['locale' => 'fr_CA', 'type' => 'question_sheet', 'filename' => 'jn_03.01-21.q.fr', 'extension' => 'pdf']);
 
-        $this->get($this->seriesUrl)
+        $this->get($this->frenchSeriesUrl)
             ->assertOk()
             ->assertSeeInOrder(['jn_03.01-21.q.fr.pdf (Q)', 'jn_03.01-21.gbs.q.fr.pdf (Q)']);
     }

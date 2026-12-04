@@ -64,6 +64,9 @@ class PrayerTopicsSectionTest extends TestCase
     public function test_need_prayer_opens_the_contact_form_on_the_prayer_support_subject(): void
     {
         $this->get(route('home'))
+            ->assertSee(route('nous-joindre', ['inquiry' => 'prayer']), false); // The French home page links to the French contact page
+
+        $this->get(route('home.en'))
             ->assertSee(route('contact', ['inquiry' => 'prayer']), false);
 
         $this->get(route('contact', ['inquiry' => 'prayer']))
