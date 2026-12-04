@@ -34,7 +34,8 @@ class DocumentDownloadTest extends TestCase
         parent::setUp();
 
         Storage::fake('local');
-        $this->withHeader('User-Agent', self::FIREFOX);
+        $this->withHeaders(['User-Agent' => self::FIREFOX, 'Accept-Language' => 'fr-CA,fr;q=0.9,en;q=0.8', 'Sec-Fetch-Mode' => 'navigate']); // What a real browser sends
+        config(['analytics.downloads_need_page_view' => false]); // Checked on its own in the "page seen first" tests below
 
         $book = BibleBook::create(['name_en' => 'John', 'abbreviation_en' => 'Jn', 'name_fr' => 'Jean', 'abbreviation_fr' => 'Jn', 'testament' => 'nt', 'chapters' => 21]);
         $series = StudySeries::create(['name_en' => "John's Gospel", 'name_fr' => "L'évangile de Jean", 'book_id' => $book->id]);
@@ -57,6 +58,57 @@ class DocumentDownloadTest extends TestCase
         Storage::disk('local')->put($attachment->storage_path, 'file');
 
         return $attachment;
+    }
+
+    /**
+     * What a browser does on a public page: loads it, then sends its view signal 3 seconds later (see PageTrackingTest).
+     */
+    private function seeAPage(string $uri = '/about'): void
+    {
+        preg_match('/data-view-token="([^"]+)"/', (string) $this->get($uri)->getContent(), $match);
+        $this->travel(3)->seconds();
+        $this->call('POST', route('analytics.view'), server: $this->transformHeadersToServerVars(['Content-Type' => 'text/plain']), content: html_entity_decode($match[1]));
+    }
+
+    public function test_page_seen_first_a_download_counts_only_after_a_counted_page_view_that_day(): void
+    {
+        config(['analytics.downloads_need_page_view' => true]);
+
+        $this->get(route('attachments.show', $this->pdf))->assertOk(); // Straight to the file: still delivered, not counted
+        $this->assertSame(0, $this->pdf->fresh()->views);
+        $this->assertDatabaseCount('analytics_document_events', 0);
+
+        $this->seeAPage();
+        $this->get(route('attachments.show', $this->pdf))->assertOk(); // Same file right after: not held back as a repeat
+        $this->assertSame(1, $this->pdf->fresh()->views);
+        $this->assertDatabaseCount('analytics_document_events', 1);
+
+        $this->withHeader('User-Agent', self::ANDROID)->get(route('attachments.show', $this->docx)); // Another visitor, no page seen
+        $this->assertSame(0, $this->docx->fresh()->views);
+    }
+
+    public function test_page_seen_first_a_page_sent_but_not_seen_or_seen_yesterday_is_not_enough(): void
+    {
+        config(['analytics.downloads_need_page_view' => true]);
+        Carbon::setTestNow(Carbon::parse('2026-11-27 20:00', 'America/Toronto'));
+
+        $this->seeAPage();                                             // Seen yesterday: another day, another visitor key
+        Carbon::setTestNow(Carbon::parse('2026-11-28 09:00', 'America/Toronto'));
+        $this->get('/giving');                                         // Sent, but its signal never came back
+        $this->get(route('attachments.show', $this->pdf))->assertOk();
+
+        $this->assertSame(0, $this->pdf->fresh()->views);
+        $this->assertDatabaseCount('analytics_document_events', 0);
+    }
+
+    public function test_page_seen_first_does_not_apply_to_the_counter_under_global_privacy_control(): void
+    {
+        config(['analytics.downloads_need_page_view' => true]);
+
+        $this->withHeader('Sec-GPC', '1')->get(route('attachments.show', $this->pdf))->assertOk(); // No page views to look at
+
+        $this->assertSame(1, $this->pdf->fresh()->views);
+        $this->assertDatabaseCount('analytics_document_events', 0);
     }
 
     public function test_a_pdf_opened_in_a_tab_and_a_docx_saved_both_count_as_downloads(): void
@@ -125,6 +177,7 @@ class DocumentDownloadTest extends TestCase
             ->get(route('attachments.show', $this->pdf))->assertOk(); // Still delivered
         $this->withHeaders(['User-Agent' => self::FIREFOX, 'Sec-Purpose' => 'prefetch'])->get(route('attachments.show', $this->pdf));
         $this->withHeader('Sec-Purpose', '')->head(route('attachments.show', $this->pdf));
+        $this->withHeaders(['Sec-Fetch-Mode' => ''])->get(route('attachments.show', $this->pdf))->assertOk(); // A script posing as Firefox
 
         $this->assertSame(0, $this->pdf->fresh()->views);
         $this->assertDatabaseCount('analytics_document_events', 0);

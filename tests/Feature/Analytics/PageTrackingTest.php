@@ -13,6 +13,7 @@ use App\Support\Analytics\GeoLocator;
 use App\Support\Analytics\TrackingEligibility;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Testing\TestResponse;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -27,7 +28,7 @@ class PageTrackingTest extends TestCase
     {
         parent::setUp();
 
-        $this->withHeader('User-Agent', self::FIREFOX);
+        $this->withHeaders(['User-Agent' => self::FIREFOX, 'Accept-Language' => 'fr-CA,fr;q=0.9,en;q=0.8', 'Sec-Fetch-Mode' => 'navigate']); // What a real browser sends
     }
 
     protected function tearDown(): void
@@ -37,9 +38,86 @@ class PageTrackingTest extends TestCase
         parent::tearDown();
     }
 
+    /**
+     * What a browser does: loads the page, then, if the page holds the view signal, sends it after the seconds asked
+     * (with the same headers, cookies and account). Returns the page's response.
+     */
+    private function visit(string $uri, int $seconds = 3): TestResponse
+    {
+        $page = $this->get($uri);
+
+        if ($token = $this->tokenIn($page)) {
+            $this->travel($seconds)->seconds();
+            $this->signal($token);
+        }
+
+        return $page;
+    }
+
+    private function tokenIn(TestResponse $page): ?string
+    {
+        return preg_match('/data-view-token="([^"]+)"/', (string) $page->getContent(), $match) ? html_entity_decode($match[1]) : null;
+    }
+
+    private function signal(string $token): TestResponse
+    {
+        return $this->call('POST', route('analytics.view'), server: $this->transformHeadersToServerVars(['Content-Type' => 'text/plain']), content: $token);
+    }
+
+    public function test_a_view_counts_only_once_the_page_has_been_seen(): void
+    {
+        $page = $this->get('/about')->assertOk()->assertSee('data-view-seconds="3"', false);
+        $token = $this->tokenIn($page);
+        $this->assertDatabaseCount('analytics_page_views', 0); // Sent, not counted yet
+
+        $this->travel(2)->seconds();
+        $this->signal($token)->assertNoContent();
+        $this->assertDatabaseCount('analytics_page_views', 0); // Too soon: no one reads a page in 2 seconds
+
+        $this->travel(1)->seconds();
+        $this->signal($token)->assertNoContent();
+        $this->assertDatabaseCount('analytics_page_views', 1);
+
+        $this->signal($token);                                  // The same signal again (back button, a script replaying it)
+        $this->assertDatabaseCount('analytics_page_views', 1);
+    }
+
+    public function test_a_signal_that_is_late_made_up_or_from_someone_else_is_not_counted(): void
+    {
+        $token = $this->tokenIn($this->get('/about'));
+
+        $this->travel(61)->minutes();
+        $this->signal($token);                                                      // More than an hour later
+        $this->signal('not-a-token');                                               // Made up
+        $this->signal(encrypt(['page_key' => 'about']));                            // Encrypted, but not a view's token
+
+        $other = $this->tokenIn($this->get('/giving'));
+        $this->travel(5)->seconds();
+        $this->withHeader('User-Agent', self::IPHONE)->signal($other);              // Another browser than the page was sent to
+
+        $this->assertDatabaseCount('analytics_page_views', 0);
+    }
+
+    public function test_the_signal_needs_no_form_token(): void
+    {
+        // Laravel skips the form-token (CSRF) check in tests, so a POST here would pass anyway: check the route itself.
+        // The script sends no form token; without this, every signal would be refused on the live site
+        $this->assertContains(
+            \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class,
+            \Illuminate\Support\Facades\Route::getRoutes()->getByName('analytics.view')->excludedMiddleware(),
+        );
+    }
+
+    public function test_the_signal_is_only_added_to_counted_pages(): void
+    {
+        $this->get('/about')->assertSee('data-view-token', false);
+        $this->get('/login')->assertDontSee('data-view-token', false);                          // Not a counted page
+        $this->withHeader('Sec-Fetch-Mode', '')->get('/about')->assertDontSee('data-view-token', false); // A script posing as Firefox
+    }
+
     public function test_a_public_page_view_is_recorded_once(): void
     {
-        $this->get('/about')->assertOk();
+        $this->visit('/about')->assertOk();
 
         $this->assertDatabaseCount('analytics_page_views', 1);
 
@@ -58,7 +136,7 @@ class PageTrackingTest extends TestCase
 
     public function test_english_and_french_pages_count_as_the_same_page_in_their_language(): void
     {
-        $this->withCookie('locale', 'fr_CA')->get('/apropos')->assertOk();
+        $this->withCookie('locale', 'fr_CA')->visit('/apropos')->assertOk();
 
         $view = AnalyticsPageView::sole();
         $this->assertSame('about', $view->page_key);
@@ -72,7 +150,7 @@ class PageTrackingTest extends TestCase
         $series = StudySeries::create(['name_en' => "John's Gospel", 'name_fr' => "L'évangile de Jean", 'book_id' => $book->id]);
         $study = BibleStudy::create(['study_series_id' => $series->id, 'book_id' => $book->id, 'bible_passage' => '1:1-18', 'title_en' => 'The Word', 'title_fr' => 'La Parole']);
 
-        $this->get("/etudes-bibliques/{$study->id}")->assertOk();
+        $this->visit("/etudes-bibliques/{$study->id}")->assertOk();
 
         $view = AnalyticsPageView::sole();
         $this->assertSame('bible-study', $view->page_key);
@@ -81,15 +159,15 @@ class PageTrackingTest extends TestCase
 
     public function test_the_query_string_is_not_kept(): void
     {
-        $this->get('/about?utm_source=newsletter&email=someone@example.com')->assertOk();
+        $this->visit('/about?utm_source=newsletter&email=someone@example.com')->assertOk();
 
         $this->assertSame('/about', AnalyticsPageView::sole()->path);
     }
 
     public function test_only_the_domain_of_another_site_is_kept_as_referrer(): void
     {
-        $this->withHeader('Referer', 'https://www.Google.com/search?q=bible+study+montreal')->get('/about');
-        $this->withHeader('Referer', url('/events'))->get('/giving'); // Link within the site
+        $this->withHeader('Referer', 'https://www.Google.com/search?q=bible+study+montreal')->visit('/about');
+        $this->withHeader('Referer', url('/events'))->visit('/giving'); // Link within the site
 
         $this->assertSame(
             ['about' => 'www.google.com', 'giving' => null],
@@ -108,7 +186,7 @@ class PageTrackingTest extends TestCase
 
         $this->withHeader('User-Agent', self::IPHONE)
             ->withServerVariables(['REMOTE_ADDR' => '132.210.1.1'])
-            ->get('/about');
+            ->visit('/about');
 
         $view = AnalyticsPageView::with('location')->sole();
         $this->assertSame(['Safari', 'iOS', 'mobile'], [$view->browser, $view->os, $view->device_type]);
@@ -120,9 +198,9 @@ class PageTrackingTest extends TestCase
 
     public function test_the_same_visitor_keeps_one_key_for_the_day(): void
     {
-        $this->get('/about');
-        $this->get('/giving');
-        $this->withHeader('User-Agent', self::IPHONE)->get('/about'); // Another browser
+        $this->visit('/about');
+        $this->visit('/giving');
+        $this->withHeader('User-Agent', self::IPHONE)->visit('/about'); // Another browser
 
         $this->assertSame(2, AnalyticsPageView::distinct()->count('visitor_key'));
     }
@@ -131,7 +209,7 @@ class PageTrackingTest extends TestCase
     {
         Carbon::setTestNow(Carbon::parse('2026-12-01 03:30', 'UTC')); // 10:30 p.m. on November 30 in Montreal
 
-        $this->get('/about');
+        $this->visit('/about');
 
         $this->assertSame('2026-11-30', AnalyticsPageView::sole()->occurred_on->toDateString());
     }
@@ -140,7 +218,7 @@ class PageTrackingTest extends TestCase
     {
         $member = User::factory()->create(['role' => Role::MEMBER]);
 
-        $this->actingAs($member)->get('/about');
+        $this->actingAs($member)->visit('/about');
 
         $view = AnalyticsPageView::sole();
         $this->assertTrue($view->is_authenticated);
@@ -150,7 +228,7 @@ class PageTrackingTest extends TestCase
     public function test_admin_and_elder_visits_are_not_counted(): void
     {
         foreach ([Role::ADMIN, Role::ELDER] as $role) {
-            $this->actingAs(User::factory()->create(['role' => $role]))->get('/about')->assertOk();
+            $this->actingAs(User::factory()->create(['role' => $role]))->visit('/about')->assertOk();
         }
 
         $this->assertDatabaseCount('analytics_page_views', 0);
@@ -160,20 +238,20 @@ class PageTrackingTest extends TestCase
     {
         $member = User::factory()->create(['role' => Role::MEMBER]);
 
-        $this->get('/login')->assertOk();
-        $this->get('/dashboard')->assertRedirect();      // Visitors are sent to the login
-        $this->get('/etudes-bibliques/999')->assertNotFound();
-        $this->get('/no-such-page')->assertNotFound();
-        $this->actingAs($member)->get('/dashboard')->assertOk();
+        $this->visit('/login')->assertOk();
+        $this->visit('/dashboard')->assertRedirect();      // Visitors are sent to the login
+        $this->visit('/etudes-bibliques/999')->assertNotFound();
+        $this->visit('/no-such-page')->assertNotFound();
+        $this->actingAs($member)->visit('/dashboard')->assertOk();
 
         $this->assertDatabaseCount('analytics_page_views', 0);
     }
 
     public function test_bots_prefetches_and_global_privacy_control_are_not_counted(): void
     {
-        $this->withHeader('User-Agent', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)')->get('/about')->assertOk();
-        $this->withHeader('User-Agent', self::FIREFOX)->withHeader('Sec-Purpose', 'prefetch')->get('/about')->assertOk();
-        $this->withHeaders(['Sec-Purpose' => '', 'Sec-GPC' => '1'])->get('/about')->assertOk();
+        $this->withHeader('User-Agent', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)')->visit('/about')->assertOk();
+        $this->withHeader('User-Agent', self::FIREFOX)->withHeader('Sec-Purpose', 'prefetch')->visit('/about')->assertOk();
+        $this->withHeaders(['Sec-Purpose' => '', 'Sec-GPC' => '1'])->visit('/about')->assertOk();
 
         $this->assertDatabaseCount('analytics_page_views', 0);
     }
@@ -182,21 +260,21 @@ class PageTrackingTest extends TestCase
     {
         config(['analytics.enabled' => false]);
 
-        $this->get('/about')->assertOk();
+        $this->visit('/about')->assertOk();
 
         $this->assertDatabaseCount('analytics_page_views', 0);
     }
 
     public function test_a_failure_while_counting_never_breaks_the_page(): void
     {
-        $this->app->instance(TrackingEligibility::class, new class extends TrackingEligibility {
+        $this->app->instance(TrackingEligibility::class, new class(app(\App\Support\Analytics\NetworkLookup::class)) extends TrackingEligibility {
             public function visitor(\Illuminate\Http\Request $request): bool
             {
                 throw new RuntimeException('Analytics is broken');
             }
         });
 
-        $this->get('/about')->assertOk()->assertSee('</html>', false);
+        $this->visit('/about')->assertOk()->assertSee('</html>', false);
 
         $this->assertDatabaseCount('analytics_page_views', 0);
     }

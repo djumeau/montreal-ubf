@@ -26,6 +26,7 @@ class StudyAttachmentsTest extends TestCase
         parent::setUp();
 
         Storage::fake('local');
+        config(['analytics.downloads_need_page_view' => false]); // Tested in Analytics\DocumentDownloadTest
 
         $this->admin = User::factory()->create(['role' => Role::ADMIN]);
         $series = StudySeries::create(['name_en' => "John's Gospel", 'name_fr' => "L'évangile de Jean"]);

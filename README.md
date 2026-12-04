@@ -124,7 +124,7 @@ Production runs on shared cPanel hosting with no SSH access:
 [routes/console.php](routes/console.php) schedules two analytics tasks (Montreal time):
 
 - `analytics:close-month`, daily at 00:30: summarizes each finished month, then deletes its detailed rows. It catches up by itself on missed days or months.
-- `analytics:update-geoip`, Wednesdays at 03:00: downloads the latest MaxMind GeoLite2 City database, only when MaxMind has a newer one.
+- `analytics:update-geoip`, Wednesdays at 03:00: downloads the latest MaxMind GeoLite2 City and ASN databases, each only when MaxMind has a newer one.
 
 They need one cron job in cPanel → **Cron Jobs**, with **Common Settings → Once Per Fifteen Minutes** (`*/15 * * * *`; a single number in Minute, e.g. `5`, would run it only once an hour and miss the task times). Command:
 
@@ -138,12 +138,13 @@ cd /home/ACCOUNT/SITE-FOLDER && /opt/alt/php84/usr/bin/php artisan schedule:run 
 
 **Testing a change to the cron job**: temporarily send the output to a file instead of `/dev/null`, e.g. `>> /home/ACCOUNT/cron-test.log 2>&1`, set Minute to `*` (every minute), and read the file in File Manager. `No scheduled commands are ready to run.` means it works; "No such file or directory" means a wrong folder or PHP path. Then set Minute back to `*/15`, restore `/dev/null` and delete the file.
 
-**Checking it later**: the output isn't kept, but `storage/logs/laravel.log` gets an `Analytics: close-month` line each night at 00:30, and `Analytics: GeoLite2 database updated` when a newer database was installed (`storage/app/geoip/GeoLite2-City.mmdb.sha256` appears after the first update).
+**Checking it later**: the output isn't kept, but `storage/logs/laravel.log` gets an `Analytics: close-month` line each night at 00:30, and `Analytics: GeoLite2 database updated` when a newer database was installed, with its edition (City or ASN); a `.sha256` file appears next to each `.mmdb` in `storage/app/geoip/` after its first update.
 
 ### Analytics
 
 First-party analytics of the public pages and the Bible study downloads, on the **Analytics** / **Statistiques du site** dashboard page (Admin and Elder). See [docs/ANALYTICS_IMPLEMENTATION.md](docs/ANALYTICS_IMPLEMENTATION.md).
 
 - **Settings** in `.env` (see `.env.example`): `ANALYTICS_ENABLED`, `ANALYTICS_KEEP_CLOSED_MONTHS` (0: a month's details are deleted once it is summarized; 1: kept one more month), `MAXMIND_ACCOUNT_ID` and `MAXMIND_LICENSE_KEY` (never commit them). `ANALYTICS_TEST_IP` is for local development only.
-- **Location database**: `storage/app/geoip/GeoLite2-City.mmdb`, not in Git. Upload it once through File Manager (MaxMind account → Download files → GeoLite City, *GeoIP2 Binary (.mmdb)*, extract the `.mmdb` from the `.tar.gz`); the weekly task then keeps it current. Without it, everything works but places are unknown.
+- **Location and network databases**: `storage/app/geoip/GeoLite2-City.mmdb` (places) and `storage/app/geoip/GeoLite2-ASN.mmdb` (who owns each IP address, to leave out data centres), not in Git. Upload them once through File Manager (MaxMind account → Download files → GeoLite City and GeoLite ASN, *GeoIP2 Binary (.mmdb)*, extract the `.mmdb` from each `.tar.gz`); the weekly task then keeps both current. Without the City file, places are unknown; without the ASN file, visits from data centres are counted and each counted visit logs a warning.
+- **Bot filtering**: besides known bot names, a visit isn't counted if the browser doesn't send what a real browser sends (`ANALYTICS_REQUIRE_BROWSER_HEADERS`), if it comes from a data centre (`ANALYTICS_EXCLUDE_HOSTING`), or if the page didn't stay visible 3 seconds (a small script then sends `POST /analytics/view`). A download counts only if the same visitor had a counted page view that day (`ANALYTICS_DOWNLOADS_NEED_PAGE_VIEW`). All three settings default to on; details in `config/analytics.php`. To test on the live site, use a private window: Admin and Elder visits aren't counted.
 - **Nothing to configure for visitors**: no cookie is set and no outside service is called; the privacy policy describes what is recorded.

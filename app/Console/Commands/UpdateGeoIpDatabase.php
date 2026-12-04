@@ -13,16 +13,17 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Run weekly by the scheduler (routes/console.php): downloads the latest MaxMind GeoLite2 City database with the
- * account id and license key from .env (MAXMIND_ACCOUNT_ID, MAXMIND_LICENSE_KEY), checks it, and puts it in place of
- * storage/app/geoip/GeoLite2-City.mmdb. Nothing is downloaded when MaxMind's checksum matches the current file.
- * Any problem leaves the current database as it is.
+ * Run weekly by the scheduler (routes/console.php): downloads the latest MaxMind GeoLite2 databases with the
+ * account id and license key from .env (MAXMIND_ACCOUNT_ID, MAXMIND_LICENSE_KEY), checks each one, and puts it in place:
+ * - GeoLite2 City (storage/app/geoip/GeoLite2-City.mmdb): approximate places;
+ * - GeoLite2 ASN (storage/app/geoip/GeoLite2-ASN.mmdb): who runs each network, to leave out data centres.
+ * Nothing is downloaded when MaxMind's checksum matches the current file. Any problem leaves that database as it is.
  */
 class UpdateGeoIpDatabase extends Command
 {
-    protected $signature = 'analytics:update-geoip {--force : Download even when the current database is the latest}';
+    protected $signature = 'analytics:update-geoip {--force : Download even when the current databases are the latest}';
 
-    protected $description = 'Download the latest MaxMind GeoLite2 City database for analytics locations';
+    protected $description = 'Download the latest MaxMind GeoLite2 City and ASN databases for analytics';
 
     public function handle(): int
     {
@@ -35,9 +36,28 @@ class UpdateGeoIpDatabase extends Command
             return self::FAILURE;
         }
 
-        $target = config('analytics.geoip.database');
+        // Edition => where it goes (a database without a path is skipped)
+        $editions = array_filter([
+            config('analytics.geoip.edition') => config('analytics.geoip.database'),
+            config('analytics.geoip.asn_edition') => config('analytics.geoip.asn_database'),
+        ]);
+
+        $failed = false;
+
+        foreach ($editions as $edition => $target) {
+            $failed = !$this->update($edition, $target, $accountId, $licenseKey) || $failed;
+        }
+
+        return $failed ? self::FAILURE : self::SUCCESS;
+    }
+
+    /**
+     * Downloads one edition (e.g. "GeoLite2-City") into $target when MaxMind has a newer one. True when it went well.
+     */
+    private function update(string $edition, string $target, string $accountId, string $licenseKey): bool
+    {
         $checksumFile = $target . '.sha256'; // Checksum of the archive the current database came from
-        $url = 'https://download.maxmind.com/geoip/databases/' . config('analytics.geoip.edition') . '/download';
+        $url = "https://download.maxmind.com/geoip/databases/{$edition}/download";
         $workDirectory = dirname($target) . '/tmp-' . Str::random(8);
 
         try {
@@ -52,12 +72,12 @@ class UpdateGeoIpDatabase extends Command
             }
 
             if (!$this->option('force') && is_file($target) && is_file($checksumFile) && trim(File::get($checksumFile)) === $expected) {
-                $this->info('The GeoLite2 database is already the latest.');
+                $this->info("{$edition}: the GeoLite2 database is already the latest.");
 
-                return self::SUCCESS;
+                return true;
             }
 
-            // 2. The archive (about 30 MB), checked against the checksum
+            // 2. The archive (about 30 MB for City, 4 MB for ASN), checked against the checksum
             File::ensureDirectoryExists($workDirectory);
             $archive = "{$workDirectory}/database.tar.gz";
 
@@ -70,28 +90,28 @@ class UpdateGeoIpDatabase extends Command
 
             // 3. The .mmdb inside, opened and tried before it replaces the current one
             $database = $this->extract($archive, $workDirectory);
-            $built = $this->check($database);
+            $built = $this->check($database, $edition);
 
             // Same folder, so the switch is a rename: requests see the old file or the new one, never half of one
             File::move($database, $target);
             File::put($checksumFile, $expected);
 
-            $this->info("GeoLite2 database updated (built {$built}).");
-            Log::info('Analytics: GeoLite2 database updated', ['built' => $built]);
+            $this->info("{$edition}: GeoLite2 database updated (built {$built}).");
+            Log::info('Analytics: GeoLite2 database updated', ['edition' => $edition, 'built' => $built]);
 
-            return self::SUCCESS;
+            return true;
         } catch (Throwable $exception) {
             report($exception);
-            $this->error('GeoLite2 update failed, the current database is kept: ' . $exception->getMessage());
+            $this->error("{$edition}: GeoLite2 update failed, the current database is kept: " . $exception->getMessage());
 
-            return self::FAILURE;
+            return false;
         } finally {
             File::deleteDirectory($workDirectory);
         }
     }
 
     /**
-     * Path of the .mmdb file inside the downloaded GeoLite2-City_YYYYMMDD.tar.gz.
+     * Path of the .mmdb file inside the downloaded archive (e.g. GeoLite2-City_YYYYMMDD.tar.gz).
      */
     private function extract(string $archive, string $workDirectory): string
     {
@@ -108,21 +128,25 @@ class UpdateGeoIpDatabase extends Command
     }
 
     /**
-     * Opens the database and looks up a known address; returns its build date, e.g. "2026-11-27".
+     * Opens the database, checks it is the edition asked for, and looks up a known address (Google's 8.8.8.8);
+     * returns its build date, e.g. "2026-11-27".
      */
-    private function check(string $database): string
+    private function check(string $database, string $edition): string
     {
         $reader = new Reader($database);
 
         try {
             $metadata = $reader->metadata();
+            $isAsn = str_ends_with($edition, 'ASN');
 
-            if (!str_contains($metadata->databaseType, 'City')) {
+            if (!str_contains($metadata->databaseType, $isAsn ? 'ASN' : 'City')) {
                 throw new RuntimeException("Unexpected database type: {$metadata->databaseType}.");
             }
 
-            if (!$reader->city('8.8.8.8')->country->isoCode) {
-                throw new RuntimeException('The database could not locate a known address.');
+            $found = $isAsn ? $reader->asn('8.8.8.8')->autonomousSystemNumber : $reader->city('8.8.8.8')->country->isoCode;
+
+            if (!$found) {
+                throw new RuntimeException('The database could not find a known address.');
             }
 
             return date('Y-m-d', $metadata->buildEpoch);

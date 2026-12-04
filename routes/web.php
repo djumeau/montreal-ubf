@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\LoginController;
 
 use App\Http\Controllers\AnalyticsController;
+use App\Http\Controllers\PageViewSignalController;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
@@ -61,6 +63,12 @@ Route::get('/private/home/{filename}', [HomeController::class, 'streamImage'])
 
 // Bible study attachments (question sheets, lectures...) kept in private storage
 Route::get('/documents/{attachment}', [StudyAttachmentController::class, 'show'])->name('attachments.show');
+
+// Analytics: a public page's signal that it was seen (TrackPageView). No form token: the view's own encrypted token stands in
+Route::post('/analytics/view', PageViewSignalController::class)
+    ->withoutMiddleware(PreventRequestForgery::class) // Laravel 13's form-token (CSRF) check
+    ->middleware('throttle:60,1')
+    ->name('analytics.view');
 
 // Event attachments (documents, media) kept in private storage; access follows the event's minimum profile
 Route::get('/event-documents/{attachment}', [EventAttachmentController::class, 'show'])->name('event-attachments.show');
