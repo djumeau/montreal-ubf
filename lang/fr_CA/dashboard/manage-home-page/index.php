@@ -19,6 +19,7 @@ return [
     "how_names_and" => "et",
     "how_pair" => "Les deux images d'une diapositive portent le même nom avant cette terminaison.",
     "how_carousel" => "Les images sont affichées dans un carrousel avec des indicateurs (sans flèches).",
+    "how_share" => "La diapositive choisie avec « Utiliser pour les aperçus de liens » est l'image affichée quand une page du site est partagée (Facebook, WhatsApp, …) : une copie de :size de son image pour ordinateur, recadrée au centre.",
 
     "upload_new" => "Téléverser de nouvelles images de bannière",
     "desktop_image" => "Image pour ordinateur",
@@ -50,4 +51,7 @@ return [
     "slide_incomplete" => "Diapositive incomplète : elle n'est pas affichée tant que les deux images ne sont pas là.",
     "delete_slide" => "Supprimer",
     "delete_slide_confirm" => "Supprimer les deux images de cette diapositive?",
+    "share_use" => "Utiliser pour les aperçus de liens",
+    "share_current" => "Image des aperçus de liens",
+    "share_saved" => "Image des aperçus de liens enregistrée.",
 ];

@@ -133,10 +133,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/analytics', [AnalyticsController::class, 'index'])->middleware('can:view-analytics')->name('analytics');
     Route::get('/analytics/export', [AnalyticsController::class, 'export'])->middleware(['can:view-analytics', 'throttle:20,1'])->name('analytics.export');
 
-    // Manage Home Page actions - Upload hero images (desktop / mobile), Delete a slide (both of its images)
+    // Manage Home Page actions - Upload hero images (desktop / mobile), Delete a slide (both of its images),
+    // Use a slide as the image of link previews
     Route::post('/manage-home-page/hero-images', [HeroImageController::class, 'store'])->name('hero-images.store');
     Route::delete('/manage-home-page/hero-images/{slide}', [HeroImageController::class, 'destroy'])
         ->where('slide', '[a-z0-9][a-z0-9-]*')->name('hero-images.destroy');
+    Route::post('/manage-home-page/hero-images/{slide}/share', [HeroImageController::class, 'share'])
+        ->where('slide', '[a-z0-9][a-z0-9-]*')->name('hero-images.share');
 
     // Manage Prayer Topics actions - Add, Edit, Move up / down, Delete
     Route::post('/manage-prayer-topics', [PrayerTopicsController::class, 'store'])->name('prayer-topics.store');

@@ -2,6 +2,13 @@
     'bgSolid' => 'bg-gray-800',
     'bgGradient' => null,
     'textColor' => 'text-black',
+
+    // Search engines and link previews (see the seo component)
+    'title' => null,
+    'description' => null,
+    'image' => null,
+    'ogType' => 'website',
+    'noindex' => false,
 ])
 
 @php
@@ -56,7 +63,7 @@
 
     <link rel="stylesheet" href="{{ asset('css/styles.css') }}">
 
-    <title>{{ $title ?? 'CBU Montréal UBF' }}</title>
+    <x-seo :title="$title" :description="$description" :image="$image" :type="$ogType" :noindex="$noindex" />
 
 </head>
 

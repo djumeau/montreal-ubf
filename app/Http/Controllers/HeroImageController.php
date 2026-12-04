@@ -57,6 +57,11 @@ class HeroImageController extends Controller
 
             // Extension from the file's content, not from the name it was sent with
             $file->storeAs(HeroImages::DIRECTORY, "{$slug}-{$type}." . $file->extension(), HeroImages::DISK);
+
+            // New desktop image of the slide of link previews: their copy is made again from it
+            if ($type === 'desktop' && $slug === HeroImages::shareSlug()) {
+                HeroImages::makeShareImage();
+            }
         }
 
         return back()->with('status', __('dashboard/manage-home-page/index.images_saved'));
@@ -76,7 +81,29 @@ class HeroImageController extends Controller
 
         Storage::disk(HeroImages::DISK)->delete($files);
 
+        // Link previews go back to the site's default image
+        if (HeroImages::shareSlug() === $slide) {
+            HeroImages::setShareSlug(null);
+        }
+
         return back()->with('status', __('dashboard/manage-home-page/index.images_deleted'));
+    }
+
+    // @desc Use a slide as the image of link previews (Facebook, WhatsApp, …) of the pages that have none of their own
+    // @route POST /manage-home-page/hero-images/{slide}/share
+    public function share(Request $request, string $slide): RedirectResponse
+    {
+        // Double layer check at the controller endpoint
+        if (!$request->user()->canManageRoles()) {
+            abort(403, __('home/index.unauthorized'));
+        }
+
+        // Both images needed: the desktop one is used, or the mobile one when the desktop one is too heavy
+        abort_unless(HeroImages::all()->firstWhere('slug', $slide)['complete'] ?? false, 404);
+
+        HeroImages::setShareSlug($slide);
+
+        return back()->with('status', __('dashboard/manage-home-page/index.share_saved'));
     }
 
     /**

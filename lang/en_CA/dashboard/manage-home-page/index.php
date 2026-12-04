@@ -19,6 +19,7 @@ return [
     "how_names_and" => "and",
     "how_pair" => "The two images of a slide share the same name before that ending.",
     "how_carousel" => "Images are displayed in a carousel with pill indicators (no arrows).",
+    "how_share" => "The slide chosen with \"Use for link previews\" is the picture shown when a page of the site is shared (Facebook, WhatsApp, …): a :size copy of its desktop image, cropped from the center.",
 
     "upload_new" => "Upload New Hero Images",
     "desktop_image" => "Desktop Image",
@@ -50,4 +51,7 @@ return [
     "slide_incomplete" => "Incomplete slide: it is not shown until both images are there.",
     "delete_slide" => "Delete",
     "delete_slide_confirm" => "Delete both images of this slide?",
+    "share_use" => "Use for link previews",
+    "share_current" => "Link preview image",
+    "share_saved" => "Link preview image saved.",
 ];

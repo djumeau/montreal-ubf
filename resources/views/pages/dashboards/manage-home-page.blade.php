@@ -134,6 +134,7 @@
                                             <div class="mt-1">{{ $text('how_pair') }}</div>
                                         </li>
                                         <li>{{ $text('how_carousel') }}</li>
+                                        <li>{{ $text('how_share', ['size' => HeroImages::SHARE_WIDTH . ' × ' . HeroImages::SHARE_HEIGHT]) }}</li>
                                     </ul>
                                 </div>
 
@@ -306,6 +307,23 @@
                                                 <i class="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true"></i>{{ $text('slide_incomplete') }}
                                             </p>
                                         @endunless
+
+                                        <!-- Link previews (Facebook, WhatsApp, …): the slide chosen shows a badge, the others a button to choose them -->
+                                        @if ($slide['slug'] === $shareSlug)
+                                            <p class="flex justify-center mt-2">
+                                                <span class="px-3 py-1 rounded-sm border border-emerald-500 text-emerald-300">
+                                                    <i class="fa-solid fa-share-nodes mr-1" aria-hidden="true"></i>{{ $text('share_current') }}
+                                                </span>
+                                            </p>
+                                        @elseif ($slide['complete'])
+                                            <form action="{{ route('hero-images.share', $slide['slug']) }}" method="POST" class="flex justify-center mt-2" @click.stop>
+                                                @csrf
+                                                <button type="submit" :disabled="$store.upload.uploading"
+                                                    class="px-3 py-1 bg-slate-700 hover:bg-slate-600 text-white border border-white rounded-sm cursor-pointer disabled:opacity-50 disabled:cursor-wait">
+                                                    <i class="fa-solid fa-share-nodes mr-1" aria-hidden="true"></i>{{ $text('share_use') }}
+                                                </button>
+                                            </form>
+                                        @endif
 
                                         <!-- Delete: asks first, inline -->
                                         <div class="flex justify-center mt-2" @click.stop>

@@ -109,7 +109,10 @@ class DashboardController extends Controller
         // Hero Images: the slides (pairs of desktop / mobile images) of storage/app/private/home, newest first
         $slides = HeroImages::all();
 
-        return view('pages.dashboards.manage-home-page', compact('user', 'slides'));
+        // Slide used as the image of link previews (Facebook, WhatsApp, …), if any
+        $shareSlug = HeroImages::shareSlug();
+
+        return view('pages.dashboards.manage-home-page', compact('user', 'slides', 'shareSlug'));
     }
 
 }
