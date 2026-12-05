@@ -14,7 +14,7 @@ Done so far: page titles and descriptions, link-preview image (Manage Home Page)
   - [x] C. Pass it from the event page, public events only
   - [x] D. Tests (`tests/Feature/EventStructuredDataTest.php`)
   - [x] Commit and deploy
-  - [x] Check a live event page with Google's [Rich Results Test](https://search.google.com/test/rich-results): 1 valid Event, 2026-12-05 (optional fields missing: description, offers, performer)
+  - [x] Check a live event page with Google's [Rich Results Test](https://search.google.com/test/rich-results): 1 valid Event, 2026-12-05 (optional fields missing: description, offers, performer). `offers` skipped on purpose (2026-12-05): admission is free but offerings are welcome, and conferences on location have a fee; add it only if Google asks for it
 - [x] **Page speed** ([PageSpeed Insights](https://pagespeed.web.dev), Mobile): home 68 to 98, LCP 17.6 s to 2.3 s; Accessibility, Best Practices, SEO 100. Optional later: lighter Font Awesome for a faster first paint (render-blocking CSS, font display)
   - [x] 1. Baseline, 2026-12-05:
 
@@ -67,7 +67,13 @@ Done so far: page titles and descriptions, link-preview image (Manage Home Page)
   - [x] 6. Alt text and accessible names: menu button, card images, QR codes, footer map (`tests/Feature/AccessibilityTest.php`)
   - [x] 7. Measure again (after step 6 above)
   - [x] 8. Smaller mobile slides (900 px, `slide-mobile` in `ImageOptimizer::SIZES`); existing ones redone with `/optimize-images?apply=1`
-- [ ] **Bible study pages**: show real content (summary, passage, downloads), then remove their `noindex` and add them to the sitemap.
+- [ ] **Bible study pages**: show real content, then remove their `noindex` and add them to the sitemap.
+  - [x] A. The page: banner, passage (Bible Gateway), series, downloads in the page's language, previous / next (`BibleStudyController::show`, `tests/Feature/BibleStudyPageTest.php`)
+  - [x] B. Links: library cards (image and title) and the home page's upcoming study (`BibleStudy::page_url`)
+  - [ ] Try it locally, then commit and deploy (with the `public/build` upload)
+  - [ ] D. Let Google in: no `noindex` for studies with downloads, sitemap, search description
+  - [ ] E. README and TODO
+  - Skipped for now (2026-12-05): a summary field per study (database change); a "when we study it" list of dates
 - [x] **Monthly Search Console check**: a Claude scheduled task checks the live site on the 1st of each month at 9:00 and emails what to look at in Search Console (https://claude.ai/code/routines/trig_01RvkRbtY7GgzTaejiubvdsa). It reads the open items in this file.
 - [ ] **Main site** (https://www.university-bible-fellowship.ca): when it is rebuilt, link to the Montreal site.
 

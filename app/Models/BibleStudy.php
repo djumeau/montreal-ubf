@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Support\LocalizedRoutes;
 use App\Support\StudyStorage;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -105,6 +106,15 @@ class BibleStudy extends Model
 
             return trim("{$bookName} {$passage}");
         });
+    }
+
+    /**
+     * Address of the study's own page in the current language: /bible-studies/{id} or /etudes-bibliques/{id}.
+     * Usage: $bibleStudy->page_url
+     */
+    protected function pageUrl(): Attribute
+    {
+        return Attribute::get(fn () => route(LocalizedRoutes::nameIn('bible-studies.show', app()->getLocale()), $this->id));
     }
 
     /**

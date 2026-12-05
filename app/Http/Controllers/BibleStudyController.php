@@ -69,13 +69,37 @@ class BibleStudyController extends Controller
         return view('pages.bible-studies.index', compact('studies', 'seriesCards', 'currentSeries', 'currentBook', 'search', 'seriesList', 'books', 'heroImage'));
     }
 
-    // @desc Show bible study id
+    // @desc Show a Bible study: its passage, series, downloads in the page's language, and the previous / next study of its series
     // @route GET /bible-studies/{id}
-    public function show(int $id):View
+    public function show(Request $request, int $id): View
     {
-        $biblestudy = BibleStudy::findOrFail($id);
+        // Files in the page's language, with the library's rules: question sheets for everyone, every type from the
+        // User role up (see index)
+        $locale = app()->getLocale() === 'fr_CA' ? 'fr_CA' : 'en_CA';
+        $allTypes = (bool) $request->user()?->canViewAllAttachments();
 
-        return view('pages.bible-studies.show')->with('biblestudy', $biblestudy);
+        $biblestudy = BibleStudy::with([
+                'series.book',
+                'book',
+                'attachments' => fn ($query) => $query->where('locale', $locale)
+                    ->when(!$allTypes, fn ($query) => $query->whereIn('type', StudyAttachment::PUBLIC_TYPES))
+                    ->orderBy('filename')
+                    ->orderBy('extension'),
+            ])
+            ->findOrFail($id);
+
+        // Files of this language the visitor can't open yet (lectures...): the page says a User account opens them
+        $hiddenFiles = $allTypes ? 0 : $biblestudy->attachments()->where('locale', $locale)
+            ->whereNotIn('type', StudyAttachment::PUBLIC_TYPES)->count();
+
+        // Previous and next studies of the series, in the library's order (by id)
+        $siblings = $biblestudy->study_series_id
+            ? BibleStudy::with('book')->where('study_series_id', $biblestudy->study_series_id)->orderBy('id')->get()
+            : collect();
+        $previous = $siblings->where('id', '<', $biblestudy->id)->last();
+        $next = $siblings->firstWhere('id', '>', $biblestudy->id);
+
+        return view('pages.bible-studies.show', compact('biblestudy', 'hiddenFiles', 'previous', 'next'));
     }
 
     // @desc Create bible study lesson

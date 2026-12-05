@@ -48,7 +48,7 @@
 
             <!-- Study Title -->
             <h3 class="font-serif text-xl sm:text-2xl md:text-2xl lg:text-3xl font-bold italic drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)] text-white mb-1">
-                {{ $study->current_title }}
+                <a href="{{ $study->page_url }}" class="hover:underline">{{ $study->current_title }}</a>
             </h3>
 
             <!-- Scripture Reference -->

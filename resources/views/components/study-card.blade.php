@@ -18,16 +18,20 @@
     $views = $files->sum('views');
 @endphp
 
-<!-- Bible Study Card (view only) -->
+<!-- Bible Study Card (view only; links to the study's page) -->
 <article {{ $attributes->merge(['class' => 'flex flex-col h-full bg-slate-800 border border-slate-700 rounded-sm shadow-lg overflow-hidden']) }}>
 
-    <img src="{{ $study->imageUrl('desktop') }}" alt="{{ $title }}" loading="lazy"
-        class="w-full aspect-video object-cover border-b border-slate-700">
+    <!-- Image and title open the study's own page; the passage opens Bible Gateway. The image link is skipped by
+         keyboard and screen readers: the title is the same link -->
+    <a href="{{ $study->page_url }}" tabindex="-1" aria-hidden="true">
+        <img src="{{ $study->imageUrl('desktop') }}" alt="" loading="lazy"
+            class="w-full aspect-video object-cover border-b border-slate-700 hover:opacity-90 transition-opacity">
+    </a>
 
     <div class="flex flex-col flex-1 p-4">
 
         <h3 class="text-lg font-bold text-slate-100 leading-snug">
-            {{ $title }}
+            <a href="{{ $study->page_url }}" class="hover:text-sky-300 hover:underline">{{ $title }}</a>
             @if ($views > 0)
                 <span class="ml-1 whitespace-nowrap text-sm font-normal text-slate-400"
                     title="{{ trans_choice('dashboard/index.attachment_views', $views) }}">
