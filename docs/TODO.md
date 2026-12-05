@@ -39,7 +39,7 @@ Done so far: page titles and descriptions, link-preview image (Manage Home Page)
 
   - [x] 2. Optimize images on upload (`App\Support\ImageOptimizer`: resize to the slot, WebP, 10 MB uploads; forms check the 16 MB request size)
   - [ ] 3. Recompress the images already on the server: `/optimize-images` (Admin), then `?apply=1` until done; delete `storage/app/private/image-backups` once checked
-  - [ ] 3b. Optimize `public/images` (in Git) locally and commit
+  - [x] 3b. Optimize `public/images` (in Git) locally and commit: 15 images resized and recompressed, same names and formats (3,254 KB to 1,236 KB)
   - [x] 4. Page loading: fetch the first banner early, phone-sized images on phones, lazy-load the rest
   - [ ] 5. Browser caching of images, CSS and JS (`public/.htaccess`)
   - [ ] 6. Alt text and accessible names (images, icon buttons and links)
