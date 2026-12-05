@@ -52,6 +52,11 @@ class ManageHomePageTest extends TestCase
         // Made light for the page: saved as WebP (see ImageOptimizer)
         Storage::disk('private')->assertExists(['home/montreal-sunset-desktop.webp', 'home/montreal-sunset-mobile.webp']);
 
+        // The desktop image keeps its 1920 px; the mobile one, under the hero's dark overlay on phones, fits 900 px
+        $size = fn (string $path) => array_slice(getimagesize(Storage::disk('private')->path($path)), 0, 2);
+        $this->assertSame([1920, 1080], $size('home/montreal-sunset-desktop.webp'));
+        $this->assertSame([720, 900], $size('home/montreal-sunset-mobile.webp'));
+
         // Listed in the Image Library and shown in the preview, from the private.home route
         $this->actingAs($admin)
             ->get(route('manage-home-page'))

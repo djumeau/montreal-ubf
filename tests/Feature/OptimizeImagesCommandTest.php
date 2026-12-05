@@ -127,6 +127,37 @@ class OptimizeImagesCommandTest extends TestCase
         $this->assertSame('sunset-desktop.webp', $slide['desktop']['name']);
     }
 
+    public function test_mobile_slides_done_before_their_size_was_made_smaller_are_done_once_more(): void
+    {
+        // Done at the earlier size (1080 px, the manifest recording no size), and an image done that fits its slot
+        Storage::disk(HeroImages::DISK)->put('home/sunset-mobile.webp', $this->webp($this->heavyJpeg(1080, 1080)));
+        Storage::disk('public')->put('images/banners/a-desktop.jpg', $banner = $this->heavyJpeg(1920, 1080));
+        Storage::disk('local')->put('image-backups/manifest.json', json_encode([
+            'private:home/sunset-mobile.webp' => ['action' => 'kept', 'file' => 'home/sunset-mobile.webp', 'before' => 1, 'after' => 1],
+            'public:images/banners/a-desktop.jpg' => ['action' => 'same', 'file' => 'images/banners/a-desktop.jpg', 'before' => 1, 'after' => 1],
+        ]));
+
+        $this->artisan('images:optimize', ['--apply' => true])
+            ->expectsOutputToContain('1 image(s) to optimize')
+            ->expectsOutputToContain('All images are optimized')
+            ->assertSuccessful();
+
+        $info = getimagesizefromstring(Storage::disk(HeroImages::DISK)->get('home/sunset-mobile.webp'));
+        $this->assertSame([900, 900], [$info[0], $info[1]]);
+        $this->assertSame($banner, Storage::disk('public')->get('images/banners/a-desktop.jpg')); // Left alone
+
+        // Recorded with its size: not done again
+        $this->artisan('images:optimize')->expectsOutputToContain('0 image(s) to optimize');
+    }
+
+    private function webp(string $jpeg): string
+    {
+        ob_start();
+        imagewebp(imagecreatefromstring($jpeg), null, 95);
+
+        return ob_get_clean();
+    }
+
     public function test_it_goes_a_few_at_a_time_and_never_does_an_image_twice(): void
     {
         foreach (['a', 'b', 'c'] as $name) {

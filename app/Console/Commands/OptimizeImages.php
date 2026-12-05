@@ -22,7 +22,8 @@ use Illuminate\Support\Facades\Storage;
  *   the same name, so nothing that refers to them changes.
  * Each original is kept in storage/app/private/image-backups first. Without --apply it only reports. With it, the
  * heaviest images go first, --limit at a time (a web request has little time on the server): run it again until
- * nothing is left. Images done are listed in image-backups/manifest.json and skipped afterwards.
+ * nothing is left. Images done are listed in image-backups/manifest.json and skipped afterwards, until the size of
+ * their slot changes (e.g. the slides' mobile images, made smaller later): they are done once more.
  */
 class OptimizeImages extends Command
 {
@@ -49,7 +50,7 @@ class OptimizeImages extends Command
         $references = $this->references();
 
         $files = $this->files($references)
-            ->reject(fn (array $file) => isset($manifest[$file['key']]))
+            ->reject(fn (array $file) => $this->done($file, $manifest[$file['key']] ?? null))
             ->filter(fn (array $file) => $file['size'] >= self::MIN_KILOBYTES * 1024)
             ->sortByDesc('size')
             ->values();
@@ -91,7 +92,8 @@ class OptimizeImages extends Command
     }
 
     /**
-     * Optimize one image and return what was done: ['action' => 'webp'|'same'|'kept', 'file', 'before', 'after'].
+     * Optimize one image and return what was done: ['action' => 'webp'|'same'|'kept', 'file', 'before', 'after',
+     * 'box' (size of its slot, to do it again if that changes)].
      */
     private function optimize(array $file, array $references): array
     {
@@ -99,7 +101,8 @@ class OptimizeImages extends Command
         $original = $disk->get($file['path']);
         $result = ImageOptimizer::optimize($original, $disk->path($file['path']), ImageOptimizer::SIZES[$file['slot']], ! $file['webp']);
 
-        $kept = ['action' => 'kept', 'file' => $file['path'], 'before' => strlen($original), 'after' => strlen($original)];
+        $box = ImageOptimizer::SIZES[$file['slot']];
+        $kept = ['action' => 'kept', 'file' => $file['path'], 'before' => strlen($original), 'after' => strlen($original), 'box' => $box];
 
         if (! $result) {
             return $kept;
@@ -135,7 +138,7 @@ class OptimizeImages extends Command
             HeroImages::makeShareImage();
         }
 
-        return ['action' => $newPath !== $file['path'] ? 'webp' : 'same', 'file' => $newPath, 'before' => strlen($original), 'after' => strlen($bytes)];
+        return ['action' => $newPath !== $file['path'] ? 'webp' : 'same', 'file' => $newPath, 'before' => strlen($original), 'after' => strlen($bytes), 'box' => $box];
     }
 
     /**
@@ -161,7 +164,7 @@ class OptimizeImages extends Command
         foreach ($private->files(HeroImages::DIRECTORY) as $path) {
             if ($slide = HeroImages::parse(basename($path))) {
                 $files[] = ['key' => HeroImages::DISK . ":{$path}", 'disk' => HeroImages::DISK, 'path' => $path,
-                    'size' => $private->size($path), 'slot' => $slide['type'], 'webp' => true];
+                    'size' => $private->size($path), 'slot' => $slide['type'] === 'mobile' ? 'slide-mobile' : $slide['type'], 'webp' => true];
             }
         }
 
@@ -205,6 +208,27 @@ class OptimizeImages extends Command
         }
 
         $model->save(); // Its updated_at changes too: study image URLs carry it, so browsers fetch the new file
+    }
+
+    /**
+     * Whether an image is done: listed in the manifest for the size its slot has now. After a slot is made smaller
+     * (e.g. the slides' mobile images), its images are done once more. Those done before sizes were recorded are
+     * done when they fit their slot.
+     */
+    private function done(array $file, ?array $entry): bool
+    {
+        if ($entry === null) {
+            return false;
+        }
+
+        if (isset($entry['box'])) {
+            return $entry['box'] === ImageOptimizer::SIZES[$file['slot']];
+        }
+
+        $info = @getimagesize(Storage::disk($file['disk'])->path($file['path']));
+        [$width, $height] = ImageOptimizer::SIZES[$file['slot']];
+
+        return !$info || ($info[0] <= $width && $info[1] <= $height);
     }
 
     // Slot from a name like "events-mobile.jpg" or "joshua_01-square.jpg"; desktop otherwise

@@ -55,6 +55,7 @@ Done so far: page titles and descriptions, link-preview image (Manage Home Page)
     |---|---|---|---|---|---|---|
     | Home `/` | 84 | 96 | 100 | 4.2 s | 3.3 s | |
     | Event `/events/4` | 88 | 100 | 100 | | | |
+    | Home `/`, QR link fixed | 79 | 100 | 100 | 4.7 s | 5.1 s | |
 
   - [x] 2. Optimize images on upload (`App\Support\ImageOptimizer`: resize to the slot, WebP, 10 MB uploads; forms check the 16 MB request size)
   - [x] 3. Recompress the images already on the server: `/optimize-images` (Admin), then `?apply=1` until done (305 images, 2026-12-05)
@@ -64,6 +65,7 @@ Done so far: page titles and descriptions, link-preview image (Manage Home Page)
   - [x] 5. Browser caching (`public/.htaccess`): images 30 days, Vite CSS/JS/fonts 1 year; home slides 1 year (`HomeController`)
   - [x] 6. Alt text and accessible names: menu button, card images, QR codes, footer map (`tests/Feature/AccessibilityTest.php`)
   - [x] 7. Measure again (after step 6 above)
+  - [ ] 8. Smaller mobile slides (900 px, `slide-mobile` in `ImageOptimizer::SIZES`): after deploying, `/optimize-images`, then `?apply=1` to redo the existing ones
 - [ ] **Bible study pages**: show real content (summary, passage, downloads), then remove their `noindex` and add them to the sitemap.
 - [x] **Monthly Search Console check**: a Claude scheduled task checks the live site on the 1st of each month at 9:00 and emails what to look at in Search Console (https://claude.ai/code/routines/trig_01RvkRbtY7GgzTaejiubvdsa). It reads the open items in this file.
 - [ ] **Main site** (https://www.university-bible-fellowship.ca): when it is rebuilt, link to the Montreal site.

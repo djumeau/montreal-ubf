@@ -25,6 +25,7 @@ class ImageOptimizer
         'square' => [1080, 1080],
         'thumbnail' => [1080, 1080], // Series' square image
         'image' => [1200, 1200], // Prayer topics
+        'slide-mobile' => [900, 900], // Home slides on phones: under the hero's dark overlay, sharp enough and lighter
     ];
 
     // Images with more pixels than this are stored as they came: opening them could use more memory than PHP has

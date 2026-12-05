@@ -56,8 +56,9 @@ class HeroImageController extends Controller
             // Remove the image being replaced (it may have another extension)
             $disk->delete(HeroImages::files($slug, $type));
 
-            // Made light for the page (usually WebP); the extension comes from the format written
-            ImageOptimizer::store($file, HeroImages::DIRECTORY, "{$slug}-{$type}", HeroImages::DISK, $type);
+            // Made light for the page (usually WebP); the extension comes from the format written. Mobile images are
+            // smaller than other mobile images (see ImageOptimizer::SIZES)
+            ImageOptimizer::store($file, HeroImages::DIRECTORY, "{$slug}-{$type}", HeroImages::DISK, $type === 'mobile' ? 'slide-mobile' : $type);
 
             // New desktop image of the slide of link previews: their copy is made again from it
             if ($type === 'desktop' && $slug === HeroImages::shareSlug()) {
