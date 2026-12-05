@@ -11,7 +11,7 @@
         <div class='flex flex-col md:flex-row md:items-start flex-wrap justify-center items-center gap-6 pb-6'>
 
             <x-card image='./images/ministry/2026-08-11_mtl_ubf.jpeg' title="{{__('home/card_1.title')}}"
-                alt='Montréal 2019' class="w-full max-w-sml md:w-[30%] md:max-w-none">{{__('home/card_1.content')}}
+                alt="{{__('home/card_1.alt')}}" class="w-full max-w-sml md:w-[30%] md:max-w-none">{{__('home/card_1.content')}}
             </x-card>
 
             <x-card image='./images/other/classroom-circle-card.jpg' title="{{__('home/card_2.title')}}" alt="{{__('home/card_2.alt')}}"
@@ -36,7 +36,7 @@
                 <p>{{__('home/card_2.blurb_2')}}</p>
             </x-card>
 
-            <x-card image='./images/other/earth-from-space-card.jpg' title="{{__('home/card_3.title')}}" alt="{{__('home/card_3.blurb_1')}}"
+            <x-card image='./images/other/earth-from-space-card.jpg' title="{{__('home/card_3.title')}}" alt="{{__('home/card_3.alt')}}"
                 class="w-full max-w-sml md:w-[30%] md:max-w-none">{{__('home/card_3.blurb_1')}}
             </x-card>
 

@@ -157,8 +157,9 @@
 
         </nav>
 
-        <button id="hamburger" class="text-white md:hidden flex items-center">
-            <i class="fa fa-bars text-2xl"></i>
+        <button id="hamburger" type="button" class="text-white md:hidden flex items-center"
+            aria-label="{{ __('header.menu') }}" aria-controls="mobile-menu" aria-expanded="false">
+            <i class="fa fa-bars text-2xl" aria-hidden="true"></i>
         </button>
 
     </div>

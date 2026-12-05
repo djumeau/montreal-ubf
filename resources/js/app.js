@@ -222,5 +222,6 @@ animateHero();
 
 document.querySelector("#hamburger").addEventListener("click", function () {
     const menu = document.querySelector("#mobile-menu");
-    menu.classList.toggle("hidden");
+    const open = menu.classList.toggle("hidden") === false;
+    this.setAttribute("aria-expanded", open); // Screen readers say whether the menu is open
 });

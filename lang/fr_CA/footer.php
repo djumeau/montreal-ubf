@@ -5,6 +5,7 @@ return [
     "address" => "Addresse :",
     "email" => "Courriel :",
     "links" => "Liens :",
+    "map_alt" => "Carte : emplacement de l'église CBU Montréal",
 
     // Verset au hasard dans le pied de page (Louis Segond 1910); un verset est choisi à chaque chargement de page
     "verse_quote" => "«\u{00A0}:verse\u{00A0}»", // Espaces insécables, pour que les guillemets restent collés au verset

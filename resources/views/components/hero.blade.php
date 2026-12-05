@@ -117,7 +117,7 @@
 
                 <div id="SideImage">
                     <a href="https://startbiblestudy.org/montreal-ubf"
-                    alt="{{ __('home/hero.image_2_alt_text') }}" target="_blank" class="cursor-pointer"><img src="{{ asset($image_2) }}"
+                    target="_blank" class="cursor-pointer"><img src="{{ asset($image_2) }}" alt="{{ __('home/hero.image_2_alt_text') }}"
                     class="hidden md:block w-40 h-40" width="160" height="160" loading="lazy"></a>
                 </div>
 

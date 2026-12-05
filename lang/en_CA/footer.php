@@ -5,6 +5,7 @@ return [
     "address" => "Address:",
     "email" => "Email:",
     "links" => "Links:",
+    "map_alt" => "Map: Montreal UBF church location",
 
     // Random verse in the footer (NIV); one is picked on each page load
     "verse_quote" => "“:verse”",

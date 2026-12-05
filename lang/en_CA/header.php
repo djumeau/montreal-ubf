@@ -6,4 +6,5 @@ return [
     "language_select" => "Select Language",
     "login" => "Login",
     "greetings" => "Hello, :name",
+    "menu" => "Menu", // Name of the menu button on phones, for screen readers
 ];
