@@ -186,6 +186,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/manage-schedule', [ScheduleController::class, 'store'])->name('schedule.store');
     Route::post('/manage-schedule/copy-week', [ScheduleController::class, 'copyWeek'])->name('schedule.copy-week');
     Route::put('/manage-schedule/{event}', [ScheduleController::class, 'update'])->name('schedule.update');
+    Route::put('/manage-schedule/{event}/text', [ScheduleController::class, 'updateText'])->name('schedule.text.update');
     Route::delete('/manage-schedule/{event}', [ScheduleController::class, 'destroy'])->name('schedule.destroy');
 
     // Manage Schedule attachments and images actions - Upload, Delete

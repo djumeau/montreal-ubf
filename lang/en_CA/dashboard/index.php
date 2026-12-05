@@ -48,4 +48,17 @@ return [
     "close" => "Close",
     "inquiries_new_count" => ":count new",
     "save" => "Save",
+
+    // Toolbar of rich text fields (see the inputs.rich-text component): button names, and the question of the link button
+    "rich_text" => [
+        "bold" => "Bold",
+        "italic" => "Italic",
+        "underline" => "Underline",
+        "heading" => "Heading",
+        "bulleted_list" => "Bulleted list",
+        "numbered_list" => "Numbered list",
+        "link" => "Link",
+        "clear" => "Clear formatting",
+        "link_prompt" => "Address of the link (empty to remove it):",
+    ],
 ];

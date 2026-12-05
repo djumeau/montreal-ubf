@@ -34,6 +34,19 @@ return [
     "delete_event_confirm" => "Delete this event?",
     "delete_event_files" => "Include deleting attachments/images?",
     "schedule_event_deleted" => ":name deleted from the schedule.",
+
+    // Description and summary modal (description and post-event summary of an event, English and French)
+    "schedule_text_updated" => "Description and summary of :name saved.",
+    "description_en" => "Description (English)",
+    "description_fr" => "Description (French)",
+    "post_event_summary_en" => "Summary (English)",
+    "post_event_summary_fr" => "Summary (French)",
+    "text_modal_title" => "Description and summary",
+    "text_written" => "written",
+    "text_description" => "Description",
+    "text_summary" => "Summary (after the event)",
+    "text_hint" => "Shown on the event's page, and to Google. The summary shows once it is written, e.g. after the event. Leave a field empty to show nothing.",
+
     "copy_week" => "Copy the selected week's recurring events and Bible studies to the following week",
     "copy_week_title" => "Copy to next week",
     "copy_week_button" => "Copy",

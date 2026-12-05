@@ -97,6 +97,93 @@ Alpine.data("heroCarousel", (count, start = 0) => ({
     },
 }));
 
+// Rich text field of the dashboards (see the inputs.rich-text component): edits HTML with the browser's own editing
+// (contenteditable). "html" is what the hidden field sends; a form can bind it with x-model (x-modelable). Only the
+// tags the public pages keep are written: paragraphs, bold, italic, underline, h3 headings, lists and links; the
+// server cleans the result again (App\Support\SafeHtml)
+Alpine.data("richText", (initial = "") => ({
+    html: initial,
+    active: {}, // Formats at the cursor (bold, italic...): their toolbar buttons show pressed
+
+    init() {
+        this.$refs.editor.innerHTML = this.html;
+
+        // The form shows another text (e.g. the modal opened for another event): the editor shows it, unless it is
+        // what was just typed
+        this.$watch("html", (value) => {
+            if ((value ?? "") !== this.$refs.editor.innerHTML) this.$refs.editor.innerHTML = value ?? "";
+        });
+    },
+
+    // Typing in an empty editor starts a paragraph, so each line is a <p> (not bare text or a <div>)
+    ready() {
+        document.execCommand("defaultParagraphSeparator", false, "p");
+        document.execCommand("styleWithCSS", false, false); // <b>, <i>, <u>: no style attributes
+        if (this.$refs.editor.innerHTML.trim() === "") this.$refs.editor.innerHTML = "<p><br></p>";
+    },
+
+    sync() {
+        this.html = this.$refs.editor.innerHTML;
+        this.update();
+    },
+
+    // Toolbar buttons pressed for the formats at the cursor
+    update() {
+        const block = document.queryCommandValue("formatBlock").toLowerCase();
+        this.active = Object.fromEntries(
+            ["bold", "italic", "underline", "insertUnorderedList", "insertOrderedList"].map((name) => [name, document.queryCommandState(name)]),
+        );
+        this.active.heading = block === "h3";
+    },
+
+    command(name, value = null) {
+        this.$refs.editor.focus();
+        this.ready();
+        document.execCommand(name, false, value);
+        this.sync();
+    },
+
+    // Heading (h3) on the paragraph at the cursor; again turns it back into a paragraph
+    heading() {
+        this.$refs.editor.focus();
+        this.command("formatBlock", document.queryCommandValue("formatBlock").toLowerCase() === "h3" ? "p" : "h3");
+    },
+
+    // Link on the selected text: asks for its address; an empty address removes the link
+    link() {
+        const url = window.prompt(this.$el.dataset.linkPrompt, "https://");
+        if (url === null) return;
+
+        const address = url.trim();
+        if (address === "" || address === "https://") return this.command("unlink");
+
+        this.command("createLink", address);
+    },
+
+    // Plain paragraphs again: no bold, italic, underline, heading, list or link
+    clear() {
+        this.command("removeFormat");
+        this.command("unlink");
+        if (document.queryCommandState("insertUnorderedList")) this.command("insertUnorderedList");
+        if (document.queryCommandState("insertOrderedList")) this.command("insertOrderedList");
+        this.command("formatBlock", "p");
+    },
+
+    // Pasted text comes in as plain text: a blank line starts a new paragraph, a line break stays one
+    paste(event) {
+        const escape = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const paragraphs = event.clipboardData.getData("text/plain").replace(/\r\n?/g, "\n").trim().split(/\n\s*\n/);
+        const lines = (paragraph) => escape(paragraph).replace(/\n/g, "<br>");
+
+        // One paragraph goes into the one at the cursor; several become paragraphs of their own
+        const html = paragraphs.length > 1 ? paragraphs.map((paragraph) => `<p>${lines(paragraph)}</p>`).join("") : lines(paragraphs[0]);
+
+        this.ready();
+        document.execCommand("insertHTML", false, html);
+        this.sync();
+    },
+}));
+
 // Dashboard uploads (see the upload-progress component): the page sends the form itself to show how much of it has gone,
 // then goes where the server sends it (UploadRedirect middleware), and that page shows the usual status message or errors.
 // A form uses it with @submit.prevent="$store.upload.send($el)"; its buttons with :disabled="$store.upload.uploading". One upload at a time

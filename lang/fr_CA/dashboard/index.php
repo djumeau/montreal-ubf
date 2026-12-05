@@ -48,4 +48,17 @@ return [
     "close" => "Fermer",
     "inquiries_new_count" => ":count nouvelles",
     "save" => "Enregistrer",
+
+    // Barre d'outils des champs de texte enrichi (voir le composant inputs.rich-text) : noms des boutons, et question du bouton Lien
+    "rich_text" => [
+        "bold" => "Gras",
+        "italic" => "Italique",
+        "underline" => "Souligné",
+        "heading" => "Titre",
+        "bulleted_list" => "Liste à puces",
+        "numbered_list" => "Liste numérotée",
+        "link" => "Lien",
+        "clear" => "Effacer la mise en forme",
+        "link_prompt" => "Adresse du lien (vide pour l'enlever) :",
+    ],
 ];

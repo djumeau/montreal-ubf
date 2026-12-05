@@ -67,8 +67,24 @@
             'attachments_url' => route('event-attachments.store', $study),
             'images_url' => route('event-images.store', $study),
             'image_destroy_urls' => collect(Event::IMAGE_TYPES)->mapWithKeys(fn ($type) => [$type => route('event-images.destroy', [$study, $type])]),
+
+            // Description and summary modal: the rich text of each language, as stored
+            'description_en' => $study->description_en ?? '',
+            'description_fr' => $study->description_fr ?? '',
+            'post_event_summary_en' => $study->post_event_summary_en ?? '',
+            'post_event_summary_fr' => $study->post_event_summary_fr ?? '',
+            'has_text' => collect([$study->description_en, $study->description_fr, $study->post_event_summary_en, $study->post_event_summary_fr])->filter()->isNotEmpty(),
+            'text_url' => route('schedule.text.update', $study),
         ],
     ]);
+
+    // Description and summary modal reopens after a failed save, on the same event, with what was typed
+    $textErrors = $errors->saveText;
+    $textEventId = $textErrors->any() ? (int) old('text_event_id') : null;
+    $textEvent = isset($rowData[$textEventId])
+        ? array_merge($rowData[$textEventId], collect(['description_en', 'description_fr', 'post_event_summary_en', 'post_event_summary_fr'])
+            ->mapWithKeys(fn ($field) => [$field => (string) old($field, '')])->all())
+        : null;
 
     // Attachments and Images modal reopens for the same event after an upload / delete (flashed id) or a failed upload (old input)
     $failedFilesUpload = $errors->uploadEventFiles->any() || $errors->uploadEventImages->any();
@@ -157,6 +173,8 @@
         deleteFiles: false, // Ticked in that confirmation: the images and attachments are deleted too
         showFilesModal: {{ $filesEvent ? 'true' : 'false' }},
         filesEvent: @js($filesEvent ?? (object) []),
+        showTextModal: {{ $textEvent ? 'true' : 'false' }},
+        textEvent: @js($textEvent ?? (object) []),
         uploadForm: @js($uploadForm),
         form: @js($formState),
         newStudy: @js($newStudy),
@@ -194,6 +212,12 @@
             this.filesEvent = { ...this.studyRows[id] };
             this.showStudyModal = false;
             this.showFilesModal = true;
+        },
+        // Description and summary button of the Event modal: swaps it for the Description and summary modal of the same event (unsaved edits are dropped)
+        openText(id) {
+            this.textEvent = { ...this.studyRows[id] };
+            this.showStudyModal = false;
+            this.showTextModal = true;
         },
     }" class="flex min-h-screen text-white">
 
@@ -551,6 +575,15 @@
                                 <span x-text="studyRows[form.id]?.attachments ?? 0"></span>
                             </button>
 
+                            <!-- Description and summary (text icon; a dot when the event has some), for an existing event of the week shown -->
+                            <button type="button" x-show="!confirmDelete && form.id && studyRows[form.id]" @click="openText(form.id)"
+                                title="{{ __('dashboard/manage-study-schedule/index.text_modal_title') }}"
+                                :aria-label="@js(__('dashboard/manage-study-schedule/index.text_modal_title')) + (studyRows[form.id]?.has_text ? ' (' + @js(__('dashboard/manage-study-schedule/index.text_written')) + ')' : '')"
+                                class="relative px-4 py-2 bg-slate-900 hover:bg-slate-700 text-white font-medium border border-white rounded-sm cursor-pointer">
+                                <i class="fa-solid fa-align-left" aria-hidden="true"></i>
+                                <span x-show="studyRows[form.id]?.has_text" class="absolute top-1 right-1 size-2 rounded-full bg-emerald-400" aria-hidden="true"></span>
+                            </button>
+
                             <button type="submit" x-show="!confirmDelete"
                                 title="{{ __('dashboard/index.save') }}" aria-label="{{ __('dashboard/index.save') }}"
                                 class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium border border-white rounded-sm cursor-pointer">
@@ -572,6 +605,8 @@
             </div>
 
             <x-manage-schedule::files-modal :reopened="(bool) $filesEvent" :locale-options="$fileLocaleOptions" :type-options="$fileTypeOptions" />
+
+            <x-manage-schedule::text-modal :bag="$textErrors" />
 
         @endif
 

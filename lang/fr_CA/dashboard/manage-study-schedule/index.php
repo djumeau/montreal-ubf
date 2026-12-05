@@ -34,6 +34,19 @@ return [
     "delete_event_confirm" => "Supprimer cet événement?",
     "delete_event_files" => "Supprimer aussi les pièces jointes et les images?",
     "schedule_event_deleted" => ":name supprimé de l'horaire.",
+
+    // Fenêtre Description et résumé (description et résumé après l'événement, en anglais et en français)
+    "schedule_text_updated" => "Description et résumé de :name enregistrés.",
+    "description_en" => "Description (anglais)",
+    "description_fr" => "Description (français)",
+    "post_event_summary_en" => "Résumé (anglais)",
+    "post_event_summary_fr" => "Résumé (français)",
+    "text_modal_title" => "Description et résumé",
+    "text_written" => "rédigés",
+    "text_description" => "Description",
+    "text_summary" => "Résumé (après l'événement)",
+    "text_hint" => "Affichés sur la page de l'événement, et pour Google. Le résumé s'affiche une fois rédigé, par exemple après l'événement. Laissez un champ vide pour ne rien afficher.",
+
     "copy_week" => "Copier les événements et les études bibliques récurrents de la semaine sélectionnée vers la semaine suivante",
     "copy_week_title" => "Copier vers la semaine suivante",
     "copy_week_button" => "Copier",

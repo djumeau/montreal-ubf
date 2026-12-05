@@ -6,6 +6,7 @@ use App\Enums\EventCategory;
 use App\Models\BibleStudy;
 use App\Models\Event;
 use App\Models\StudySeries;
+use App\Support\SafeHtml;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -22,6 +23,9 @@ class ScheduleController extends Controller
 
     // What the public schedule shows: group Bible studies (default), or events and conferences
     private const TYPES = ['studies', 'events'];
+
+    // Rich text of an event, saved from the Description and summary modal (see updateText)
+    private const TEXT_FIELDS = ['description_en', 'description_fr', 'post_event_summary_en', 'post_event_summary_fr'];
 
     // @desc Show the group Bible study schedule for a week
     // @route GET /bible-study-schedule
@@ -97,6 +101,26 @@ class ScheduleController extends Controller
 
         return back()->with('status', __('dashboard/manage-study-schedule/index.schedule_event_updated'))
             ->with('warning', $this->overlapWarning($event));
+    }
+
+    // @desc Save the description and post-event summary of an event (English and French): rich text, kept to the tags
+    //       the event page shows (SafeHtml); an empty editor saves none
+    // @route PUT /manage-schedule/{event}/text
+    public function updateText(Request $request, Event $event): RedirectResponse
+    {
+        // Double layer check at the controller endpoint
+        if (!$request->user()->canManageRoles()) {
+            abort(403, __('home/index.unauthorized'));
+        }
+
+        // Named error bag so validation errors reopen the Description and summary modal
+        $validated = $request->validateWithBag('saveText', array_fill_keys(self::TEXT_FIELDS, ['nullable', 'string', 'max:20000']),
+            [], $this->textAttributes());
+
+        $event->update(collect(self::TEXT_FIELDS)->mapWithKeys(fn (string $field) => [$field => self::cleanText($validated[$field] ?? null)])->all());
+
+        return back()->with('status', __('dashboard/manage-study-schedule/index.schedule_text_updated',
+            ['name' => $event->current_title ?: $event->category->label()]));
     }
 
     // @desc Delete an event of the schedule; its images and attachments too when "delete_files" is ticked
@@ -239,6 +263,26 @@ class ScheduleController extends Controller
             'featured_on_home_page' => __('dashboard/manage-study-schedule/index.featured_on_home_page'),
             'minimum_profile' => __('dashboard/manage-study-schedule/index.minimum_profile'),
         ];
+    }
+
+    /**
+     * Field names of the Description and summary modal in the validation messages, in the current language.
+     */
+    private function textAttributes(): array
+    {
+        return collect(self::TEXT_FIELDS)->mapWithKeys(fn (string $field) => [$field => __('dashboard/manage-study-schedule/index.' . $field)])->all();
+    }
+
+    /**
+     * Rich text as stored: only the tags the event page shows (SafeHtml), or null when nothing is left to read
+     * (an empty editor sends e.g. "<p><br></p>").
+     */
+    private static function cleanText(?string $text): ?string
+    {
+        $html = SafeHtml::clean($text);
+        $words = trim(str_replace("\u{00A0}", ' ', html_entity_decode(strip_tags($html)))); // &nbsp; counts as a space
+
+        return $words === '' ? null : $html;
     }
 
     /**

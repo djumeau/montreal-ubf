@@ -8,14 +8,14 @@ See also [project-spec.md](project-spec.md), the original 2026 Francophone Bible
 
 Done so far: page titles and descriptions, link-preview image (Manage Home Page), noindex on private pages, domain redirects and HTTPS, Search Console, language in the URL (`/en`, `/nous-joindre`) with hreflang tags, `/sitemap.xml` listed in `robots.txt` and submitted in Search Console.
 
-- [ ] **Event details for Google (JSON-LD)** on public event pages: name, dates, place (the church's address when an event has no location), images, description, organizer.
+- [x] **Event details for Google (JSON-LD)** on public event pages: name, dates, place (the church's address when an event has no location), images, description, organizer.
   - [x] A. `Event::structuredData()` and the church's address in `lang/*/seo.php`
   - [x] B. Print it in the page's `<head>` (`seo` component and layout)
   - [x] C. Pass it from the event page, public events only
   - [x] D. Tests (`tests/Feature/EventStructuredDataTest.php`)
-  - [ ] Commit and deploy
-  - [ ] Check a live event page with Google's [Rich Results Test](https://search.google.com/test/rich-results)
-- [ ] **Page speed** ([PageSpeed Insights](https://pagespeed.web.dev), Mobile)
+  - [x] Commit and deploy
+  - [x] Check a live event page with Google's [Rich Results Test](https://search.google.com/test/rich-results): 1 valid Event, 2026-12-05 (optional fields missing: description, offers, performer)
+- [x] **Page speed** ([PageSpeed Insights](https://pagespeed.web.dev), Mobile): home 68 to 98, LCP 17.6 s to 2.3 s; Accessibility, Best Practices, SEO 100. Optional later: lighter Font Awesome for a faster first paint (render-blocking CSS, font display)
   - [x] 1. Baseline, 2026-12-05:
 
     | Page | Performance | Accessibility | SEO | LCP | Speed Index | Page weight |
@@ -56,6 +56,7 @@ Done so far: page titles and descriptions, link-preview image (Manage Home Page)
     | Home `/` | 84 | 96 | 100 | 4.2 s | 3.3 s | |
     | Event `/events/4` | 88 | 100 | 100 | | | |
     | Home `/`, QR link fixed | 79 | 100 | 100 | 4.7 s | 5.1 s | |
+    | Home `/`, after step 8 (first slide: Mount Royal cross) | 98 | 100 | 100 | 2.3 s | 2.9 s | |
 
   - [x] 2. Optimize images on upload (`App\Support\ImageOptimizer`: resize to the slot, WebP, 10 MB uploads; forms check the 16 MB request size)
   - [x] 3. Recompress the images already on the server: `/optimize-images` (Admin), then `?apply=1` until done (305 images, 2026-12-05)
@@ -65,7 +66,7 @@ Done so far: page titles and descriptions, link-preview image (Manage Home Page)
   - [x] 5. Browser caching (`public/.htaccess`): images 30 days, Vite CSS/JS/fonts 1 year; home slides 1 year (`HomeController`)
   - [x] 6. Alt text and accessible names: menu button, card images, QR codes, footer map (`tests/Feature/AccessibilityTest.php`)
   - [x] 7. Measure again (after step 6 above)
-  - [ ] 8. Smaller mobile slides (900 px, `slide-mobile` in `ImageOptimizer::SIZES`): after deploying, `/optimize-images`, then `?apply=1` to redo the existing ones
+  - [x] 8. Smaller mobile slides (900 px, `slide-mobile` in `ImageOptimizer::SIZES`); existing ones redone with `/optimize-images?apply=1`
 - [ ] **Bible study pages**: show real content (summary, passage, downloads), then remove their `noindex` and add them to the sitemap.
 - [x] **Monthly Search Console check**: a Claude scheduled task checks the live site on the 1st of each month at 9:00 and emails what to look at in Search Console (https://claude.ai/code/routines/trig_01RvkRbtY7GgzTaejiubvdsa). It reads the open items in this file.
 - [ ] **Main site** (https://www.university-bible-fellowship.ca): when it is rebuilt, link to the Montreal site.
@@ -81,7 +82,13 @@ Done so far: page titles and descriptions, link-preview image (Manage Home Page)
 
 ### Manage Schedule
 
-- [ ] **Description and post-event summary fields** (English and French). Today they can only be written in `database/seeders/data/events.php`, which reaches the database only through the event seeder, and the seeder replaces every event. Use rich text as the event page shows it (see `SafeHtml`).
+- [ ] **Description and post-event summary fields** (English and French), in a Description and summary modal opened from the Event modal. Until now they could only be written in `database/seeders/data/events.php`, which reaches the database only through the event seeder, and the seeder replaces every event.
+  - [x] A. Saving: `PUT /manage-schedule/{event}/text` (`ScheduleController::updateText`), cleaned with `SafeHtml`
+  - [x] B. Rich text editor component (`inputs.rich-text`, `richText` in `app.js`)
+  - [x] C. The modal (`manage-schedule/text-modal.blade.php`) and its button beside the paperclip
+  - [ ] Try it locally, then commit and deploy (with the `public/build` upload)
+  - [ ] D. README (Manage Schedule)
+  - [ ] Write the descriptions (Christmas 2026 first: Google's Rich Results Test asks for one), and fix the CBFE summary's `**By Philip Wong**`
 
 ## Deployment
 
@@ -94,6 +101,8 @@ Done so far: page titles and descriptions, link-preview image (Manage Home Page)
 
 ## Done
 
+- 2026-12-05: page speed (steps 1 to 8): home page Performance 68 to 98, Accessibility and SEO 100
+- 2026-12-05: event details for Google (JSON-LD) on public event pages
 - 2026-12-05: sitemap (`/sitemap.xml`) and its line in `robots.txt`; submitted in Search Console
 - 2026-12-04: language in the URL, hreflang tags
 - 2026-12-04: domain redirects, HTTPS, Search Console verification
