@@ -4,6 +4,7 @@
     'image' => null, // Path under public/ or a full URL, for link previews (Facebook, WhatsApp, …)
     'type' => 'website', // Open Graph type: website, article, …
     'noindex' => false, // true keeps the page out of search engines (dashboards, login, forms)
+    'structuredData' => null, // schema.org data for search engines, e.g. Event::structuredData(); none on noindex pages
 ])
 
 @php
@@ -96,3 +97,9 @@
 
 {{-- Twitter / X --}}
 <meta name="twitter:card" content="summary_large_image">
+
+@if ($structuredData && !$noindex)
+    {{-- JSON-LD: what the page is about, for search engines (not shown on the page). JSON_HEX_TAG writes < and > as
+         < and >, so a description holding "</script>" can't end the block early --}}
+    <script type="application/ld+json">{!! json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+@endif

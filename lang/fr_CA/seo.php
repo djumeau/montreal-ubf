@@ -22,4 +22,10 @@ return [
         "public" => "Feuille de questions disponible.",
         "restricted" => "Lecture disponible pour les utilisateurs.",
     ],
+
+    // Pages des événements : le lieu donné aux moteurs de recherche pour un événement sans lieu (voir Event::structuredData())
+    "church" => [
+        "name" => "CBU Montréal",
+        "address" => "2627 rue Ryde, Montréal, QC, H3K 1R7",
+    ],
 ];

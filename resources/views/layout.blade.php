@@ -9,6 +9,7 @@
     'image' => null,
     'ogType' => 'website',
     'noindex' => false,
+    'structuredData' => null,
 ])
 
 @php
@@ -63,7 +64,7 @@
 
     <link rel="stylesheet" href="{{ asset('css/styles.css') }}">
 
-    <x-seo :title="$title" :description="$description" :image="$image" :type="$ogType" :noindex="$noindex" />
+    <x-seo :title="$title" :description="$description" :image="$image" :type="$ogType" :noindex="$noindex" :structured-data="$structuredData" />
 
 </head>
 

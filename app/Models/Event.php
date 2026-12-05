@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\EventCategory;
 use App\Enums\Role;
+use App\Support\LocalizedRoutes;
 use App\Support\SafeHtml;
 use App\Support\StudyStorage;
 use Illuminate\Database\Eloquent\Builder;
@@ -28,6 +29,9 @@ class Event extends Model
 
     // Length shown on the schedule when the event has no end time (or ends another day)
     public const SCHEDULE_DEFAULT_MINUTES = 90;
+
+    // Where the events take place: dates are entered and stored as Montreal times (the app's clock is UTC)
+    public const LOCAL_TIMEZONE = 'America/Toronto';
 
     protected $fillable = [
         'title_en',
@@ -409,6 +413,52 @@ class Event extends Model
         return Attribute::get(fn () => $this->hasMap()
             ? 'https://maps.google.com/maps?q=' . urlencode($this->location) . '&output=embed'
             : null);
+    }
+
+    /**
+     * The event for search engines (schema.org Event, printed as JSON-LD on its page), in the current language:
+     * name, start (and end when it has one, never the schedule's default length), in person or online, the place
+     * (the church's address from lang/{locale}/seo.php without a location; the page itself online, never the Zoom
+     * link), images, description as plain text and the organizer.
+     * See https://developers.google.com/search/docs/appearance/structured-data/event
+     * Usage: $event->structuredData()
+     */
+    public function structuredData(): array
+    {
+        // Montreal times kept as entered, then labelled with their time zone, e.g. 19:00 gives "...T19:00:00-05:00"
+        $localTime = fn (Carbon $date) => $date->copy()->shiftTimezone(self::LOCAL_TIMEZONE)->toIso8601String();
+
+        $url = route(LocalizedRoutes::nameIn('events.show', app()->getLocale()), $this);
+        $isOnline = $this->zoom_url !== null || $this->category === EventCategory::GBS_ONLINE;
+
+        $location = match (true) {
+            $isOnline => ['@type' => 'VirtualLocation', 'url' => $url],
+            blank($this->location) => ['@type' => 'Place', 'name' => __('seo.church.name'), 'address' => __('seo.church.address')],
+            default => ['@type' => 'Place', 'name' => $this->location_name, 'address' => $this->location_address ?? $this->location],
+        };
+
+        $description = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $this->current_description))));
+
+        return array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'Event',
+            'name' => $this->current_title,
+            'startDate' => $localTime($this->start_date),
+            'endDate' => $this->has_end_date && $this->end_date ? $localTime($this->end_date) : null,
+            'eventStatus' => 'https://schema.org/EventScheduled',
+            'eventAttendanceMode' => $isOnline
+                ? 'https://schema.org/OnlineEventAttendanceMode'
+                : 'https://schema.org/OfflineEventAttendanceMode',
+            'location' => $location,
+            'image' => array_values(array_unique(array_map(fn ($type) => $this->imageUrl($type), self::IMAGE_TYPES))),
+            'description' => $description !== '' ? $description : null,
+            'organizer' => [
+                '@type' => 'Organization',
+                'name' => __('seo.site_name'),
+                'url' => route(__('nav.home.name')),
+            ],
+            'url' => $url,
+        ], fn ($value) => $value !== null);
     }
 
     /**

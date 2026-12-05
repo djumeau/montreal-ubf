@@ -47,12 +47,17 @@ $richTextClass = 'mt-3 text-slate-200 leading-relaxed space-y-3
     $seoDescription = collect([$dateLines[0], $event->location_name])->filter()->implode(' · ')
         . ($event->current_description ? ' — ' . $event->current_description : '');
 
+    // Events open to visitors are listed in search engines, with their details for Google (JSON-LD, see
+    // Event::structuredData()): dates and place can then show in the results
+    $isPublic = $event->minimum_profile === \App\Enums\Role::GUEST;
+
 @endphp
 
 <x-layout class="bg-slate-900" textColor="text-white"
     :description="$seoDescription"
     :image="$event->imageUrl('desktop')"
-    :noindex="$event->minimum_profile !== \App\Enums\Role::GUEST">
+    :noindex="!$isPublic"
+    :structuredData="$isPublic ? $event->structuredData() : null">
 
     <x-slot name="title">{{ $event->current_title }}</x-slot>
 

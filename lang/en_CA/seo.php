@@ -22,4 +22,10 @@ return [
         "public" => "Question sheet available.",
         "restricted" => "Lecture available for users.",
     ],
+
+    // Event pages: the place given to search engines for an event without a location (see Event::structuredData())
+    "church" => [
+        "name" => "Montreal UBF",
+        "address" => "2627 rue Ryde, Montréal, QC, H3K 1R7",
+    ],
 ];
