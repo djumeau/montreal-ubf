@@ -78,10 +78,12 @@ Access depends on the user's role, from lowest to highest: Guest, User, Music, M
 | Manage Users | Accounts, roles and password resets |
 | Manage Series | Study series, their related book and images (desktop, mobile, square) |
 | Manage Studies | Bible studies, their images and PDF/DOCX attachments per language |
-| Manage Schedule | Events (Sunday services, Bible studies, activities), weekly copying, images and attachments |
+| Manage Schedule | Events (Sunday services, Bible studies, activities), weekly copying, images and attachments, description and post-event summary |
 | Manage Inquiries | Messages from the contact form |
 | Manage Prayer Topics | Prayer topics and their order |
 | Manage Home Page | Hero slideshow images |
+
+**Event descriptions and summaries.** In Manage Schedule, the Event modal's **Description and summary** button (beside the paperclip, for an event already saved) opens a modal with English and French tabs, each with a Description and a Summary (after the event). The editor ([components/inputs/rich-text.blade.php](resources/views/components/inputs/rich-text.blade.php), `richText` in [resources/js/app.js](resources/js/app.js)) writes paragraphs, bold, italic, underline, headings, lists and links; pasted text comes in as plain text. `ScheduleController::updateText` cleans it with `SafeHtml` and saves an emptied field as none. The event page shows them, and the description also feeds its search description and Google's event data (JSON-LD). Don't use the event seeder to write them: it replaces every event (see [docs/TODO.md](docs/TODO.md)).
 
 ## Project Structure Notes
 
@@ -90,7 +92,7 @@ Access depends on the user's role, from lowest to highest: Guest, User, Music, M
 - [app/Enums](app/Enums): roles, event categories, inquiry types and prayer categories.
 - [app/Support](app/Support): helpers such as `HeroImages`, `StudyStorage` and `SafeHtml`.
 - [resources/views/pages](resources/views/pages): Blade pages grouped by feature; dashboard pages are in `pages/dashboards`.
-- [resources/views/components](resources/views/components): shared Blade components (header, home page sections, form inputs, image previews...).
+- [resources/views/components](resources/views/components): shared Blade components (header, home page sections, form inputs including the rich text editor, image previews...).
 - [docs](docs): project documentation.
 
 ### File storage

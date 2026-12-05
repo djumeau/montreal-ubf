@@ -86,8 +86,8 @@ Done so far: page titles and descriptions, link-preview image (Manage Home Page)
   - [x] A. Saving: `PUT /manage-schedule/{event}/text` (`ScheduleController::updateText`), cleaned with `SafeHtml`
   - [x] B. Rich text editor component (`inputs.rich-text`, `richText` in `app.js`)
   - [x] C. The modal (`manage-schedule/text-modal.blade.php`) and its button beside the paperclip
-  - [ ] Try it locally, then commit and deploy (with the `public/build` upload)
-  - [ ] D. README (Manage Schedule)
+  - [x] Try it locally, then commit and deploy (with the `public/build` upload), 2026-12-05
+  - [x] D. README (Manage Schedule)
   - [ ] Write the descriptions (Christmas 2026 first: Google's Rich Results Test asks for one), and fix the CBFE summary's `**By Philip Wong**`
 
 ## Deployment
