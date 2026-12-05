@@ -29,6 +29,7 @@ use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\PrayerTopicsController;
 use App\Http\Controllers\ScheduleController;
 
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SwitchLanguageController;
 
 use App\Http\Controllers\GivingController;
@@ -59,6 +60,9 @@ Route::get('/donner', [GivingController::class, 'index'])->name('donner');
 Route::get('/confidentialite', [ConfidentialityPolicyController::class, 'index'])->name('confidentialite');
 
 Route::get('/language/{locale}', [SwitchLanguageController::class, 'setLocale'])->name('locale');
+
+// Sitemap for search engines: the public pages and events in both languages (listed in public/robots.txt)
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 // Home page images (e.g. the hero) kept in private storage; public like the home page itself. Image files only
 Route::get('/private/home/{filename}', [HomeController::class, 'streamImage'])

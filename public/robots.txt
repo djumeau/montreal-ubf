@@ -1,2 +1,4 @@
 User-agent: *
 Disallow:
+
+Sitemap: https://montreal.university-bible-fellowship.ca/sitemap.xml
