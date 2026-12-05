@@ -49,13 +49,21 @@ Done so far: page titles and descriptions, link-preview image (Manage Home Page)
     |---|---|---|---|---|---|---|
     | Home `/` | 82 | 83 | 92 | 4.2 s | 5.0 s | |
 
+    After step 6, 2026-12-05:
+
+    | Page | Performance | Accessibility | SEO | LCP | Speed Index | Page weight |
+    |---|---|---|---|---|---|---|
+    | Home `/` | 84 | 96 | 100 | 4.2 s | 3.3 s | |
+    | Event `/events/4` | 88 | 100 | 100 | | | |
+
   - [x] 2. Optimize images on upload (`App\Support\ImageOptimizer`: resize to the slot, WebP, 10 MB uploads; forms check the 16 MB request size)
-  - [ ] 3. Recompress the images already on the server: `/optimize-images` (Admin), then `?apply=1` until done; delete `storage/app/private/image-backups` once checked
+  - [x] 3. Recompress the images already on the server: `/optimize-images` (Admin), then `?apply=1` until done (305 images, 2026-12-05)
+    - [ ] Delete `storage/app/private/image-backups` once the images are checked
   - [x] 3b. Optimize `public/images` (in Git) locally and commit: 15 images resized and recompressed, same names and formats (3,254 KB to 1,236 KB)
   - [x] 4. Page loading: fetch the first banner early, phone-sized images on phones, lazy-load the rest
   - [x] 5. Browser caching (`public/.htaccess`): images 30 days, Vite CSS/JS/fonts 1 year; home slides 1 year (`HomeController`)
   - [x] 6. Alt text and accessible names: menu button, card images, QR codes, footer map (`tests/Feature/AccessibilityTest.php`)
-  - [ ] 7. Measure again
+  - [x] 7. Measure again (after step 6 above)
 - [ ] **Bible study pages**: show real content (summary, passage, downloads), then remove their `noindex` and add them to the sitemap.
 - [x] **Monthly Search Console check**: a Claude scheduled task checks the live site on the 1st of each month at 9:00 and emails what to look at in Search Console (https://claude.ai/code/routines/trig_01RvkRbtY7GgzTaejiubvdsa). It reads the open items in this file.
 - [ ] **Main site** (https://www.university-bible-fellowship.ca): when it is rebuilt, link to the Montreal site.

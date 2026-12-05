@@ -115,10 +115,11 @@
 
                 <!-- Side Image for QR Code Alt Bible Study site -->
 
-                <div id="SideImage">
+                <!-- Desktop only: on phones the QR code is under the hero (layout), and an empty link would stay here -->
+                <div id="SideImage" class="hidden md:block">
                     <a href="https://startbiblestudy.org/montreal-ubf"
                     target="_blank" class="cursor-pointer"><img src="{{ asset($image_2) }}" alt="{{ __('home/hero.image_2_alt_text') }}"
-                    class="hidden md:block w-40 h-40" width="160" height="160" loading="lazy"></a>
+                    class="w-40 h-40" width="160" height="160" loading="lazy"></a>
                 </div>
 
             </div>
