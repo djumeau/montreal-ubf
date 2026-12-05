@@ -30,10 +30,17 @@ Done so far: page titles and descriptions, link-preview image (Manage Home Page)
     | Home `/` | 70 | 83 | 92 | 10.1 s | 4.9 s | 2,725 KiB |
     | Event `/evenements/4` | 84 | 94 | 100 | 4.1 s | 4.4 s | |
 
+    After step 4, 2026-12-05:
+
+    | Page | Performance | Accessibility | SEO | LCP | Speed Index | Page weight |
+    |---|---|---|---|---|---|---|
+    | Home `/` | 88 | 83 | 92 | 3.3 s | 4.9 s | |
+    | Event `/evenements/4` | 85 | 94 | 100 | 3.9 s | 4.6 s | |
+
   - [x] 2. Optimize images on upload (`App\Support\ImageOptimizer`: resize to the slot, WebP, 10 MB uploads; forms check the 16 MB request size)
   - [ ] 3. Recompress the images already on the server: `/optimize-images` (Admin), then `?apply=1` until done; delete `storage/app/private/image-backups` once checked
   - [ ] 3b. Optimize `public/images` (in Git) locally and commit
-  - [ ] 4. Page loading: fetch the first banner early, phone-sized images on phones, lazy-load the rest
+  - [x] 4. Page loading: fetch the first banner early, phone-sized images on phones, lazy-load the rest
   - [ ] 5. Browser caching of images, CSS and JS (`public/.htaccess`)
   - [ ] 6. Alt text and accessible names (images, icon buttons and links)
   - [ ] 7. Measure again
