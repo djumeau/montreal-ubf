@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Event;
 use App\Models\EventAttachment;
+use App\Support\ImageOptimizer;
 
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\RedirectResponse;
@@ -107,7 +108,7 @@ class EventAttachmentController extends Controller
 
         $rules = [];
         foreach (Event::IMAGE_TYPES as $type) {
-            $rules[$type] = ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'];
+            $rules[$type] = ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:' . ImageOptimizer::maxKilobytes()];
         }
 
         // At least one image: the message shows under the first slot
@@ -130,13 +131,11 @@ class EventAttachmentController extends Controller
                 $event->deleteImageFiles([$images[$type]]);
             }
 
-            // Event id and timestamp in the name: events of the same day share the folder, and browsers don't show a cached copy of the old image
-            $file = $request->file($type);
-            $filename = $type . '-' . $event->id . '-' . now()->timestamp . '.' . $file->extension();
-
-            $file->storeAs($event->imageDirectory(), $filename, 'public');
-
-            $images[$type] = $filename;
+            // Event id and timestamp in the name: events of the same day share the folder, and browsers don't show a cached copy of the old image.
+            // Made light for the page (usually WebP); the extension comes from the format written
+            $images[$type] = ImageOptimizer::store(
+                $request->file($type), $event->imageDirectory(), $type . '-' . $event->id . '-' . now()->timestamp, 'public', $type,
+            );
         }
 
         $event->update(['images' => $images]);

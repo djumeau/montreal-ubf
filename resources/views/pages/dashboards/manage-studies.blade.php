@@ -453,7 +453,7 @@
                     </div>
 
                     <!-- Optional images (shared by EN and FR); empty slots fall back to the series image -->
-                    <p class="text-xs text-slate-400 mb-2">{{ __('dashboard/index.images_hint') }}</p>
+                    <p class="text-xs text-slate-400 mb-2">{{ __('dashboard/index.images_hint', ['size' => \App\Support\ImageOptimizer::maxMegabytes()]) }}</p>
 
                     @foreach ($imageTypes as $type => $typeLabelKey)
                         <x-inputs.file :id="'add_' . $type" :name="$type" bag="createStudy" accept="image/jpeg,image/png,image/webp"
@@ -522,7 +522,7 @@
                     <x-image-previews model="editStudy.previews" />
 
                     <!-- Optional replacements (shared by EN and FR); slots left empty keep their current image -->
-                    <p class="text-xs text-slate-400 mb-2">{{ __('dashboard/index.images_replace_hint') }}</p>
+                    <p class="text-xs text-slate-400 mb-2">{{ __('dashboard/index.images_replace_hint', ['size' => \App\Support\ImageOptimizer::maxMegabytes()]) }}</p>
 
                     @foreach ($imageTypes as $type => $typeLabelKey)
                         <x-inputs.file :id="'edit_' . $type" :name="$type" bag="updateStudy"

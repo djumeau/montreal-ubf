@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\HeroImages;
+use App\Support\ImageOptimizer;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,7 +25,7 @@ class HeroImageController extends Controller
         $rules = [];
         foreach (HeroImages::TYPES as $type) {
             $rules[$type] = [
-                'nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:' . HeroImages::maxKilobytes(),
+                'nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:' . ImageOptimizer::maxKilobytes(),
                 // The ending of the name says which image of the slide it is: "montreal-sunset-desktop.jpg"
                 function (string $attribute, mixed $file, Closure $fail) use ($type) {
                     if ($file instanceof UploadedFile && !$this->slug($file, $type)) {
@@ -55,8 +56,8 @@ class HeroImageController extends Controller
             // Remove the image being replaced (it may have another extension)
             $disk->delete(HeroImages::files($slug, $type));
 
-            // Extension from the file's content, not from the name it was sent with
-            $file->storeAs(HeroImages::DIRECTORY, "{$slug}-{$type}." . $file->extension(), HeroImages::DISK);
+            // Made light for the page (usually WebP); the extension comes from the format written
+            ImageOptimizer::store($file, HeroImages::DIRECTORY, "{$slug}-{$type}", HeroImages::DISK, $type);
 
             // New desktop image of the slide of link previews: their copy is made again from it
             if ($type === 'desktop' && $slug === HeroImages::shareSlug()) {

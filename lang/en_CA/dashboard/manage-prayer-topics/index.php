@@ -27,7 +27,7 @@ return [
     "url" => "URL link",
     "url_placeholder" => "https://",
     "image" => "Image",
-    "image_hint" => "The image is optional (jpeg, png, jpg, webp, max 2 MB).",
+    "image_hint" => "The image is optional (jpeg, png, jpg, webp, max :size MB).",
     "remove_image" => "Remove the current image",
     "open_link" => "Open the link in a new tab",
     "answered" => "Answered",

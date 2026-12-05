@@ -15,9 +15,23 @@ Done so far: page titles and descriptions, link-preview image (Manage Home Page)
   - [x] D. Tests (`tests/Feature/EventStructuredDataTest.php`)
   - [ ] Commit and deploy
   - [ ] Check a live event page with Google's [Rich Results Test](https://search.google.com/test/rich-results)
-- [ ] **Page speed**: run PageSpeed Insights on the home page and an event page; reduce the banner image weight and lazy-load images below the fold.
+- [ ] **Page speed** ([PageSpeed Insights](https://pagespeed.web.dev), Mobile)
+  - [x] 1. Baseline, 2026-12-05:
+
+    | Page | Performance | Accessibility | SEO | LCP | Speed Index | Page weight |
+    |---|---|---|---|---|---|---|
+    | Home `/` | 68 | 83 | 92 | 17.6 s | 5.3 s | 4,566 KiB |
+    | Event `/evenements/4` | 85 | 94 | 100 | 4.4 s | 1.8 s | |
+
+  - [x] 2. Optimize images on upload (`App\Support\ImageOptimizer`: resize to the slot, WebP, 10 MB uploads; forms check the 16 MB request size)
+  - [ ] 3. Recompress the images already on the server: `/optimize-images` (Admin), then `?apply=1` until done; delete `storage/app/private/image-backups` once checked
+  - [ ] 3b. Optimize `public/images` (in Git) locally and commit
+  - [ ] 4. Page loading: fetch the first banner early, phone-sized images on phones, lazy-load the rest
+  - [ ] 5. Browser caching of images, CSS and JS (`public/.htaccess`)
+  - [ ] 6. Alt text and accessible names (images, icon buttons and links)
+  - [ ] 7. Measure again
 - [ ] **Bible study pages**: show real content (summary, passage, downloads), then remove their `noindex` and add them to the sitemap.
-- [ ] **Monthly Search Console check**: set up a monthly reminder (Indexing → Pages, Sitemaps, Performance).
+- [x] **Monthly Search Console check**: a Claude scheduled task checks the live site on the 1st of each month at 9:00 and emails what to look at in Search Console (https://claude.ai/code/routines/trig_01RvkRbtY7GgzTaejiubvdsa). It reads the open items in this file.
 - [ ] **Main site** (https://www.university-bible-fellowship.ca): when it is rebuilt, link to the Montreal site.
 
 ## Public site

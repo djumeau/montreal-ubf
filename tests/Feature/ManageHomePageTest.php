@@ -49,22 +49,25 @@ class ManageHomePageTest extends TestCase
             ->assertSessionHasNoErrors()
             ->assertSessionHas('status');
 
-        Storage::disk('private')->assertExists(['home/montreal-sunset-desktop.jpg', 'home/montreal-sunset-mobile.jpg']);
+        // Made light for the page: saved as WebP (see ImageOptimizer)
+        Storage::disk('private')->assertExists(['home/montreal-sunset-desktop.webp', 'home/montreal-sunset-mobile.webp']);
 
         // Listed in the Image Library and shown in the preview, from the private.home route
         $this->actingAs($admin)
             ->get(route('manage-home-page'))
             ->assertOk()
-            ->assertSee('montreal-sunset-desktop.jpg')
-            ->assertSee('/private/home/montreal-sunset-mobile.jpg?v=', false);
+            ->assertSee('montreal-sunset-desktop.webp')
+            ->assertSee('/private/home/montreal-sunset-mobile.webp?v=', false);
 
-        // An image of the same name replaces the current one, whatever its extension
+        // An image of the same name replaces the current one, whatever its extension (also one copied in by hand)
+        Storage::disk('private')->put('home/montreal-sunset-mobile.jpg', 'old copy');
+
         $this->actingAs($admin)
-            ->post(route('hero-images.store'), ['desktop' => UploadedFile::fake()->image('montreal-sunset-desktop.png')])
+            ->post(route('hero-images.store'), ['mobile' => UploadedFile::fake()->image('montreal-sunset-mobile.png')])
             ->assertSessionHasNoErrors();
 
-        Storage::disk('private')->assertExists('home/montreal-sunset-desktop.png');
-        Storage::disk('private')->assertMissing('home/montreal-sunset-desktop.jpg');
+        Storage::disk('private')->assertExists('home/montreal-sunset-mobile.webp');
+        Storage::disk('private')->assertMissing(['home/montreal-sunset-mobile.jpg', 'home/montreal-sunset-mobile.png']);
 
         $this->actingAs($admin)->delete(route('hero-images.destroy', 'montreal-sunset'))->assertSessionHas('status');
 

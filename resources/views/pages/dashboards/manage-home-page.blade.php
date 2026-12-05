@@ -5,7 +5,7 @@
 
     // Upload: errors come from the "uploadHeroImages" bag
     $uploadErrors = $errors->uploadHeroImages;
-    $maxMegabytes = round(HeroImages::maxKilobytes() / 1024, 1);
+    $maxMegabytes = \App\Support\ImageOptimizer::maxMegabytes();
 
     // The two drop zones, one per image of a slide
     $zones = [

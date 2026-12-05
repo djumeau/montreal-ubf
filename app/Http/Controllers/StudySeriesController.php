@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\StudySeries;
+use App\Support\ImageOptimizer;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
@@ -119,7 +120,7 @@ class StudySeriesController extends Controller
         ];
 
         foreach (self::IMAGE_TYPES as $type) {
-            $rules[$type] = ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'];
+            $rules[$type] = ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:' . ImageOptimizer::maxKilobytes()];
         }
 
         return $rules;
@@ -144,14 +145,11 @@ class StudySeriesController extends Controller
                 $disk->delete($series->imageDirectory() . '/' . $images[$type]);
             }
 
-            // Timestamp in the name so browsers don't show a cached copy of the old image
-            $file = $request->file($type);
-            // Extension: letters and digits only, so "photo. JPG" can't put a space in the stored name
-            $filename = $type . '-' . now()->timestamp . '.' . preg_replace('/[^a-z0-9]/', '', strtolower($file->getClientOriginalExtension()));
-
-            $file->storeAs($series->imageDirectory(), $filename, 'public');
-
-            $images[$type] = $filename;
+            // Timestamp in the name so browsers don't show a cached copy of the old image.
+            // Made light for the page (usually WebP); the extension comes from the format written
+            $images[$type] = ImageOptimizer::store(
+                $request->file($type), $series->imageDirectory(), $type . '-' . now()->timestamp, 'public', $type,
+            );
         }
 
         return $images;

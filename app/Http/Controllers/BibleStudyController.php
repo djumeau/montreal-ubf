@@ -14,6 +14,7 @@ use App\Models\BibleBook;
 use App\Models\BibleStudy;
 use App\Models\StudyAttachment;
 use App\Models\StudySeries;
+use App\Support\ImageOptimizer;
 
 class BibleStudyController extends Controller
 {
@@ -162,7 +163,7 @@ class BibleStudyController extends Controller
         ];
 
         foreach (self::IMAGE_TYPES as $type) {
-            $rules[$type] = ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'];
+            $rules[$type] = ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:' . ImageOptimizer::maxKilobytes()];
         }
 
         return $rules;
@@ -193,22 +194,23 @@ class BibleStudyController extends Controller
             }
 
             // Files keep their uploaded name (made safe); the three slots share a folder, so a name
-            // already used by another slot gets the slot added: "jn_01.jpg" -> "jn_01-mobile.jpg"
+            // already used by another slot gets the slot added: "jn_01.jpg" -> "jn_01-mobile.webp"
             $file = $request->file($type);
-            $filename = $this->safeImageName($file, $type);
+            $name = pathinfo($this->safeImageName($file, $type), PATHINFO_FILENAME);
 
-            $otherSlots = array_diff_key($images, [$type => true]);
-            if (in_array($filename, $otherSlots, true)) {
-                $filename = pathinfo($filename, PATHINFO_FILENAME) . "-{$type}." . pathinfo($filename, PATHINFO_EXTENSION);
+            $otherSlots = array_map(fn ($other) => pathinfo($other, PATHINFO_FILENAME), array_diff_key($images, [$type => true]));
+            if (in_array($name, $otherSlots, true)) {
+                $name .= "-{$type}";
             }
 
-            // Remove the file being replaced to keep storage clean (a file with the same name is simply overwritten)
+            // Made light for the page (usually WebP); the extension comes from the format written.
+            // Browsers still get the new image when the name doesn't change: imageUrl() adds a version to the URL
+            $filename = ImageOptimizer::store($file, $study->imageDirectory(), $name, 'public', $type);
+
+            // Remove the file being replaced to keep storage clean (a file with the same name was simply overwritten)
             if (!empty($images[$type]) && $images[$type] !== $filename) {
                 $disk->delete($study->imageDirectory() . '/' . $images[$type]);
             }
-
-            // Browsers still get the new image when the name doesn't change: imageUrl() adds a version to the URL
-            $file->storeAs($study->imageDirectory(), $filename, 'public');
 
             $images[$type] = $filename;
         }

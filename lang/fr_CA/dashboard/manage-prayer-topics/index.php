@@ -27,7 +27,7 @@ return [
     "url" => "Lien URL",
     "url_placeholder" => "https://",
     "image" => "Image",
-    "image_hint" => "L'image est facultative (jpeg, png, jpg, webp, max. 2 Mo).",
+    "image_hint" => "L'image est facultative (jpeg, png, jpg, webp, max. :size Mo).",
     "remove_image" => "Retirer l'image actuelle",
     "open_link" => "Ouvrir le lien dans un nouvel onglet",
     "answered" => "Exaucé",

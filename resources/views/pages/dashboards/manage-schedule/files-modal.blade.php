@@ -100,7 +100,7 @@
                 <!-- Lets the page reopen this modal for the same event after a failed upload -->
                 <input type="hidden" name="files_event_id" :value="filesEvent.id">
 
-                <p class="text-xs text-slate-400 mb-2">{{ __('dashboard/index.images_replace_hint') }}</p>
+                <p class="text-xs text-slate-400 mb-2">{{ __('dashboard/index.images_replace_hint', ['size' => \App\Support\ImageOptimizer::maxMegabytes()]) }}</p>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-x-3">
                     @foreach ($imageTypes as $type)

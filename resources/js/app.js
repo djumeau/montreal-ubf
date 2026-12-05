@@ -89,6 +89,7 @@ Alpine.data("heroCarousel", (count, start = 0) => ({
 Alpine.store("upload", {
     form: null, // The form being sent: only its upload-progress shows the bar
     failed: null, // The form whose last upload failed: only its upload-progress says so
+    tooLarge: false, // That failure was the files being larger together than the server accepts (its post_max_size)
     uploading: false,
     done: false, // Saved by the server: the page is going to the result
     progress: 0, // Percentage of the form sent so far
@@ -111,8 +112,21 @@ Alpine.store("upload", {
     send(form) {
         if (this.uploading) return;
 
+        // Files larger together than the server accepts (data-max-request-bytes, from the upload-progress component):
+        // refused before sending, rather than after uploading them all
+        const maxBytes = Number(form.querySelector("[data-max-request-bytes]")?.dataset.maxRequestBytes || 0);
+        const totalBytes = [...form.querySelectorAll('input[type="file"]')]
+            .flatMap((input) => [...input.files])
+            .reduce((total, file) => total + file.size, 0);
+
+        if (maxBytes && totalBytes > maxBytes) {
+            this.fail(form, true);
+            return;
+        }
+
         this.form = form;
         this.failed = null;
+        this.tooLarge = false;
         this.uploading = true;
         this.done = false;
         this.progress = 0;
@@ -138,7 +152,7 @@ Alpine.store("upload", {
                 this.done = true;
                 window.location.href = redirect;
             } else {
-                this.fail(form);
+                this.fail(form, request.status === 413); // 413: refused by the server as too large
             }
         });
         request.addEventListener("error", () => this.fail(form));
@@ -147,9 +161,10 @@ Alpine.store("upload", {
         request.send(new FormData(form));
     },
 
-    fail(form) {
+    fail(form, tooLarge = false) {
         this.form = null;
         this.failed = form;
+        this.tooLarge = tooLarge;
         this.uploading = false;
     },
 });

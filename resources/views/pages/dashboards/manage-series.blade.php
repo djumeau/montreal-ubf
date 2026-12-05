@@ -202,7 +202,7 @@
                         :label="__('dashboard/manage-series/index.dates')" :placeholder="__('dashboard/manage-series/index.dates_placeholder')" />
 
                     <!-- Optional images; any slot left empty uses the default image -->
-                    <p class="text-xs text-slate-400 mb-2">{{ __('dashboard/index.images_hint') }}</p>
+                    <p class="text-xs text-slate-400 mb-2">{{ __('dashboard/index.images_hint', ['size' => \App\Support\ImageOptimizer::maxMegabytes()]) }}</p>
 
                     @foreach ($imageTypes as $type => $typeLabelKey)
                         <x-inputs.file :id="'add_' . $type" :name="$type" bag="createSeries" accept="image/jpeg,image/png,image/webp"
@@ -266,7 +266,7 @@
                     <x-image-previews model="editSeries.previews" />
 
                     <!-- Optional replacements; slots left empty keep their current image -->
-                    <p class="text-xs text-slate-400 mb-2">{{ __('dashboard/index.images_replace_hint') }}</p>
+                    <p class="text-xs text-slate-400 mb-2">{{ __('dashboard/index.images_replace_hint', ['size' => \App\Support\ImageOptimizer::maxMegabytes()]) }}</p>
 
                     @foreach ($imageTypes as $type => $typeLabelKey)
                         <x-inputs.file :id="'edit_' . $type" :name="$type" bag="updateSeries"

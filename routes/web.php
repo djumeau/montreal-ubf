@@ -250,6 +250,16 @@ Route::get('/migration-status', function () {
     }
 })->middleware('auth');
 
+// Make the images already on the site light (images:optimize), Admin only. Reports what it would do; with ?apply=1 it
+// optimizes the heaviest images, 15 at a time (reload until none are left). Originals kept in storage/app/private/image-backups
+Route::get('/optimize-images', function (\Illuminate\Http\Request $request) {
+    abort_unless($request->user()->role === \App\Enums\Role::ADMIN, 403);
+
+    Artisan::call('images:optimize', $request->boolean('apply') ? ['--apply' => true] : []);
+
+    return response('<pre>' . e(Artisan::output()) . '</pre>');
+})->middleware('auth');
+
 // Migrations -- Comment out when not in use.
 /*
 Route::get('/run-migrations', function () {

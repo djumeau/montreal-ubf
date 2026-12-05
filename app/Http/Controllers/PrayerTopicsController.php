@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\PrayerCategory;
 use App\Enums\Role;
 use App\Models\PrayerTopic;
+use App\Support\ImageOptimizer;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -183,7 +184,7 @@ class PrayerTopicsController extends Controller
             'category' => ['required', new Enum(PrayerCategory::class)],
             'min_role' => ['required', new Enum(Role::class)],
             'url' => ['nullable', 'url:http,https', 'max:2048'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:' . ImageOptimizer::maxKilobytes()],
         ];
     }
 
@@ -192,13 +193,11 @@ class PrayerTopicsController extends Controller
      */
     private function storeImage(Request $request, PrayerTopic $prayerTopic): string
     {
-        // Timestamp in the name so browsers don't show a cached copy of the old image
-        $file = $request->file('image');
-        $filename = $prayerTopic->id . '-' . now()->timestamp . '.' . $file->extension();
-
-        $file->storeAs(PrayerTopic::IMAGE_DIRECTORY, $filename, 'public');
-
-        return $filename;
+        // Timestamp in the name so browsers don't show a cached copy of the old image.
+        // Made light for the page (usually WebP); the extension comes from the format written
+        return ImageOptimizer::store(
+            $request->file('image'), PrayerTopic::IMAGE_DIRECTORY, $prayerTopic->id . '-' . now()->timestamp, 'public', 'image',
+        );
     }
 
     /**

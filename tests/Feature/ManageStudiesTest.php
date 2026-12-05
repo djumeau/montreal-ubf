@@ -117,12 +117,12 @@ class ManageStudiesTest extends TestCase
         $this->assertSame('3:1-15', $study->bible_passage);
         $this->assertSame('New title', $study->title_en);
         $this->assertNull($study->title_fr); // Optional field cleared
-        $this->assertSame('new.jpg', $study->image_links['square']); // Uploaded name kept
+        $this->assertSame('new.webp', $study->image_links['square']); // Uploaded name kept, saved as WebP (see ImageOptimizer)
         $this->assertSame('dt.jpg', $study->image_links['desktop']); // Not uploaded, kept
 
         $disk = Storage::disk('public');
         $disk->assertMissing($study->imageDirectory() . '/sq.jpg'); // Replaced file removed
-        $disk->assertExists($study->imageDirectory() . '/new.jpg');
+        $disk->assertExists($study->imageDirectory() . '/new.webp');
     }
 
     public function test_uploaded_image_names_are_kept_made_safe_and_never_shared_between_slots(): void
@@ -142,19 +142,21 @@ class ManageStudiesTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $study->refresh();
-        $this->assertSame('jean_3_ete.jpg', $study->image_links['desktop']);
-        $this->assertSame('jean_3_ete-mobile.jpg', $study->image_links['mobile']); // Desktop's file isn't overwritten
-        $this->assertSame('sq.jpg', $study->image_links['square']);
+        // Saved as WebP (see ImageOptimizer)
+        $this->assertSame('jean_3_ete.webp', $study->image_links['desktop']);
+        $this->assertSame('jean_3_ete-mobile.webp', $study->image_links['mobile']); // Desktop's file isn't overwritten
+        $this->assertSame('sq.webp', $study->image_links['square']);
 
         $disk = Storage::disk('public');
-        foreach (['jean_3_ete.jpg', 'jean_3_ete-mobile.jpg', 'sq.jpg'] as $file) {
+        foreach (['jean_3_ete.webp', 'jean_3_ete-mobile.webp', 'sq.webp'] as $file) {
             $disk->assertExists($study->imageDirectory() . '/' . $file);
         }
-        $disk->assertMissing($study->imageDirectory() . '/dt.jpg');
-        $disk->assertMissing($study->imageDirectory() . '/mb.jpg');
+        foreach (['dt.jpg', 'mb.jpg', 'sq.jpg'] as $file) {
+            $disk->assertMissing($study->imageDirectory() . '/' . $file); // Replaced files removed
+        }
 
         // The URL carries a version, so browsers fetch a replaced image even when its name didn't change
-        $this->assertStringEndsWith('sq.jpg?v=' . $study->updated_at->timestamp, $study->imageUrl('square'));
+        $this->assertStringEndsWith('sq.webp?v=' . $study->updated_at->timestamp, $study->imageUrl('square'));
     }
 
     public function test_update_with_all_fields_empty_is_allowed(): void

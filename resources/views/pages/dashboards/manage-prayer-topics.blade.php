@@ -395,7 +395,7 @@
                     <!-- Optional image -->
                     <x-inputs.file class="mb-1" id="add_image" name="image" bag="createPrayerTopic" accept="image/jpeg,image/png,image/webp"
                         :label="__('dashboard/manage-prayer-topics/index.image')" />
-                    <p class="text-xs text-slate-400 mb-4">{{ __('dashboard/manage-prayer-topics/index.image_hint') }}</p>
+                    <p class="text-xs text-slate-400 mb-4">{{ __('dashboard/manage-prayer-topics/index.image_hint', ['size' => \App\Support\ImageOptimizer::maxMegabytes()]) }}</p>
 
                     <label class="flex items-center gap-2 text-sm font-medium text-slate-100 mb-4 cursor-pointer">
                         <input type="checkbox" name="answered" value="1" x-model="addTopic.answered" class="size-4 cursor-pointer">
@@ -498,7 +498,7 @@
                         <div class="flex-1 min-w-0">
                             <x-inputs.file class="mb-1" id="edit_image" name="image" bag="updatePrayerTopic" current="editTopic.image" accept="image/jpeg,image/png,image/webp"
                                 :label="__('dashboard/manage-prayer-topics/index.image')" />
-                            <p class="text-xs text-slate-400 mb-2">{{ __('dashboard/manage-prayer-topics/index.image_hint') }}</p>
+                            <p class="text-xs text-slate-400 mb-2">{{ __('dashboard/manage-prayer-topics/index.image_hint', ['size' => \App\Support\ImageOptimizer::maxMegabytes()]) }}</p>
 
                             <label x-show="editTopic.image" class="flex items-center gap-2 text-sm text-slate-100 cursor-pointer">
                                 <input type="checkbox" name="remove_image" value="1" x-model="editTopic.remove_image" class="size-4 cursor-pointer">

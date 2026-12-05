@@ -21,8 +21,6 @@ class HeroImages
 
     public const EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
 
-    public const MAX_KILOBYTES = 5120; // 5 MB, unless the server accepts less (see maxKilobytes)
-
     // Slide chosen on Manage Home Page as the image of link previews (Facebook, WhatsApp, …): {"slug": "montreal-sunset"}
     public const SHARE_FILE = self::DIRECTORY . '/share-image.json';
 
@@ -154,7 +152,7 @@ class HeroImages
             return false;
         }
 
-        $image = self::orient($image, $disk->path($source));
+        $image = ImageOptimizer::orient($image, $disk->path($source));
 
         // Largest centered area of the share proportions, scaled down (or up) to the share size
         [$width, $height] = [imagesx($image), imagesy($image)];
@@ -204,49 +202,5 @@ class HeroImages
             'width' => $width,
             'height' => $height,
         ];
-    }
-
-    /**
-     * Turn a photo upright: cameras and phones save it as taken and note its rotation in the JPEG's EXIF data, which
-     * browsers follow but GD doesn't.
-     */
-    private static function orient(\GdImage $image, string $path): \GdImage
-    {
-        $orientation = function_exists('exif_read_data') ? (@exif_read_data($path)['Orientation'] ?? 1) : 1;
-
-        $angle = match ((int) $orientation) {
-            3 => 180,
-            6 => -90,
-            8 => 90,
-            default => 0,
-        };
-
-        return $angle ? (imagerotate($image, $angle, 0) ?: $image) : $image;
-    }
-
-    /**
-     * Largest image accepted, in kilobytes: PHP's own upload limit when it is lower than ours.
-     */
-    public static function maxKilobytes(): int
-    {
-        return (int) min(self::MAX_KILOBYTES, self::iniKilobytes('upload_max_filesize'));
-    }
-
-    // "2M" -> 2048; no limit (0 or unset) counts as ours
-    private static function iniKilobytes(string $setting): int
-    {
-        $value = trim((string) ini_get($setting));
-        $number = (float) $value;
-
-        if ($number <= 0) {
-            return self::MAX_KILOBYTES;
-        }
-
-        return (int) match (strtoupper(substr($value, -1))) {
-            'G' => $number * 1024 * 1024,
-            'M' => $number * 1024,
-            'K' => $number,
-            default => $number / 1024, // Bytes
-        };
     }
 }
