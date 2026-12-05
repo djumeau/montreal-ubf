@@ -37,11 +37,17 @@ Done so far: page titles and descriptions, link-preview image (Manage Home Page)
     | Home `/` | 88 | 83 | 92 | 3.3 s | 4.9 s | |
     | Event `/evenements/4` | 85 | 94 | 100 | 3.9 s | 4.6 s | |
 
+    After step 3b, 2026-12-05:
+
+    | Page | Performance | Accessibility | SEO | LCP | Speed Index | Page weight |
+    |---|---|---|---|---|---|---|
+    | Home `/` | 86 | 83 | 92 | 3.5 s | 3.4 s | |
+
   - [x] 2. Optimize images on upload (`App\Support\ImageOptimizer`: resize to the slot, WebP, 10 MB uploads; forms check the 16 MB request size)
   - [ ] 3. Recompress the images already on the server: `/optimize-images` (Admin), then `?apply=1` until done; delete `storage/app/private/image-backups` once checked
   - [x] 3b. Optimize `public/images` (in Git) locally and commit: 15 images resized and recompressed, same names and formats (3,254 KB to 1,236 KB)
   - [x] 4. Page loading: fetch the first banner early, phone-sized images on phones, lazy-load the rest
-  - [ ] 5. Browser caching of images, CSS and JS (`public/.htaccess`)
+  - [x] 5. Browser caching (`public/.htaccess`): images 30 days, Vite CSS/JS/fonts 1 year; home slides 1 year (`HomeController`)
   - [ ] 6. Alt text and accessible names (images, icon buttons and links)
   - [ ] 7. Measure again
 - [ ] **Bible study pages**: show real content (summary, passage, downloads), then remove their `noindex` and add them to the sitemap.

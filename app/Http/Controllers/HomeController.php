@@ -26,9 +26,10 @@ class HomeController extends Controller
             abort(404, 'Image not found.');
         }
 
-        // Shown to every visitor of the home page, so browsers and proxies may cache it
+        // Shown to every visitor of the home page, so browsers and proxies may cache it. Kept a year: its links carry
+        // ?v= with the file date (see HeroImages), so a replaced image gets a new link
         return response()->file(Storage::disk('private')->path($path), [
-            'Cache-Control' => 'public, max-age=86400, no-transform',
+            'Cache-Control' => 'public, max-age=31536000, immutable, no-transform',
         ]);
     }
 }
