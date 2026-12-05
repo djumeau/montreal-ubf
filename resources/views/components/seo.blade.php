@@ -68,7 +68,7 @@
 @endphp
 
 <title>{{ $fullTitle }}</title>
-<meta name="description" content="{{ $metaDescription }}">
+    <meta name="description" content="{{ $metaDescription }}">
 
 @if ($noindex)
     <meta name="robots" content="noindex, nofollow">
@@ -81,22 +81,24 @@
 @endforeach
 
 {{-- Open Graph: link previews on Facebook, Messenger, WhatsApp, LinkedIn, iMessage, … --}}
-<meta property="og:site_name" content="{{ $siteName }}">
-<meta property="og:type" content="{{ $type }}">
-<meta property="og:title" content="{{ $title ?: $siteName }}">
-<meta property="og:description" content="{{ $metaDescription }}">
-<meta property="og:url" content="{{ $canonical }}">
-<meta property="og:image" content="{{ $imageUrl }}">
+    <meta property="og:site_name" content="{{ $siteName }}">
+    <meta property="og:type" content="{{ $type }}">
+    <meta property="og:title" content="{{ $title ?: $siteName }}">
+    <meta property="og:description" content="{{ $metaDescription }}">
+    <meta property="og:url" content="{{ $canonical }}">
+    <meta property="og:image" content="{{ $imageUrl }}">
+
 @if ($imageWidth && $imageHeight)
     {{-- Lets Facebook show the picture from the first share, before it has fetched the image --}}
     <meta property="og:image:width" content="{{ $imageWidth }}">
     <meta property="og:image:height" content="{{ $imageHeight }}">
 @endif
-<meta property="og:locale" content="{{ $locale }}">
-<meta property="og:locale:alternate" content="{{ $alternateLocale }}">
+
+    <meta property="og:locale" content="{{ $locale }}">
+    <meta property="og:locale:alternate" content="{{ $alternateLocale }}">
 
 {{-- Twitter / X --}}
-<meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:card" content="summary_large_image">
 
 @if ($structuredData && !$noindex)
     {{-- JSON-LD: what the page is about, for search engines (not shown on the page). JSON_HEX_TAG writes < and > as
