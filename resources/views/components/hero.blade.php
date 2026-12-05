@@ -26,7 +26,8 @@
     @endif>
 
     @if ($slides)
-        <!-- Slides: one layer each, stacked; the one shown first comes with the page, the others are fetched once the hero is on screen -->
+        <!-- Slides: one layer each, stacked; the one shown first comes with the page (fetched early: see the layout's preload),
+             the others one at a time, a turn before they are shown (heroCarousel) -->
         <div x-ref="slides" class="absolute inset-0 overflow-hidden" aria-hidden="true">
             @foreach ($slides as $slide)
                 <div class="absolute inset-0 bg-cover bg-center bg-no-repeat"
@@ -117,7 +118,7 @@
                 <div id="SideImage">
                     <a href="https://startbiblestudy.org/montreal-ubf"
                     alt="{{ __('home/hero.image_2_alt_text') }}" target="_blank" class="cursor-pointer"><img src="{{ asset($image_2) }}"
-                    class="hidden md:block w-40 h-40"></a>
+                    class="hidden md:block w-40 h-40" width="160" height="160" loading="lazy"></a>
                 </div>
 
             </div>

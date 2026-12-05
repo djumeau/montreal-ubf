@@ -12,7 +12,6 @@ window.gsap = gsap;
 // the slide layers are the children of x-ref="slides"
 Alpine.data("heroCarousel", (count, start = 0) => ({
     slide: start,
-    loaded: false, // Only the image shown first comes with the page: the others are fetched once this hero is on screen
     timer: null,
     delay: 6000,
     reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -20,7 +19,10 @@ Alpine.data("heroCarousel", (count, start = 0) => ({
     init() {
         if (count < 2) return;
 
-        if (this.visible()) this.load();
+        // Only the slide shown first comes with the page. The next one is fetched once the page has finished loading,
+        // so it doesn't slow down the first; each later one a turn before it is shown (see show)
+        if (document.readyState === "complete") this.loadNext();
+        else window.addEventListener("load", () => this.loadNext(), { once: true });
 
         // No automatic movement for visitors who asked for less motion: the pills still change the slide
         if (!this.reducedMotion) this.play();
@@ -35,14 +37,22 @@ Alpine.data("heroCarousel", (count, start = 0) => ({
         return this.$el.offsetParent !== null;
     },
 
-    load() {
-        [...this.$refs.slides.children].forEach((layer) => {
-            if (layer.dataset.image) {
-                layer.style.backgroundImage = `url('${layer.dataset.image}')`;
-                delete layer.dataset.image;
-            }
-        });
-        this.loaded = true;
+    // A slide's image not fetched yet: its layer still holds it in data-image
+    pending(index) {
+        return Boolean(this.$refs.slides.children[index]?.dataset.image);
+    },
+
+    load(index) {
+        const layer = this.$refs.slides.children[index];
+        if (layer?.dataset.image) {
+            layer.style.backgroundImage = `url('${layer.dataset.image}')`;
+            delete layer.dataset.image;
+        }
+    },
+
+    // The slide after the current one, fetched ahead so it is ready when its turn comes (the hidden hero fetches nothing)
+    loadNext() {
+        if (this.visible()) this.load((this.slide + 1) % count);
     },
 
     play() {
@@ -50,22 +60,25 @@ Alpine.data("heroCarousel", (count, start = 0) => ({
         this.timer = setInterval(() => {
             if (!this.visible()) return;
 
-            // Shown after a resize: this turn fetches the images, the next one moves on
-            if (!this.loaded) return this.load();
+            const next = (this.slide + 1) % count;
 
-            this.show((this.slide + 1) % count);
+            // Not fetched yet (this hero was just shown by a resize): this turn fetches it, the next one moves on
+            if (this.pending(next)) return this.load(next);
+
+            this.show(next);
         }, this.delay);
     },
 
-    // A pill was clicked: the slide stays its full time before the carousel moves on
+    // A pill was clicked: that slide is fetched if needed, and stays its full time before the carousel moves on
     go(index) {
-        this.load();
         this.show(index);
         if (!this.reducedMotion) this.play();
     },
 
     show(index) {
         if (index === this.slide) return;
+
+        this.load(index); // Already fetched, except for a pill clicked early
 
         const layers = [...this.$refs.slides.children];
         const duration = this.reducedMotion ? 0 : 1.4;
@@ -80,6 +93,7 @@ Alpine.data("heroCarousel", (count, start = 0) => ({
         );
 
         this.slide = index;
+        this.loadNext();
     },
 }));
 

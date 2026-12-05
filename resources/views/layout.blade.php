@@ -47,6 +47,14 @@
     // Each visit starts on a slide picked at random (the same one for the mobile and the desktop hero)
     $heroStart = $heroSlides->isNotEmpty() ? random_int(0, $heroSlides->count() - 1) : 0;
 
+    // Home page: its first image (that slide, or the skyline without slides) is fetched as soon as the page arrives,
+    // not once the CSS is ready (it is a background); each screen size fetches only its own (see preload-images)
+    $heroPreload = request()->routeIs('home', 'home.en')
+        ? ($heroSlides->isNotEmpty()
+            ? ['mobile' => $heroSlides[$heroStart]['mobile']['url'], 'desktop' => $heroSlides[$heroStart]['desktop']['url']]
+            : ['mobile' => asset('images/montreal_skyline-mobile.jpg'), 'desktop' => asset('images/montreal_skyline-desktop.jpg')])
+        : null;
+
 @endphp
 
 <!DOCTYPE html>
@@ -60,9 +68,13 @@
 
     <link rel="icon" type="image/svg+xml" href="{{ asset('logo_ubf_favicon.svg') }}">
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{-- The first image the page shows, fetched early: the home page's hero here, a page banner's from the banner --}}
+    @if ($heroPreload)
+        <x-preload-images :mobile="$heroPreload['mobile']" :desktop="$heroPreload['desktop']" />
+    @endif
+    @stack('preload')
 
-    <link rel="stylesheet" href="{{ asset('css/styles.css') }}">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <x-seo :title="$title" :description="$description" :image="$image" :type="$ogType" :noindex="$noindex" :structured-data="$structuredData" />
 
@@ -95,7 +107,8 @@
             <!-- QR Code (Bible Study site) placed under the hero on mobile -->
             <div class="flex justify-center pt-6 mb-4">
                 <a href="https://startbiblestudy.org/montreal-ubf" target="_blank" class="cursor-pointer">
-                    <img src="{{ asset(__('home/hero.image_2')) }}" alt="{{ __('home/hero.image_2_alt_text') }}" class="w-40 h-40">
+                    <img src="{{ asset(__('home/hero.image_2')) }}" alt="{{ __('home/hero.image_2_alt_text') }}" class="w-40 h-40"
+                        width="160" height="160" loading="lazy">
                 </a>
             </div>
 

@@ -44,13 +44,13 @@
             <div id="row 1" class="flex items-center">
                 @if (request()->routeIs('home', 'home.en'))
                     <div class="mt-2 mb-0 inline-flex items-center">
-                        <img src="{{ asset( $logoFilePath ) }}" style="width: 80px; height: 60px;"
+                        <img src="{{ asset( $logoFilePath ) }}" style="width: 80px; height: 60px;" width="80" height="60"
                         alt="{{__('header.logo_alt')}}" />
                         <h1 class="text-xl md:text-lg lg:text-2xl font-bold whitespace-nowrap">{{__('header.name')}}</h1>
                     </div>
                 @else
                     <a href="{{ route(__('nav.home.name')) }}" class="inline-flex items-center">
-                        <img src="{{ asset( $logoFilePath ) }}" style="width: 80px; height: 60px;"
+                        <img src="{{ asset( $logoFilePath ) }}" style="width: 80px; height: 60px;" width="80" height="60"
                         alt="{{__('header.logo_alt')}}" />
                         <h1 class="text-xl md:text-lg lg:text-2xl font-bold whitespace-nowrap">{{__('header.name')}}</h1>
                     </a>

@@ -5,6 +5,11 @@
     'mobile' => 'storage/images/events/events-mobile.jpg',
 ])
 
+{{-- The banner is the first image of the page: fetched early, from the layout's <head> --}}
+@push('preload')
+    <x-preload-images :mobile="asset($mobile)" :desktop="asset($desktop)" />
+@endpush
+
 <!-- Page Banner (e.g. Events, Bible Study Schedule): full width from the top of the page, behind the fixed header (pt-24 keeps the text below it).
      Mobile image below md, desktop image from md up. Goes in the layout's "hero" slot -->
 <section class="relative h-72 md:h-128 pt-24 flex items-center justify-center overflow-hidden">
