@@ -70,8 +70,10 @@ Done so far: page titles and descriptions, link-preview image (Manage Home Page)
 - [ ] **Bible study pages**: show real content, then remove their `noindex` and add them to the sitemap.
   - [x] A. The page: banner, passage (Bible Gateway), series, downloads in the page's language, previous / next (`BibleStudyController::show`, `tests/Feature/BibleStudyPageTest.php`)
   - [x] B. Links: library cards (image and title) and the home page's upcoming study (`BibleStudy::page_url`)
-  - [ ] Try it locally, then commit and deploy (with the `public/build` upload)
-  - [ ] D. Let Google in: no `noindex` for studies with downloads, sitemap, search description
+  - [x] Try it locally, then commit and deploy (with the `public/build` upload), 2026-12-05
+  - [x] D. Let Google in: studies with a question sheet (either language) lose `noindex` and join the sitemap (`BibleStudy::indexable()`); search description from the passage, series and sheet languages
+  - [x] D6. Breadcrumbs for Google (JSON-LD `BreadcrumbList`: library › series › study, `BibleStudy::breadcrumbData()`)
+  - [ ] Commit and deploy, then check the sitemap in Search Console (2 more pages per study with a question sheet)
   - [ ] E. README and TODO
   - Skipped for now (2026-12-05): a summary field per study (database change); a "when we study it" list of dates
 - [x] **Monthly Search Console check**: a Claude scheduled task checks the live site on the 1st of each month at 9:00 and emails what to look at in Search Console (https://claude.ai/code/routines/trig_01RvkRbtY7GgzTaejiubvdsa). It reads the open items in this file.
@@ -81,7 +83,6 @@ Done so far: page titles and descriptions, link-preview image (Manage Home Page)
 
 ### Events
 
-- [ ] **CBFE 2026 location**: add the street, "CEGEP John Abbott College, 21 275 chemin Lakeshore, Sainte-Anne-de-Bellevue, QC H9X 3L9", in Manage Schedule (Google shows the address).
 - [ ] **Event descriptions**: Christmas 2026 and most other events have none; Google and link previews use it.
 
 ## Dashboard

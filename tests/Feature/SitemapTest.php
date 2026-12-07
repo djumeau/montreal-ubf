@@ -59,12 +59,28 @@ class SitemapTest extends TestCase
             ->assertDontSee(route('events.show', $groupStudy) . '<', false);
     }
 
-    public function test_pages_kept_out_of_search_engines_are_not_listed(): void
+    public function test_bible_studies_with_a_question_sheet_are_listed_in_both_languages(): void
     {
-        $study = BibleStudy::create(['title_en' => 'In Him was life']);
+        $study = BibleStudy::create(['title_en' => 'A New Birth', 'title_fr' => 'Une nouvelle naissance']);
+        $study->attachments()->create(['locale' => 'fr_CA', 'type' => 'question_sheet', 'filename' => 'jn_03.q.fr', 'extension' => 'pdf']);
 
         $this->get('/sitemap.xml')
-            ->assertDontSee(route('bible-studies.show', $study->id), false) // noindex while it shows only a title
+            ->assertSee('<loc>' . route('etudes-bibliques.visionner', $study->id) . '</loc>', false)
+            ->assertSee('<loc>' . route('bible-studies.show', $study->id) . '</loc>', false)
+            ->assertSee('<xhtml:link rel="alternate" hreflang="en-CA" href="' . route('bible-studies.show', $study->id) . '"/>', false)
+            ->assertSee('<lastmod>' . $study->updated_at->toAtomString() . '</lastmod>', false);
+    }
+
+    public function test_pages_kept_out_of_search_engines_are_not_listed(): void
+    {
+        $titleOnly = BibleStudy::create(['title_en' => 'In Him was life']);
+        $lectureOnly = BibleStudy::create(['title_en' => 'The Word became flesh']);
+        $lectureOnly->attachments()->create(['locale' => 'en_CA', 'type' => 'lecture', 'filename' => 'jn_01.lec', 'extension' => 'pdf']);
+
+        // Study pages stay noindex without a question sheet: nothing there a visitor could open
+        $this->get('/sitemap.xml')
+            ->assertDontSee(route('bible-studies.show', $titleOnly->id) . '<', false)
+            ->assertDontSee(route('bible-studies.show', $lectureOnly->id) . '<', false)
             ->assertDontSee(route('login'), false)
             ->assertDontSee(route('dashboard'), false);
     }

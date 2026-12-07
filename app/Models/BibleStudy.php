@@ -54,6 +54,57 @@ class BibleStudy extends Model
     }
 
     /**
+     * Studies search engines may index (their page and its sitemap entry): those with a question sheet in either
+     * language, the file anyone can open (StudyAttachment::PUBLIC_TYPES). The others stay noindex: a visitor from a
+     * search would find nothing to open there. Both language pages go together (they name each other in hreflang).
+     * Usage: BibleStudy::indexable()->get()
+     */
+    public function scopeIndexable(Builder $query): void
+    {
+        $query->whereHas('attachments', fn (Builder $attachments) => $attachments->whereIn('type', StudyAttachment::PUBLIC_TYPES));
+    }
+
+    /**
+     * Whether search engines may index this study's page (see scopeIndexable).
+     * Usage: $bibleStudy->isIndexable()
+     */
+    public function isIndexable(): bool
+    {
+        return $this->attachments()->whereIn('type', StudyAttachment::PUBLIC_TYPES)->exists();
+    }
+
+    /**
+     * Breadcrumb trail for search engines (schema.org BreadcrumbList, JSON-LD) in the current language: the library,
+     * the study's series in it (when it has one), then the study, which Google may show in place of the bare address,
+     * e.g. "Bible Studies › The Gospel of John › A New Birth". The last item needs no address: it is the page itself.
+     * See https://developers.google.com/search/docs/appearance/structured-data/breadcrumb
+     * Usage: $bibleStudy->breadcrumbData()
+     */
+    public function breadcrumbData(): array
+    {
+        $libraryRoute = __('nav.bible_studies.name');
+
+        $crumbs = [['name' => __('nav.bible_studies.title'), 'item' => route($libraryRoute)]];
+
+        if ($this->series) {
+            $crumbs[] = ['name' => $this->series->current_name, 'item' => route($libraryRoute, ['series' => $this->series->id])];
+        }
+
+        // The study's title as its page shows it: the current language's, else the other one, else "#id"
+        $crumbs[] = ['name' => $this->current_title ?: ($this->title_en ?: ($this->title_fr ?: "#{$this->id}"))];
+
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => array_map(
+                fn (array $crumb, int $index) => ['@type' => 'ListItem', 'position' => $index + 1, ...$crumb],
+                $crumbs,
+                array_keys($crumbs),
+            ),
+        ];
+    }
+
+    /**
      * Search panel filters shared by Manage Studies and the public Bible Studies page.
      * Series / book narrow the list; every search word must match a title, the passage or the book name (e.g. "Jean 3").
      * Usage: BibleStudy::filter($series, $book, $search)

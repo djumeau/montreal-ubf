@@ -17,10 +17,14 @@ return [
         "privacy" => "How Montreal UBF handles your personal information under Quebec's Law 25: what the site collects, why, and your rights.",
     ],
 
-    // Bible study pages: the downloads of the study in the current language, after its passage and series
-    "study_downloads" => [
-        "public" => "Question sheet available.",
-        "restricted" => "Lecture available for users.",
+    // Bible study pages: the search description (see pages/bible-studies/show), then the site's name
+    "study_description" => [
+        "passage_series" => "Bible study on :passage from the series :series.",
+        "passage" => "Bible study on :passage.",
+        "title" => "Bible study: :title.",
+        "sheets_both" => "Question sheet to download, in English and French.",
+        "sheets_en" => "Question sheet to download, in English.",
+        "sheets_fr" => "Question sheet to download, in French.",
     ],
 
     // Event pages: the place given to search engines for an event without a location (see Event::structuredData())

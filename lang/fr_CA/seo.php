@@ -17,10 +17,14 @@ return [
         "privacy" => "Comment CBU Montréal traite vos renseignements personnels selon la Loi 25 du Québec : ce que le site recueille, pourquoi, et vos droits.",
     ],
 
-    // Pages des études bibliques : les téléchargements de l'étude dans la langue affichée, après son passage et sa série
-    "study_downloads" => [
-        "public" => "Feuille de questions disponible.",
-        "restricted" => "Lecture disponible pour les utilisateurs.",
+    // Pages des études bibliques : la description pour les moteurs de recherche (voir pages/bible-studies/show), puis le nom du site
+    "study_description" => [
+        "passage_series" => "Étude biblique sur :passage, série :series.",
+        "passage" => "Étude biblique sur :passage.",
+        "title" => "Étude biblique : :title.",
+        "sheets_both" => "Feuille de questions à télécharger, en français et en anglais.",
+        "sheets_en" => "Feuille de questions à télécharger, en anglais.",
+        "sheets_fr" => "Feuille de questions à télécharger, en français.",
     ],
 
     // Pages des événements : le lieu donné aux moteurs de recherche pour un événement sans lieu (voir Event::structuredData())

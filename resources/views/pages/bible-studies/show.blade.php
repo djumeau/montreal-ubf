@@ -22,28 +22,41 @@
     // Previous / next study of the series: "John 2:13–25", else its title
     $studyLabel = fn ($study) => $study->display_passage ?: ($study->current_title ?: "#{$study->id}");
 
-    // Link previews: the passage and series, the study's downloads in the current language (question sheets are open
-    // to everyone, lectures need a User account: see StudyAttachmentController), then what the study pages offer;
-    // the study's desktop image (16:9). Out of search engines while the page shows only the title (a near-empty
-    // page counts against the site)
-    $downloadTypes = $biblestudy->attachments()
-        ->where('locale', $isFrench ? 'fr_CA' : 'en_CA')
-        ->pluck('type');
+    // Search results and link previews: the passage and series, then the languages of its question sheets (the files
+    // anyone can open), then the site's name; e.g. "Bible study on John 3:1–21 from the series The Gospel of John.
+    // Question sheet to download, in English and French. Montreal UBF." Search results cut it at about 160 characters
+    $sheetLanguages = $biblestudy->attachments()
+        ->whereIn('type', \App\Models\StudyAttachment::PUBLIC_TYPES)
+        ->distinct()
+        ->pluck('locale');
 
-    $seoDescription = collect([
-        collect([$biblestudy->display_passage, $seriesName])->filter()->implode(' · '),
-        collect([
-            $downloadTypes->contains('question_sheet') ? __('seo.study_downloads.public') : null,
-            $downloadTypes->contains('lecture') ? __('seo.study_downloads.restricted') : null,
-        ])->filter()->implode(' '),
-        __('seo.pages.bible_studies'),
-    ])->filter()->implode(' — ');
+    $lead = match (true) {
+        $biblestudy->display_passage && $seriesName => __('seo.study_description.passage_series', ['passage' => $biblestudy->display_passage, 'series' => $seriesName]),
+        (bool) $biblestudy->display_passage => __('seo.study_description.passage', ['passage' => $biblestudy->display_passage]),
+        default => __('seo.study_description.title', ['title' => $title]),
+    };
+
+    $sheets = match (true) {
+        $sheetLanguages->contains('en_CA') && $sheetLanguages->contains('fr_CA') => __('seo.study_description.sheets_both'),
+        $sheetLanguages->contains('en_CA') => __('seo.study_description.sheets_en'),
+        $sheetLanguages->contains('fr_CA') => __('seo.study_description.sheets_fr'),
+        default => null,
+    };
+
+    $seoDescription = implode(' ', array_filter([$lead, $sheets, __('seo.site_name') . '.']));
+
+    // In search engines once the study has a question sheet, in either language (the rule the sitemap follows too)
+    $noindex = !$biblestudy->isIndexable();
+
+    // Its breadcrumb trail (library › series › study) goes in the <head> for search engines (BibleStudy::breadcrumbData());
+    // the seo component leaves it out while the page is noindex
 @endphp
 
 <x-layout class="bg-slate-900" textColor="text-white"
     :description="$seoDescription"
     :image="$biblestudy->imageUrl('desktop')"
-    noindex>
+    :noindex="$noindex"
+    :structuredData="$biblestudy->breadcrumbData()">
 
     <x-slot name="title">{{ $title }}</x-slot>
 

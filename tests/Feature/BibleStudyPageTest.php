@@ -125,6 +125,77 @@ class BibleStudyPageTest extends TestCase
         $this->get('/bible-studies/999999')->assertNotFound();
     }
 
+    public function test_studies_with_a_question_sheet_are_open_to_search_engines(): void
+    {
+        $noindex = '<meta name="robots" content="noindex, nofollow">';
+
+        // Nothing to open yet: kept out of search engines
+        $this->get('/bible-studies/' . $this->study->id)->assertSee($noindex, false);
+
+        // A lecture opens only with an account: still kept out
+        $this->study->attachments()->create(['locale' => 'en_CA', 'type' => 'lecture', 'filename' => 'jn_03.lec', 'extension' => 'pdf']);
+        $this->get('/bible-studies/' . $this->study->id)->assertSee($noindex, false);
+
+        // A question sheet in either language opens both pages (they name each other in hreflang)
+        $this->study->attachments()->create(['locale' => 'fr_CA', 'type' => 'question_sheet', 'filename' => 'jn_03.q.fr', 'extension' => 'pdf']);
+        $this->get('/bible-studies/' . $this->study->id)->assertDontSee($noindex, false);
+        $this->get('/etudes-bibliques/' . $this->study->id)->assertDontSee($noindex, false);
+    }
+
+    public function test_its_search_description_gives_the_passage_series_and_sheet_languages(): void
+    {
+        $this->study->attachments()->create(['locale' => 'en_CA', 'type' => 'question_sheet', 'filename' => 'jn_03.q', 'extension' => 'pdf']);
+
+        $this->get('/bible-studies/' . $this->study->id)
+            ->assertSee('<meta name="description" content="' . e('Bible study on 3:1–21 from the series The Gospel of John. Question sheet to download, in English. Montreal UBF.') . '"', false);
+
+        $this->study->attachments()->create(['locale' => 'fr_CA', 'type' => 'question_sheet', 'filename' => 'jn_03.q.fr', 'extension' => 'pdf']);
+
+        $this->get('/etudes-bibliques/' . $this->study->id)
+            ->assertSee('<meta name="description" content="' . e("Étude biblique sur 3.1–21, série L'évangile de Jean. Feuille de questions à télécharger, en français et en anglais. CBU Montréal.") . '"', false);
+
+        // No passage: its title
+        $untitledPassage = BibleStudy::create(['title_en' => 'Be Strong']);
+        $this->get('/bible-studies/' . $untitledPassage->id)
+            ->assertSee('content="' . e(__('seo.study_description.title', ['title' => 'Be Strong'], 'en_CA')), false);
+    }
+
+    public function test_its_breadcrumb_trail_is_given_to_search_engines_once_it_is_indexable(): void
+    {
+        $jsonLd = function (string $url): ?array {
+            $html = $this->get($url)->getContent();
+
+            return preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $match)
+                ? json_decode($match[1], true)
+                : null;
+        };
+
+        // Kept out of search engines: no breadcrumbs either
+        $this->assertNull($jsonLd('/bible-studies/' . $this->study->id));
+
+        $this->study->attachments()->create(['locale' => 'en_CA', 'type' => 'question_sheet', 'filename' => 'jn_03.q', 'extension' => 'pdf']);
+
+        $this->assertSame([
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Bible Studies', 'item' => route('bible-studies')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => 'The Gospel of John', 'item' => route('bible-studies', ['series' => $this->series->id])],
+                ['@type' => 'ListItem', 'position' => 3, 'name' => 'A New Birth'],
+            ],
+        ], $jsonLd('/bible-studies/' . $this->study->id));
+
+        // In French at the French address
+        $french = $jsonLd('/etudes-bibliques/' . $this->study->id)['itemListElement'];
+        $this->assertSame(['Études bibliques', "L'évangile de Jean", 'Une nouvelle naissance'], array_column($french, 'name'));
+        $this->assertSame(route('etudes-bibliques', ['series' => $this->series->id]), $french[1]['item']);
+
+        // A study without a series: the library, then the study
+        $alone = BibleStudy::create(['title_en' => 'Be Strong']);
+        $alone->attachments()->create(['locale' => 'en_CA', 'type' => 'question_sheet', 'filename' => 'be_strong.q', 'extension' => 'pdf']);
+        $this->assertSame(['Bible Studies', 'Be Strong'], array_column($jsonLd('/bible-studies/' . $alone->id)['itemListElement'], 'name'));
+    }
+
     public function test_library_cards_link_to_the_study_page(): void
     {
         $html = $this->get('/bible-studies?series=' . $this->series->id)->assertOk()->getContent();

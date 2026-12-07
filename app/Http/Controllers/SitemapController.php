@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Role;
+use App\Models\BibleStudy;
 use App\Models\Event;
 use App\Support\LocalizedRoutes;
 use Illuminate\Http\Response;
@@ -26,8 +27,9 @@ class SitemapController extends Controller
 
     // @desc The sitemap: every page search engines may index, in both languages, each with the address of its other
     //       language version (as the pages' hreflang tags). Built on each request, so a new event is listed at once.
-    //       Left out: Bible study pages (noindex while they show only a title), events for members only, the group
-    //       Bible studies (no public page), and everything behind a login
+    //       Bible study pages are listed once they have a question sheet (BibleStudy::scopeIndexable, the rule their
+    //       noindex follows). Left out: the other study pages, events for members only, the group Bible studies (no
+    //       public page), and everything behind a login
     // @route GET /sitemap.xml
     public function index(): Response
     {
@@ -44,6 +46,10 @@ class SitemapController extends Controller
 
         foreach ($events as $event) {
             $entries = [...$entries, ...$this->entries('events.show', ['event' => $event], $event->updated_at)];
+        }
+
+        foreach (BibleStudy::indexable()->orderBy('id')->get() as $study) {
+            $entries = [...$entries, ...$this->entries('bible-studies.show', ['id' => $study->id], $study->updated_at)];
         }
 
         return response()
