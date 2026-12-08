@@ -210,11 +210,13 @@ class BibleStudyPageTest extends TestCase
 
     public function test_the_home_page_study_links_to_its_page(): void
     {
+        $this->travelTo('2026-12-08 10:00'); // A Tuesday: the study of this Sunday's service is featured
+
         Event::create([
             'category' => EventCategory::SUNDAY_SERVICE,
             'minimum_profile' => Role::GUEST,
             'bible_study_id' => $this->study->id,
-            'start_date' => now()->addDays(3)->setTime(11, 0),
+            'start_date' => '2026-12-13 11:00',
         ]);
 
         $this->get(route('home'))

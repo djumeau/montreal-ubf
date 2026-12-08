@@ -65,7 +65,9 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    // Montreal time (UTC-5 in winter, UTC-4 in summer); "America/Toronto" is the zone Montreal uses.
+    // Event times are typed in Montreal time, and "now" must match them (see the timestamps migration of 2026-12-08)
+    'timezone' => 'America/Toronto',
 
     /*
     |--------------------------------------------------------------------------

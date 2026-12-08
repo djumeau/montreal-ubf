@@ -16,9 +16,6 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class EventResource extends JsonResource
 {
-    // Event times are typed as Montreal clock times but stored without a timezone (the app runs in UTC):
-    // they are sent with Montreal's offset, e.g. "2026-12-13T11:00:00-05:00", so the calling site shows 11:00, not 6:00
-    private const TIMEZONE = 'America/Toronto';
 
     public function toArray(Request $request): array
     {
@@ -37,8 +34,10 @@ class EventResource extends JsonResource
                 'en' => SafeHtml::clean($this->post_event_summary_en),
                 'fr' => SafeHtml::clean($this->post_event_summary_fr),
             ],
-            'start' => $this->start_date->copy()->shiftTimezone(self::TIMEZONE)->toIso8601String(),
-            'end' => $this->has_end_date ? $this->end_date?->copy()->shiftTimezone(self::TIMEZONE)->toIso8601String() : null,
+            // Montreal clock times with their offset (the app runs in Montreal time), e.g. "2026-12-13T11:00:00-05:00",
+            // so the calling site shows 11:00, not 6:00
+            'start' => $this->start_date->toIso8601String(),
+            'end' => $this->has_end_date ? $this->end_date?->toIso8601String() : null,
             'recurring' => $this->recurring,
             'online' => $online,
             'location' => $online ? null : $this->location,

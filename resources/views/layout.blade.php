@@ -22,13 +22,15 @@
     $hasBgClass = preg_match('/\bbg-/', $combinedBg);
     $fallbackBg = !$hasBgClass ? 'bg-gray-100' : '';
 
-    // Featured study (BibleStudy id) shown under the hero on mobile and desktop: the Bible study of the next
-    // Sunday worship service that has one (events of the Manage Schedule dashboard). Home page only, where it is shown;
-    // without such a service, nothing is featured (see the study component)
+    // Featured study (BibleStudy id) shown under the hero on mobile and desktop, headed "Our study this Sunday":
+    // the Bible study of the next Sunday worship service (events of the Manage Schedule dashboard), only when that
+    // service is this coming Sunday (today on a Sunday until it ends). A service without a study, or none this
+    // Sunday, features nothing, rather than a later study under "this Sunday" (see the study component).
+    // Home page only, where it is shown.
     $nextService = request()->routeIs('home', 'home.en')
         ? \App\Models\Event::where('category', \App\Enums\EventCategory::SUNDAY_SERVICE)
-            ->whereNotNull('bible_study_id')
             ->upcoming()
+            ->where('start_date', '<=', now()->isSunday() ? now()->endOfDay() : now()->next(\Carbon\CarbonInterface::SUNDAY)->endOfDay())
             ->orderBy('start_date')
             ->first()
         : null;

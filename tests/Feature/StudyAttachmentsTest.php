@@ -255,14 +255,15 @@ class StudyAttachmentsTest extends TestCase
 
     public function test_home_page_links_the_featured_study_question_sheets_in_the_current_language(): void
     {
-        // The home page features the Bible study of the next Sunday worship service that has one
+        // The home page features the Bible study of this Sunday's worship service
+        $this->travelTo('2026-12-08 10:00'); // A Tuesday
         $featured = BibleStudy::create(['title_en' => 'See Your King is Coming!']);
         Event::create([
             'title_en' => 'Sunday Worship Service',
             'category' => EventCategory::SUNDAY_SERVICE,
             'minimum_profile' => Role::GUEST,
             'bible_study_id' => $featured->id,
-            'start_date' => now()->addWeek()->setTime(11, 0),
+            'start_date' => '2026-12-13 11:00',
         ]);
         $en = $featured->attachments()->create(['locale' => 'en_CA', 'type' => 'question_sheet', 'filename' => 'jn_11.55-12.19.q', 'extension' => 'pdf']);
         $fr = $featured->attachments()->create(['locale' => 'fr_CA', 'type' => 'question_sheet', 'filename' => 'jn_11.55-12.19.q.fr', 'extension' => 'pdf']);
