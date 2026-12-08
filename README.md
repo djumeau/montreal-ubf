@@ -56,7 +56,7 @@ composer test     # or: php artisan test
 
 ## Localization
 
-Every public page has an English (`en_CA`) and a French (`fr_CA`) route, e.g. `/events` and `/evenements`, `/manage-studies` and `/gerer-etudes`. Translation strings live in [lang/en_CA](lang/en_CA) and [lang/fr_CA](lang/fr_CA), and `/language/{locale}` switches language (`SwitchLanguageController`). Content such as study titles, series names and events is stored in both languages.
+Every public page has an English (`en_CA`) and a French (`fr_CA`) route, e.g. `/events` and `/evenements`, `/manage-studies` and `/gerer-etudes`, `/en` and `/` for the home page, `/contact` and `/nous-joindre`. The address decides the language (`SetLocale`), whatever the cookie says; the two names of each page are paired in [config/localized-routes.php](config/localized-routes.php), which the language switch, the hreflang tags and the sitemap use. French is the default: `/` sends visitors whose cookie says English to `/en`. Translation strings live in [lang/en_CA](lang/en_CA) and [lang/fr_CA](lang/fr_CA), and `/language/{locale}` switches language (`SwitchLanguageController`). Content such as study titles, series names and events is stored in both languages.
 
 ## Features
 
@@ -65,8 +65,12 @@ Every public page has an English (`en_CA`) and a French (`fr_CA`) route, e.g. `/
 - **Home**: hero slideshow, events featured on the home page, and the Bible study of the next Sunday service with its question sheets.
 - **About, Giving, Contact, Privacy policy**: the contact form stores inquiries for the dashboard.
 - **Events**: list and detail pages, with images and downloadable attachments.
-- **Bible studies**: library browsable by series, book or keyword; question sheets in the visitor's language, other files for signed-in users.
+- **Bible studies**: library browsable by series, book or keyword; question sheets in the visitor's language, other files for signed-in users. Each study has its own page (`/bible-studies/{id}`, `/etudes-bibliques/{id}`), see below.
 - **Bible study schedule**: the upcoming weekly studies.
+
+**Bible study pages.** A study's page (`BibleStudyController::show`, [pages/bible-studies/show.blade.php](resources/views/pages/bible-studies/show.blade.php)) shows its banner image (the series' when it has none), title and passage, links back to the library and to its series, the passage in Bible Gateway (NIV / SG21), its files in the page's language with the library's rules (question sheets for everyone, lectures and other files from the User role up, a note on how many are hidden), and the previous / next study of its series. When it has no files in that language, it points to the other language's page. Library cards (image and title) and the home page's upcoming study link to it (`BibleStudy::page_url`).
+
+A study page is open to search engines once the study has a question sheet in either language (`BibleStudy::indexable()` / `isIndexable()`): it then loses its `noindex`, both language pages join `/sitemap.xml`, and its `<head>` carries breadcrumbs for Google (library › series › study, `BibleStudy::breadcrumbData()`). Until then a visitor from a search would find nothing to open, so it stays out. Its search description gives the passage, series and the languages of its question sheets (`seo.study_description` in [lang/en_CA/seo.php](lang/en_CA/seo.php)).
 
 ### Dashboard (signed-in users)
 
@@ -81,9 +85,30 @@ Access depends on the user's role, from lowest to highest: Guest, User, Music, M
 | Manage Schedule | Events (Sunday services, Bible studies, activities), weekly copying, images and attachments, description and post-event summary |
 | Manage Inquiries | Messages from the contact form |
 | Manage Prayer Topics | Prayer topics and their order |
-| Manage Home Page | Hero slideshow images |
+| Manage Home Page | Hero slideshow images, and the slide used as the link-preview image (see SEO) |
 
-**Event descriptions and summaries.** In Manage Schedule, the Event modal's **Description and summary** button (beside the paperclip, for an event already saved) opens a modal with English and French tabs, each with a Description and a Summary (after the event). The editor ([components/inputs/rich-text.blade.php](resources/views/components/inputs/rich-text.blade.php), `richText` in [resources/js/app.js](resources/js/app.js)) writes paragraphs, bold, italic, underline, headings, lists and links; pasted text comes in as plain text. `ScheduleController::updateText` cleans it with `SafeHtml` and saves an emptied field as none. The event page shows them, and the description also feeds its search description and Google's event data (JSON-LD). Don't use the event seeder to write them: it replaces every event (see [docs/TODO.md](docs/TODO.md)).
+**Event descriptions and summaries.** In Manage Schedule, the Event modal's **Description and summary** button (beside the paperclip, for an event already saved) opens a modal with English and French tabs, each with a Description and a Summary (after the event). The editor ([components/inputs/rich-text.blade.php](resources/views/components/inputs/rich-text.blade.php), `richText` in [resources/js/app.js](resources/js/app.js)) writes paragraphs, bold, italic, underline, headings, lists and links; pasted text comes in as plain text. `ScheduleController::updateText` cleans it with `SafeHtml` and saves an emptied field as none. The event page shows them, and the description also feeds its search description and Google's event data (JSON-LD). The event seeder only loaded the first events when the site was set up; running it again would replace every event.
+
+## SEO
+
+What search engines and link previews (Facebook, WhatsApp, …) see. Progress and the next steps are in [docs/TODO.md](docs/TODO.md).
+
+- **The `seo` component** ([components/seo.blade.php](resources/views/components/seo.blade.php)), printed in every page's `<head>` by the layout. A page sets it through `<x-layout>`:
+  - `title` (the `title` slot): shown as "Montreal UBF | Page", or "CBU Montréal | Page" in French;
+  - `description`: a page's own text from [lang/en_CA/seo.php](lang/en_CA/seo.php) (`seo.pages.*`), or built from its data on event and Bible study pages; cut to about 160 characters, the site's default otherwise;
+  - `image`: the link-preview image, else the slide chosen on Manage Home Page (`HeroImages::shareImage()`, saved as a 1200×630 copy), else the church photo;
+  - `noindex`: keeps a page out of search engines. Dashboards, login, register and the study form have it; so do events for members only and Bible studies without a question sheet;
+  - `structuredData`: schema.org data in JSON-LD, left out on `noindex` pages. Event pages give `Event::structuredData()` (dates, place, images, description, organizer), Bible study pages `BibleStudy::breadcrumbData()`.
+
+  It also writes the canonical address (without the query string, except `?page=`), the hreflang tags (each page's address in both languages, French as `x-default`) and the Open Graph tags.
+- **New public page**: add its two route names to [config/localized-routes.php](config/localized-routes.php) and its English name to `SitemapController::PAGES`, give it a `seo.pages.*` description in both languages, and add it to [config/analytics.php](config/analytics.php).
+- **Sitemap**: `/sitemap.xml` (`SitemapController`, [resources/views/sitemap.blade.php](resources/views/sitemap.blade.php)), built on each request: the public pages, public events and Bible studies with a question sheet, each in both languages with its other language's address. [public/robots.txt](public/robots.txt) lets every crawler in and gives the sitemap's address.
+- **Search Console**: a Domain property for `montreal.university-bible-fellowship.ca`, verified by a TXT record in the DNS (HostPapa Zone Editor) that must stay. The sitemap is submitted there. Check rich results with Google's [Rich Results Test](https://search.google.com/test/rich-results).
+- **Domains**: the site is `https://montreal.university-bible-fellowship.ca` (Force HTTPS in cPanel → Domains). `montrealubf.org` redirects there (301) through rules at the top of `/public_html/.htaccess` on the server, outside this repository; keep it, old links use it.
+- **Page speed** ([PageSpeed Insights](https://pagespeed.web.dev)):
+  - `ImageOptimizer` resizes uploads to their slot and saves them as WebP; `images:optimize` (`/optimize-images`, Admin) does the same to images already on the site;
+  - pages preload their banner image (`preload-images` component), on phones the phone-sized one;
+  - [public/.htaccess](public/.htaccess) lets browsers keep images 30 days and Vite's CSS/JS/fonts a year.
 
 ## Project Structure Notes
 
