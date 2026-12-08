@@ -2,8 +2,6 @@
 
 Open work on the Montreal UBF site, grouped like the [README](../README.md). Check an item off (`- [x]`) when it is deployed, and move it to **Done** with its date.
 
-See also [project-spec.md](project-spec.md), the original 2026 Francophone Bible Conference spec the site grew out of.
-
 ## SEO
 
 Done so far: page titles and descriptions, link-preview image (Manage Home Page), noindex on private pages, domain redirects and HTTPS, Search Console, language in the URL (`/en`, `/nous-joindre`) with hreflang tags, `/sitemap.xml` listed in `robots.txt` and submitted in Search Console, event details (JSON-LD), page speed, Bible study pages (sitemap, breadcrumbs).
@@ -67,7 +65,7 @@ Done so far: page titles and descriptions, link-preview image (Manage Home Page)
   - [x] 6. Alt text and accessible names: menu button, card images, QR codes, footer map (`tests/Feature/AccessibilityTest.php`)
   - [x] 7. Measure again (after step 6 above)
   - [x] 8. Smaller mobile slides (900 px, `slide-mobile` in `ImageOptimizer::SIZES`); existing ones redone with `/optimize-images?apply=1`
-- [x] **Bible study pages**: show real content, then remove their `noindex` and add them to the sitemap (README: Public site, Bible study pages). Next: watch them move to "Indexed" in Search Console (Page indexing, and Enhancements → Breadcrumbs).
+- [x] **Bible study pages**: show real content, then remove their `noindex` and add them to the sitemap (docs/FEATURES.md, docs/SEO.md). Next: watch them move to "Indexed" in Search Console (Page indexing, and Enhancements → Breadcrumbs).
   - [x] A. The page: banner, passage (Bible Gateway), series, downloads in the page's language, previous / next (`BibleStudyController::show`, `tests/Feature/BibleStudyPageTest.php`)
   - [x] B. Links: library cards (image and title) and the home page's upcoming study (`BibleStudy::page_url`)
   - [x] Try it locally, then commit and deploy (with the `public/build` upload), 2026-12-05
@@ -104,7 +102,7 @@ Done so far: page titles and descriptions, link-preview image (Manage Home Page)
 ## Documentation
 
 - [x] **README**: add an SEO section (the `seo` component, `config/localized-routes.php`, the sitemap, `robots.txt`), mention `/en` and `/nous-joindre` under Localization, and the link-preview image under Manage Home Page.
-- [ ] **project-spec.md**: mark it as the original 2026 conference spec (historical), since the site has grown past it.
+- [x] **README split**: details moved to `docs/FEATURES.md`, `SEO.md`, `DEPLOYMENT.md` and `ANALYTICS.md`, listed in the README's Documentation section; `project-spec.md` (the original 2026 conference spec) removed, 2026-12-08.
 
 ## Done
 

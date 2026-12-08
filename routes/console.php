@@ -9,7 +9,7 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 /*
-| Scheduled tasks: run by one cron job calling "php artisan schedule:run" every 15 minutes (see README, Deployment).
+| Scheduled tasks: run by one cron job calling "php artisan schedule:run" every 15 minutes (see docs/DEPLOYMENT.md).
 | Times are Montreal time and fall on a quarter hour, so a 15-minute cron always reaches them.
 */
 
