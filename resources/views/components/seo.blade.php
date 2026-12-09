@@ -97,7 +97,7 @@
     <meta property="og:locale" content="{{ $locale }}">
     <meta property="og:locale:alternate" content="{{ $alternateLocale }}">
 
-{{-- Twitter / X --}}
+{{-- Large link previews: a standard tag many apps read (Slack, Discord, iMessage...); it loads nothing and sends nothing --}}
     <meta name="twitter:card" content="summary_large_image">
 
 @if ($structuredData && !$noindex)

@@ -30,6 +30,8 @@ class FeedApiTest extends TestCase
 
         $public = $topic('Public topic', Role::GUEST, ['position' => 1]);
         $topic('Public subtopic', Role::GUEST, ['parent_id' => $public->id]);
+        $topic('User subtopic', Role::USER, ['parent_id' => $public->id]);
+        $topic('User topic', Role::USER, ['position' => 5]);
         $topic('Member subtopic', Role::MEMBER, ['parent_id' => $public->id]);
         $topic('Member topic', Role::MEMBER, ['position' => 2]);
         $topic('Elder topic', Role::ELDER, ['position' => 3]);
@@ -79,31 +81,41 @@ class FeedApiTest extends TestCase
         $this->assertSame(['Public subtopic'], collect($response->json('data.0.subtopics'))->pluck('topic.en')->all());
     }
 
-    public function test_a_token_receives_content_up_to_its_max_role(): void
+    public function test_prayer_topics_are_only_public_ones_whatever_the_token(): void
     {
-        $response = $this->withToken($this->token(Role::ELDER))->getJson('/api/prayer-topics')
+        // Only Guest topics: those for the User role and above stay within the church ministry
+        $response = $this->withToken($this->token(Role::ADMIN))->getJson('/api/prayer-topics?role=admin')
+            ->assertOk()
+            ->assertJsonPath('meta.role', 'guest');
+
+        $this->assertSame(['Public topic'], $this->topicTexts($response));
+        $this->assertSame(['Public subtopic'], collect($response->json('data.0.subtopics'))->pluck('topic.en')->all());
+        foreach (['User', 'Member', 'Elder', 'Admin'] as $level) {
+            $this->assertStringNotContainsString($level, $response->getContent());
+        }
+    }
+
+    public function test_a_token_receives_events_up_to_its_max_role(): void
+    {
+        $response = $this->withToken($this->token(Role::ELDER))->getJson('/api/events')
             ->assertOk()
             ->assertJsonPath('meta.role', 'elder');
 
-        $this->assertSame(['Public topic', 'Member topic', 'Elder topic'], $this->topicTexts($response));
-        $this->assertCount(2, $response->json('data.0.subtopics'));
+        $this->assertContains('Member event', collect($response->json('data'))->pluck('title.en')->all());
     }
 
     public function test_asking_for_a_role_above_the_max_role_is_capped(): void
     {
-        $response = $this->withToken($this->token(Role::MEMBER))->getJson('/api/prayer-topics?role=admin')
+        $this->withToken($this->token(Role::MEMBER))->getJson('/api/events?role=admin')
             ->assertJsonPath('meta.role', 'member');
-
-        $this->assertNotContains('Elder topic', $this->topicTexts($response));
-        $this->assertNotContains('Admin topic', $this->topicTexts($response));
     }
 
     public function test_a_token_can_ask_for_a_lower_role(): void
     {
-        $response = $this->withToken($this->token(Role::ELDER))->getJson('/api/prayer-topics?role=guest')
+        $response = $this->withToken($this->token(Role::ELDER))->getJson('/api/events?role=guest')
             ->assertJsonPath('meta.role', 'guest');
 
-        $this->assertSame(['Public topic'], $this->topicTexts($response));
+        $this->assertNotContains('Member event', collect($response->json('data'))->pluck('title.en')->all());
     }
 
     public function test_an_invalid_token_is_refused_instead_of_answered_as_guest(): void

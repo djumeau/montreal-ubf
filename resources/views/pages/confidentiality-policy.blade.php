@@ -15,15 +15,11 @@
         mobile='storage/images/home/confidentiality_policy-mobile.jpg' />
     </x-slot>
 
-    {{-- Dynamic localized date rendering --}}
+    {{-- Date of the current version, in the page's language: "Last updated: December 9, 2026" / "Dernière mise à jour : le 9 décembre 2026".
+         Change it with every edit of the policy (editing it also shows the consent banner again, see compliance-requirement) --}}
+    @php($lastUpdated = \Carbon\Carbon::parse('2026-12-09')->locale(app()->getLocale()))
     <p class="text-xs italic text-slate-100 mb-2">
-        @if ($isFrench)
-            {{ __('home/index.privacy.last_updated', ['date' => \Carbon\Carbon::parse('2026-12-03')->isoFormat('D MMMM YYYY')]) }}
-            {{-- Output: Dernière mise à jour : le 7 octobre 2026 --}}
-        @else
-            {{ __('home/index.privacy.last_updated', ['date' => \Carbon\Carbon::parse('2026-12-03')->isoFormat('MMMM D, YYYY')]) }}
-            {{-- Output: Last updated: October 7, 2026 --}}
-        @endif
+        {{ __('home/index.privacy.last_updated', ['date' => $lastUpdated->isoFormat($isFrench ? 'D MMMM YYYY' : 'MMMM D, YYYY')]) }}
     </p>
 
     {{-- Intro Statement --}}

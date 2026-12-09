@@ -13,8 +13,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
- * JSON API read by other websites (routes/api.php). The role each request is answered with
- * was worked out by the ResolveApiRole middleware: Guest without a token, up to the client's max_role with one.
+ * JSON API read by other websites (routes/api.php). Events are answered with the role worked out by the
+ * ResolveApiRole middleware: Guest without a token, up to the client's max_role with one. Prayer topics are always public ones.
  */
 class FeedController extends Controller
 {
@@ -38,13 +38,16 @@ class FeedController extends Controller
         return EventResource::collection($events)->additional(['meta' => ['role' => $role->value]]);
     }
 
-    // @desc Main prayer topics open to the role, in the order chosen on Manage Prayer Topics, each with its subtopics open to the role
+    // @desc Main prayer topics open to everyone (Guest), in the order chosen on Manage Prayer Topics, each with its public subtopics.
+    //       Whatever the token: topics for the User role and above stay within the church ministry (they can name people
+    //       and their circumstances), so they never leave the site
+    //       (see the Privacy Policy, section 5)
     // @route GET /api/prayer-topics
-    public function prayerTopics(Request $request): AnonymousResourceCollection
+    public function prayerTopics(): AnonymousResourceCollection
     {
-        $role = $this->role($request);
+        $role = Role::GUEST;
 
-        // Same rule as the home page: a subtopic only comes with its main topic, and only when it is open to the role too
+        // Same rule as the home page: a subtopic only comes with its main topic, and only when it is public too
         $topics = PrayerTopic::whereNull('parent_id')
             ->visibleToRole($role)
             ->with(['subtopics' => fn ($query) => $query->visibleToRole($role)])

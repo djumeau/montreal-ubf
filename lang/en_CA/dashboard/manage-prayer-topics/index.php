@@ -23,7 +23,7 @@ return [
     "has_subtopics_hint" => "This topic has subtopics, so it cannot become a subtopic itself.",
     "category" => "Category",
     "min_role" => "Minimum role",
-    "min_role_hint" => "The topic is shown to this role and the roles above it. Guest: everyone, visitors who are not logged in included.",
+    "min_role_hint" => "The topic is shown to this role and the roles above it. Guest (the default): everyone, visitors who are not logged in included, and our partner websites. User and above: kept within the church ministry.",
     "url" => "URL link",
     "url_placeholder" => "https://",
     "image" => "Image",

@@ -23,7 +23,7 @@ return [
     "has_subtopics_hint" => "Ce sujet a des sous-sujets; il ne peut donc pas devenir lui-même un sous-sujet.",
     "category" => "Catégorie",
     "min_role" => "Rôle minimum",
-    "min_role_hint" => "Le sujet est montré à ce rôle et aux rôles supérieurs. Invité : tout le monde, y compris les visiteurs non connectés.",
+    "min_role_hint" => "Le sujet est montré à ce rôle et aux rôles supérieurs. Invité (par défaut) : tout le monde, y compris les visiteurs non connectés, ainsi que nos sites partenaires. Utilisateur et plus : gardé au sein du ministère de l'église.",
     "url" => "Lien URL",
     "url_placeholder" => "https://",
     "image" => "Image",

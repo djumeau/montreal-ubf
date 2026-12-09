@@ -55,10 +55,6 @@
                     <i class="fa-brands fa-instagram text-white text-2xl"></i>
                 </a>
 
-                <!-- <a href="https://x.com/montrealubf" aria-label="X (formerly Twitter)" target="_blank">
-                    <i class="fa-brands fa-x-twitter text-white text-2xl"></i>
-                </a> -->
-
             </div>
 
             <!-- Column 2 -->
