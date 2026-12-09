@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\LoginController;
 
 use App\Http\Controllers\AnalyticsController;
+use App\Http\Controllers\ApiClientController;
 use App\Http\Controllers\PageViewSignalController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use App\Http\Controllers\DashboardController;
@@ -140,6 +141,14 @@ Route::middleware('auth')->group(function () {
     // Analytics (Admin / Elder): ?section=overview|pages|documents|locations|technology and filters
     Route::get('/analytics', [AnalyticsController::class, 'index'])->middleware('can:view-analytics')->name('analytics');
     Route::get('/analytics/export', [AnalyticsController::class, 'export'])->middleware(['can:view-analytics', 'throttle:20,1'])->name('analytics.export');
+
+    // API Access (Administrators only): partner websites reading the JSON API, their tokens (shown once) - see docs/API.md
+    Route::middleware('can:manage-api-clients')->group(function () {
+        Route::get('/api-access', [ApiClientController::class, 'index'])->name('api-access');
+        Route::post('/api-access', [ApiClientController::class, 'store'])->middleware('throttle:10,1')->name('api-access.store');
+        Route::delete('/api-access/{apiClient}', [ApiClientController::class, 'destroy'])->name('api-access.destroy');
+        Route::get('/acces-api', [ApiClientController::class, 'index'])->name('acces-api'); // fr_CA
+    });
 
     // Manage Home Page actions - Upload hero images (desktop / mobile), Delete a slide (both of its images),
     // Use a slide as the image of link previews
@@ -285,19 +294,6 @@ Route::get('/run-prayer-topic-seeder', function () {
     } catch (\Exception $e) {
         return response('Failed: ' . $e->getMessage(), 500);
     }
-})->middleware('auth');
-
-// JSON API client: creates it (or replaces its token) and shows the token once, e.g. /create-api-client?name=www site&role=elder
-// Administrators only. Copy the token into the other site's .env, then comment this route out again.
-Route::get('/create-api-client', function () {
-    abort_unless(request()->user()->isAdmin(), 403);
-
-    Artisan::call('api-client:create', [
-        'name' => (string) request('name'),
-        '--role' => (string) request('role', 'guest'),
-    ]);
-
-    return response('<pre>' . e(Artisan::output()) . '</pre>');
 })->middleware('auth');
 
 // Study storage repair -- Comment out when not in use.

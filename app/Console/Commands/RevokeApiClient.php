@@ -26,8 +26,7 @@ class RevokeApiClient extends Command
             return self::FAILURE;
         }
 
-        $client->tokens()->delete();
-        $client->delete();
+        $client->revoke();
 
         $this->info("API client \"{$client->name}\" removed: its token no longer works.");
 

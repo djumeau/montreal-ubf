@@ -22,6 +22,8 @@
 
     $isAnalyticsActive = request()->routeIs('analytics') || request()->routeIs('analytique');
 
+    $isApiAccessActive = request()->routeIs('api-access', 'api-access.*', 'acces-api');
+
     // Manage Inquiries button: "(total - N new)"; new = not read yet (no follow-up, or one without a read date)
     if (auth()->user()->canManageRoles()) {
         $inquiryCount = \App\Models\Inquiry::count();
@@ -63,5 +65,11 @@
             icon="fa-chart-line">{{ __('nav.analytics.title') }}</x-feature-button>
 
     @endif
+
+    <!-- Administrators only: tokens of the partner websites reading the JSON API -->
+    @can('manage-api-clients')
+        <x-feature-button :url="__('nav.api-access.url')" :isActive="$isApiAccessActive"
+            icon="fa-key">{{ __('nav.api-access.title') }}</x-feature-button>
+    @endcan
 
 </nav>

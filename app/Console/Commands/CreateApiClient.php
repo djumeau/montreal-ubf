@@ -6,7 +6,6 @@ use App\Enums\Role;
 use App\Models\ApiClient;
 
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Creates a client of the JSON API (routes/api.php) with the highest role it may receive, and gives it a new token.
@@ -36,13 +35,7 @@ class CreateApiClient extends Command
             return self::FAILURE;
         }
 
-        $token = DB::transaction(function () use ($role) {
-            $client = ApiClient::updateOrCreate(['name' => $this->argument('name')], ['max_role' => $role]);
-
-            $client->tokens()->delete(); // One token per client: the previous one stops working now
-
-            return $client->createToken('api')->plainTextToken; // "<token id>|<random 40 characters>"
-        });
+        $token = ApiClient::issueToken((string) $this->argument('name'), $role); // The previous token stops working now
 
         $this->info("API client \"{$this->argument('name')}\" can receive up to: {$role->value}");
         $this->line('Token (shown only this once, put it in the other site\'s .env):');

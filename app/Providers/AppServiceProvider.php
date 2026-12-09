@@ -39,6 +39,9 @@ class AppServiceProvider extends ServiceProvider
         // Analytics dashboard: the management roles (Admin, Elder), like the other management pages
         Gate::define('view-analytics', fn (User $user) => $user->canManageRoles());
 
+        // API Access (tokens for partner websites reading the JSON API): Administrators only
+        Gate::define('manage-api-clients', fn (User $user) => $user->isAdmin());
+
         // Components kept with the Analytics dashboard page, e.g. <x-analytics::bar-list :rows="$rows" />
         Blade::anonymousComponentPath(resource_path('views/pages/dashboards/analytics'), 'analytics');
 

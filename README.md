@@ -66,6 +66,7 @@ The details live in [docs](docs):
 | [docs/SEO.md](docs/SEO.md) | Search engines and link previews: the `seo` component, the sitemap, Google's data (JSON-LD), Search Console, domains, page speed |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Updating the live site, the maintenance routes, the cron job for scheduled tasks |
 | [docs/ANALYTICS.md](docs/ANALYTICS.md) | Running the site's own analytics: settings, location databases, bot filtering |
+| [docs/API.md](docs/API.md) | The JSON API (events, prayer topics) and how a partner site connects to it; tokens |
 | [docs/ANALYTICS_IMPLEMENTATION.md](docs/ANALYTICS_IMPLEMENTATION.md) | The analytics specification and the decisions taken |
 | [docs/TODO.md](docs/TODO.md) | Open work, progress and what was done when |
 
@@ -96,6 +97,7 @@ Access depends on the user's role, from lowest to highest: Guest, User, Music, M
 | Manage Prayer Topics | Prayer topics and their order |
 | Manage Home Page | Hero slideshow images, and the slide used as the link-preview image ([docs/SEO.md](docs/SEO.md#the-seo-component)) |
 | Analytics | Visits and downloads, Admin and Elder ([docs/ANALYTICS.md](docs/ANALYTICS.md)) |
+| API Access | Tokens for partner websites reading the JSON API, Admin only ([docs/API.md](docs/API.md)) |
 
 ## Project Structure Notes
 

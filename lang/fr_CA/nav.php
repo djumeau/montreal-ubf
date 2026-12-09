@@ -89,4 +89,9 @@ return [
                         "name" => "analytique",
                  ],
 
+    "api-access" => [ "title" => "Accès API",
+                        "url" => "/acces-api",
+                        "name" => "acces-api",
+                 ],
+
 ];
