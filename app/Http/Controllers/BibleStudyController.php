@@ -204,7 +204,7 @@ class BibleStudyController extends Controller
     }
 
     /**
-     * Save any uploaded images to storage/app/public/images/{series}/{book}_{passage}
+     * Save any uploaded images to storage/app/public/images/{series}/{book}_{passage}_{id}
      * and return the merged "image_links" array. Slots without an upload keep their current file.
      */
     private function storeImages(Request $request, BibleStudy $study): array

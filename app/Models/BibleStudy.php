@@ -199,7 +199,7 @@ class BibleStudy extends Model
 
     /**
      * Folder on the "public" disk holding this study's images (shared by EN and FR).
-     * Resolves to storage/app/public/images/{series}/{book}_{passage}, e.g. images/john_2026/jn_01.01-18 (see folderPath()).
+     * Resolves to storage/app/public/images/{series}/{book}_{passage}_{id}, e.g. images/john_2026/jn_01.01-18_1 (see folderPath()).
      * Capture it before changing the series, book or passage, then pass it to moveImagesFrom().
      */
     public function imageDirectory(): string
@@ -209,7 +209,7 @@ class BibleStudy extends Model
 
     /**
      * Folder on the private "local" disk holding this study's attachments (EN and FR: French file names end in ".fr").
-     * Resolves to storage/app/private/documents/{series}/{book}_{passage}, e.g. documents/john_2026/jn_01.01-18 (see folderPath()).
+     * Resolves to storage/app/private/documents/{series}/{book}_{passage}_{id}, e.g. documents/john_2026/jn_01.01-18_1 (see folderPath()).
      * Capture it before changing the series, book or passage, then pass it to moveDocumentsFrom().
      */
     public function documentDirectory(): string
@@ -218,7 +218,7 @@ class BibleStudy extends Model
     }
 
     /**
-     * "{series}/{book}_{passage}" part shared by imageDirectory() and documentDirectory(), e.g. "john_2026/jn_01.01-18".
+     * "{series}/{book}_{passage}_{id}" part shared by imageDirectory() and documentDirectory(), e.g. "john_2026/jn_01.01-18_1".
      * The series part comes from StudySeries::folderName(), "no_series" when the study has none.
      * The book is its English abbreviation ("1Co" -> "1co"), left out when the study has no book.
      * The passage is written like the file names: "1:1-18" -> "01.01-18", "4:43-5:15" -> "04.43-05.15".
@@ -241,12 +241,16 @@ class BibleStudy extends Model
         $passage = trim(preg_replace('/[^a-z0-9.-]+/', '_', $passage), '_'); // "1:1-5,9" -> "01.01-05_09"
 
         if ($passage === '') {
-            $passage = "study_{$this->id}";
-        } elseif ($this->book) {
+            return "{$series}/study_{$this->id}";
+        }
+
+        if ($this->book) {
             $passage = Str::slug($this->book->abbreviation_en, '_') . "_{$passage}";
         }
 
-        return "{$series}/{$passage}";
+        // The study's id ends the name, so two studies of the same passage in one series never share a folder
+        // (deleting or moving one study's files then can't touch the other's)
+        return "{$series}/{$passage}_{$this->id}";
     }
 
     /**

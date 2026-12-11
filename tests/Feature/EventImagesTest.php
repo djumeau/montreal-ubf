@@ -42,7 +42,7 @@ class EventImagesTest extends TestCase
         $event = $this->event(['bible_study_id' => $this->study->id, 'images' => ['square' => 'event-sq.jpg']]);
 
         // Study images carry a version (?v=...) so a replaced image isn't served from the browser cache
-        $this->assertStringContainsString('storage/images/the_gospel_of_john/03.01-21/study-sq.jpg?v=', $event->imageUrl('square'));
+        $this->assertStringContainsString("storage/images/the_gospel_of_john/03.01-21_{$this->study->id}/study-sq.jpg?v=", $event->imageUrl('square'));
     }
 
     public function test_an_event_shows_the_series_image_when_its_bible_study_has_none(): void
@@ -73,7 +73,7 @@ class EventImagesTest extends TestCase
 
         $this->get('/events')
             ->assertOk()
-            ->assertSee('storage/images/the_gospel_of_john/03.01-21/study-sq.jpg')
-            ->assertSee('storage/images/the_gospel_of_john/03.01-21/study-mb.jpg');
+            ->assertSee("storage/images/the_gospel_of_john/03.01-21_{$this->study->id}/study-sq.jpg")
+            ->assertSee("storage/images/the_gospel_of_john/03.01-21_{$this->study->id}/study-mb.jpg");
     }
 }

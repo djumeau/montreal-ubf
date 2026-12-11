@@ -70,7 +70,7 @@ class StudyAttachment extends Model
     }
 
     /**
-     * Path on the private "local" disk: documents/{series}/{passage}/{filename}.{extension}, e.g. documents/john_2026/01.01-18/jn_01.01-18.q.fr.pdf
+     * Path on the private "local" disk: documents/{series}/{book}_{passage}_{id}/{filename}.{extension}, e.g. documents/john_2026/jn_01.01-18_1/jn_01.01-18.q.fr.pdf
      * Usage: Storage::disk('local')->download($attachment->storage_path)
      */
     protected function storagePath(): Attribute

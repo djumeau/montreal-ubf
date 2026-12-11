@@ -187,7 +187,7 @@ class ManageStudiesTest extends TestCase
 
         $study->refresh();
         $disk = Storage::disk('public');
-        $this->assertSame("images/joshua/jn_03.01-21", $study->imageDirectory());
+        $this->assertSame("images/joshua/jn_03.01-21_{$study->id}", $study->imageDirectory());
         $disk->assertExists($study->imageDirectory() . '/sq.jpg');
         $disk->assertExists($study->imageDirectory() . '/mb.jpg');
         $this->assertFalse($disk->directoryExists($oldDirectory));
@@ -195,7 +195,7 @@ class ManageStudiesTest extends TestCase
         // Documents follow, so the attachment still finds its file
         Storage::disk('local')->assertExists($attachment->fresh()->storage_path);
         Storage::disk('local')->assertMissing($oldDocumentPath);
-        $this->assertSame("documents/joshua/jn_03.01-21/jn_03.lec.fr.pdf", $attachment->fresh()->storage_path);
+        $this->assertSame("documents/joshua/jn_03.01-21_{$study->id}/jn_03.lec.fr.pdf", $attachment->fresh()->storage_path);
     }
 
     public function test_documents_live_in_series_and_passage_folders(): void
@@ -203,7 +203,25 @@ class ManageStudiesTest extends TestCase
         $this->series->update(['dates' => '2026-04-01 to present']);
         $study = BibleStudy::create(['study_series_id' => $this->series->id, 'book_id' => $this->john->id, 'bible_passage' => '4:43-5:15']);
 
-        $this->assertSame('documents/john_2026/jn_04.43-05.15', $study->documentDirectory());
+        $this->assertSame("documents/john_2026/jn_04.43-05.15_{$study->id}", $study->documentDirectory());
+    }
+
+    public function test_deleting_a_study_keeps_the_files_of_another_study_of_the_same_passage(): void
+    {
+        $kept = BibleStudy::create(['study_series_id' => $this->series->id, 'book_id' => $this->john->id, 'bible_passage' => '2:4-25']);
+        $deleted = BibleStudy::create(['study_series_id' => $this->series->id, 'book_id' => $this->john->id, 'bible_passage' => '2:4-25']);
+        $this->assertNotSame($kept->documentDirectory(), $deleted->documentDirectory());
+
+        foreach ([$kept, $deleted] as $study) {
+            $attachment = $study->attachments()->create(['locale' => 'en_CA', 'type' => 'question_sheet', 'filename' => 'jn_02.04-25.q', 'extension' => 'pdf']);
+            Storage::disk('local')->put($attachment->storage_path, 'x');
+        }
+
+        $this->actingAs($this->admin)
+            ->delete(route('study.destroy', $deleted))
+            ->assertSessionHas('status');
+
+        Storage::disk('local')->assertExists($kept->attachments()->first()->storage_path);
     }
 
     public function test_changing_series_dates_moves_the_image_and_document_folders(): void
@@ -218,10 +236,10 @@ class ManageStudiesTest extends TestCase
             ->put(route('series.update', $this->series), ['name_en' => "John's Gospel", 'name_fr' => "L'évangile de Jean", 'book_id' => $this->john->id, 'dates' => '2026-04-01 to present'])
             ->assertSessionHasNoErrors();
 
-        Storage::disk('local')->assertExists('documents/john_2026/jn_03.01-21/jn_03.q.pdf');
+        Storage::disk('local')->assertExists("documents/john_2026/jn_03.01-21_{$study->id}/jn_03.q.pdf");
         $this->assertFalse(Storage::disk('local')->directoryExists('documents/john'));
         Storage::disk('public')->assertExists('images/john_2026/series-dt.jpg');
-        Storage::disk('public')->assertExists('images/john_2026/jn_03.01-21/sq.jpg');
+        Storage::disk('public')->assertExists("images/john_2026/jn_03.01-21_{$study->id}/sq.jpg");
         $this->assertFalse(Storage::disk('public')->directoryExists('images/john'));
     }
 
@@ -294,9 +312,9 @@ class ManageStudiesTest extends TestCase
         $this->assertNull($study->study_series_id);
 
         $disk = Storage::disk('public');
-        $disk->assertExists("images/no_series/jn_03.01-21/sq.jpg");
+        $disk->assertExists("images/no_series/jn_03.01-21_{$study->id}/sq.jpg");
         $this->assertFalse($disk->directoryExists("images/john"));
-        Storage::disk('local')->assertExists("documents/no_series/jn_03.01-21/jn_03.q.pdf");
+        Storage::disk('local')->assertExists("documents/no_series/jn_03.01-21_{$study->id}/jn_03.q.pdf");
         $this->assertFalse(Storage::disk('local')->directoryExists("documents/john"));
     }
 

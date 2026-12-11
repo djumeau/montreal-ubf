@@ -89,7 +89,7 @@ class StudySeriesController extends Controller
         }
 
         // Bible studies in this series are kept; the foreign key sets study_series_id to null,
-        // so move their images and documents from {series}/{book}_{passage} to no_series/{book}_{passage}
+        // so move their images and documents from {series}/{book}_{passage}_{id} to no_series/{book}_{passage}_{id}
         // (the emptied series folders are removed once the last files leave)
         foreach ($series->bibleStudies()->with('attachments')->get() as $study) {
             $oldDirectory = $study->imageDirectory();
