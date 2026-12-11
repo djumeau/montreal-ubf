@@ -5,8 +5,8 @@ namespace App\Support;
 use Illuminate\Filesystem\FilesystemAdapter;
 
 /**
- * File moves for the series / passage folders, e.g. images/john_2026/jn_01.01-18_1 and documents/john_2026/jn_01.01-18_1.
- * Only the named files move or go: event folders can hold files shared between events,
+ * File moves for the series / passage folders, e.g. images/john_2026/jn_01.01-18 and documents/john_2026/jn_01.01-18.
+ * Only the named files move or go: two studies of the same passage in one series share a folder,
  * and a series folder also holds its studies' folders.
  */
 class StudyStorage

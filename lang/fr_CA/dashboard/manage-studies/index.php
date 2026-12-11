@@ -14,6 +14,7 @@ return [
     "passage_placeholder" => "ex. 3:1-21",
     "study_created" => "Étude biblique :name créée.",
     "study_updated" => "Étude biblique :name mise à jour.",
+    "passage_taken" => "Cette série a déjà une étude pour ce passage.",
     "study_deleted" => "Étude biblique :name supprimée.",
     "delete_study_confirm" => "Supprimer cette étude biblique?",
     "delete_study_attachments" => "{1} Sa :count pièce jointe sera aussi supprimée.|[2,*] Ses :count pièces jointes seront aussi supprimées.",

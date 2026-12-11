@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 use Illuminate\View\View;
 
@@ -120,6 +121,7 @@ class BibleStudyController extends Controller
 
         // Named error bag so validation errors reopen the Add modal (not the Edit modal)
         $validated = $request->validateWithBag('createStudy', $this->rules());
+        $this->ensureOwnFolder($this->studyFields($validated), null, 'createStudy');
 
         // Save first so the study has an id for its image folder when it has no passage (images/{series}/study_{id})
         $study = BibleStudy::create($this->studyFields($validated));
@@ -141,6 +143,7 @@ class BibleStudyController extends Controller
         }
 
         $validated = $request->validateWithBag('updateStudy', $this->rules());
+        $this->ensureOwnFolder($this->studyFields($validated), $study, 'updateStudy');
 
         // Images live under the series folder and documents under the series / passage folder, so changing those means moving them
         $oldDirectory = $study->imageDirectory();
@@ -174,6 +177,33 @@ class BibleStudyController extends Controller
     }
 
     /**
+     * A series holds one study per passage: its files live in {series}/{book}_{passage}, so a second study there would
+     * share that folder (and deleting one would take the other's files). Different series are fine: genesis_2024/gn_02.04-25
+     * and 9_step_2024/gn_02.04-25. Studies without a passage get study_{id}, their own folder anyway.
+     */
+    private function ensureOwnFolder(array $fields, ?BibleStudy $study, string $errorBag): void
+    {
+        if (blank($fields['bible_passage'])) {
+            return;
+        }
+
+        $folder = (new BibleStudy($fields))->documentDirectory();
+
+        $taken = BibleStudy::with(['series', 'book'])
+            ->where('study_series_id', $fields['study_series_id'])
+            ->where('book_id', $fields['book_id'])
+            ->when($study, fn ($query) => $query->whereKeyNot($study->id))
+            ->get()
+            ->contains(fn (BibleStudy $other) => $other->documentDirectory() === $folder);
+
+        if ($taken) {
+            throw ValidationException::withMessages([
+                'bible_passage' => __('dashboard/manage-studies/index.passage_taken'),
+            ])->errorBag($errorBag);
+        }
+    }
+
+    /**
      * Validation rules shared by store() and update(); every field is optional.
      */
     private function rules(): array
@@ -204,7 +234,7 @@ class BibleStudyController extends Controller
     }
 
     /**
-     * Save any uploaded images to storage/app/public/images/{series}/{book}_{passage}_{id}
+     * Save any uploaded images to storage/app/public/images/{series}/{book}_{passage}
      * and return the merged "image_links" array. Slots without an upload keep their current file.
      */
     private function storeImages(Request $request, BibleStudy $study): array

@@ -14,6 +14,7 @@ return [
     "passage_placeholder" => "e.g. 3:1-21",
     "study_created" => "Bible study :name created.",
     "study_updated" => "Bible study :name updated.",
+    "passage_taken" => "This series already has a study for this passage.",
     "study_deleted" => "Bible study :name deleted.",
     "delete_study_confirm" => "Delete this Bible study?",
     "delete_study_attachments" => "{1} Its :count attachment will also be deleted.|[2,*] Its :count attachments will also be deleted.",

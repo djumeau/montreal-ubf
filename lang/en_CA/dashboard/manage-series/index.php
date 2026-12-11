@@ -11,6 +11,7 @@ return [
     "series_created" => "Series :name created.",
     "series_updated" => "Series :name updated.",
     "series_deleted" => "Series :name deleted.",
+    "series_passages_taken" => "Series :name was not deleted: its studies would join the studies without a series, which already have these passages: :passages. Change or delete those studies first.",
     "name_en" => "Name (EN)",
     "name_fr" => "Name (FR)",
     "dates_placeholder" => "e.g. 2026-04-01 to present",

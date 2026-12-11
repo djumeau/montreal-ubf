@@ -118,6 +118,15 @@
                         </div>
                     @endif
 
+                    <!-- Series that couldn't be deleted (StudySeriesController::destroy) -->
+                    @if (session('error'))
+                        <div class="flex items-center justify-left ml-4 mb-4">
+                            <div role="alert" class="w-fit p-2 border rounded-sm border-red-600 text-red-400 text-sm">
+                                {{ session('error') }}
+                            </div>
+                        </div>
+                    @endif
+
                     <!-- List paginated study series (10) -->
 
                     <!-- Desktop: Table Layout -->

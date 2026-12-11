@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 /**
+ * Undone by 2026_12_11_120000_move_study_files_back_to_passage_folders: a series now holds one study per passage instead.
+ * Since the code no longer adds the id to folder names, this migration does nothing when run again.
+ *
  * Each Bible study gets its own folder: {series}/{book}_{passage} becomes {series}/{book}_{passage}_{id}
  * (e.g. documents/genesis_2024/gn_02.04-25 -> documents/genesis_2024/gn_02.04-25_62), for its images and its documents.
  * Before, two studies of the same passage in one series shared a folder, and deleting one took the other's files.

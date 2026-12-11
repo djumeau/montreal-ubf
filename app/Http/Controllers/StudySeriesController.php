@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BibleStudy;
 use App\Models\StudySeries;
 use App\Support\ImageOptimizer;
 
@@ -88,10 +89,27 @@ class StudySeriesController extends Controller
             abort(403, __('home/index.unauthorized'));
         }
 
+        $studies = $series->bibleStudies()->with('attachments')->get();
+
+        // Its studies join the ones without a series, which hold one study per passage (their files would share a folder):
+        // a passage already there stops the delete, naming the studies to change first
+        $withoutSeries = BibleStudy::with('book')->whereNull('study_series_id')->get()
+            ->map(fn (BibleStudy $study) => $study->documentDirectory());
+        $clashes = $studies->filter(fn (BibleStudy $study) => $withoutSeries->contains(
+            (clone $study)->setAttribute('study_series_id', null)->setRelation('series', null)->documentDirectory()
+        ));
+
+        if ($clashes->isNotEmpty()) {
+            return back()->with('error', __('dashboard/manage-series/index.series_passages_taken', [
+                'name' => $series->current_name,
+                'passages' => $clashes->map(fn (BibleStudy $study) => trim(($study->book?->current_name ?? '') . ' ' . $study->bible_passage))->join(', '),
+            ]));
+        }
+
         // Bible studies in this series are kept; the foreign key sets study_series_id to null,
-        // so move their images and documents from {series}/{book}_{passage}_{id} to no_series/{book}_{passage}_{id}
+        // so move their images and documents from {series}/{book}_{passage} to no_series/{book}_{passage}
         // (the emptied series folders are removed once the last files leave)
-        foreach ($series->bibleStudies()->with('attachments')->get() as $study) {
+        foreach ($studies as $study) {
             $oldDirectory = $study->imageDirectory();
             $oldDocumentDirectory = $study->documentDirectory();
             $study->study_series_id = null;
