@@ -1,9 +1,10 @@
 {{-- Dashboard pagination: transparent bar with the standard sky-blue buttons. Usage: $paginator->links('pagination.dashboard') --}}
 @php
-    $button = 'inline-flex items-center justify-center min-w-9 px-3 py-1.5 text-xs font-medium rounded outline-1 outline-white';
-    $link = $button . ' bg-sky-900 hover:bg-sky-950 text-white hover:outline-2 focus:shadow-outline cursor-pointer';
-    $current = $button . ' bg-sky-950 text-white outline-2';
-    $disabled = $button . ' bg-sky-900/40 text-slate-400 outline-slate-500 cursor-not-allowed';
+    // Light mode (light:): navy buttons, pale blue for the current page
+    $button = 'inline-flex items-center justify-center min-w-9 px-3 py-1.5 text-xs font-medium rounded outline-1 outline-btn-line';
+    $link = $button . ' bg-sky-900 hover:bg-sky-950 light:bg-sky-950 light:hover:bg-sky-800 text-white hover:outline-2 focus:shadow-outline cursor-pointer';
+    $current = $button . ' bg-sky-950 text-white light:bg-sky-200 light:text-sky-950 outline-2';
+    $disabled = $button . ' bg-btn-off text-slate-400 outline-slate-500 cursor-not-allowed';
 
     // "&laquo; Précédent" -> "Précédent", for aria-labels on the arrow buttons
     $previousLabel = trim(html_entity_decode(strip_tags(__('pagination.previous'))), " «»");
@@ -33,10 +34,10 @@
     }
 
     // Smaller buttons on mobile so the whole line fits on narrow screens
-    $mobileButton = 'inline-flex items-center justify-center min-w-6 h-7 px-1 text-xs font-medium rounded outline-1 outline-white';
-    $mobileLink = $mobileButton . ' bg-sky-900 hover:bg-sky-950 text-white hover:outline-2 focus:shadow-outline cursor-pointer';
-    $mobileCurrent = $mobileButton . ' bg-sky-950 text-white outline-2';
-    $mobileDisabled = $mobileButton . ' bg-sky-900/40 text-slate-400 outline-slate-500 cursor-not-allowed';
+    $mobileButton = 'inline-flex items-center justify-center min-w-6 h-7 px-1 text-xs font-medium rounded outline-1 outline-btn-line';
+    $mobileLink = $mobileButton . ' bg-sky-900 hover:bg-sky-950 light:bg-sky-950 light:hover:bg-sky-800 text-white hover:outline-2 focus:shadow-outline cursor-pointer';
+    $mobileCurrent = $mobileButton . ' bg-sky-950 text-white light:bg-sky-200 light:text-sky-950 outline-2';
+    $mobileDisabled = $mobileButton . ' bg-btn-off text-slate-400 outline-slate-500 cursor-not-allowed';
 @endphp
 
 @if ($paginator->hasPages())
@@ -49,7 +50,7 @@
         </p>
 
         {{-- Mobile: Previous 1 2 3 … 33 34 35 Next, on one line --}}
-        <div class="flex sm:hidden flex-nowrap items-center justify-center gap-0.5">
+        <div class="flex sm:hidden flex-nowrap items-center justify-center gap-1.5">
             @if ($paginator->onFirstPage())
                 <span class="{{ $mobileDisabled }}" aria-disabled="true" aria-label="{{ $previousLabel }}">
                     <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>

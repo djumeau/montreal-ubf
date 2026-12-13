@@ -17,7 +17,7 @@
 @endphp
 
 <!-- Hero Section: $image as its background, unless there are slides (the carousel is heroCarousel, in resources/js/app.js) -->
-<section {{ $attributes->merge(['class' => 'relative bg-cover bg-center bg-no-repeat h-145 md:h-165 flex items-center pt-12']) }}
+<section {{ $attributes->merge(['class' => 'theme-fixed relative bg-cover bg-center bg-no-repeat h-145 md:h-165 flex items-center pt-12']) }}
     data-hero
     @if ($slides)
         x-data="heroCarousel({{ count($slides) }}, {{ $start }})"

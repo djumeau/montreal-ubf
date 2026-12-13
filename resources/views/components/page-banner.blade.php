@@ -12,7 +12,7 @@
 
 <!-- Page Banner (e.g. Events, Bible Study Schedule): full width from the top of the page, behind the fixed header (pt-24 keeps the text below it).
      Mobile image below md, desktop image from md up. Goes in the layout's "hero" slot -->
-<section class="relative h-72 md:h-128 pt-24 flex items-center justify-center overflow-hidden">
+<section class="theme-fixed relative h-72 md:h-128 pt-24 flex items-center justify-center overflow-hidden">
 
     <div class="absolute inset-0 bg-cover bg-center md:hidden"
         style="background-image: url('{{ asset($mobile) }}')"></div>

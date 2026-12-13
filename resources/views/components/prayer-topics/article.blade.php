@@ -11,7 +11,7 @@
 <!-- A category's card: its heading, then its topics. Shown or hidden by the category filter of the section (phones),
      which holds "category" in its Alpine scope -->
 <article x-show="category === 'all' || category === '{{ $category->value }}'" @class([
-    'bg-slate-800/60 border border-white rounded-lg overflow-hidden',
+    'bg-slate-800/60 border border-line rounded-lg overflow-hidden',
     'md:col-span-2' => $wide,
 ])>
 

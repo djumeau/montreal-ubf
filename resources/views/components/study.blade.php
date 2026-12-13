@@ -18,7 +18,7 @@
 
 <!-- Bible Study Section (mobile image below md:, desktop image from md: up) -->
 
-<section {{ $attributes->merge(['class' => 'relative bg-cover bg-center bg-no-repeat min-h-75 md:min-h-95 bg-(image:--study-bg-mobile) md:bg-(image:--study-bg-desktop)']) }}
+<section {{ $attributes->merge(['class' => 'theme-fixed relative bg-cover bg-center bg-no-repeat min-h-75 md:min-h-95 bg-(image:--study-bg-mobile) md:bg-(image:--study-bg-desktop)']) }}
     style="--study-bg-mobile: url('{{ $study->imageUrl('mobile') }}'); --study-bg-desktop: url('{{ $study->imageUrl('desktop') }}');">
 
     <div class="overlay bg-slate-900/60"></div>

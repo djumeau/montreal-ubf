@@ -91,7 +91,7 @@
                 <!-- Teleported to <body> so it sits above the week grid's blocks -->
                 <template x-teleport="body">
                     <div x-show="open" x-cloak @keydown.escape.window="open = false" x-transition
-                        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs text-white">
+                        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs text-ink">
 
                         <div @click.outside="open = false" role="dialog" aria-modal="true" aria-labelledby="week_modal_title"
                             class="bg-slate-900 rounded-lg max-w-sm w-full shadow-xl border border-slate-500">
@@ -100,7 +100,7 @@
                             <div class="flex items-center justify-between px-5 py-3 bg-slate-800 rounded-t-lg">
                                 <h3 id="week_modal_title" class="text-lg font-bold">{{ __('bible-study-schedule/index.select_week') }}</h3>
                                 <button type="button" @click="open = false" aria-label="{{ __('bible-study-schedule/index.close') }}"
-                                    class="grid place-items-center size-8 text-slate-300 hover:text-white cursor-pointer">
+                                    class="grid place-items-center size-8 text-slate-300 hover:text-ink cursor-pointer">
                                     <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
                                 </button>
                             </div>
@@ -134,7 +134,7 @@
                                             :class="week.start === current ? 'bg-blue-600 border-blue-600 text-white' : 'border-slate-700 hover:bg-slate-700 hover:border-slate-500'">
                                             <template x-for="(day, index) in week.days" :key="index">
                                                 <span class="py-2 rounded-sm" x-text="day.day"
-                                                    :class="{ 'text-slate-500': !day.inMonth && week.start !== current, 'ring-1 ring-inset ring-white font-bold': day.today }"></span>
+                                                    :class="{ 'text-slate-500': !day.inMonth && week.start !== current, 'ring-1 ring-inset ring-ink font-bold': day.today }"></span>
                                             </template>
                                         </a>
                                     </template>
@@ -189,7 +189,7 @@
                 <!-- Teleported to <body> so it sits above the week grid's blocks -->
                 <template x-teleport="body">
                     <div x-show="open" x-cloak @keydown.escape.window="open = false" x-transition
-                        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs text-white">
+                        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs text-ink">
 
                         <div @click.outside="open = false" role="dialog" aria-modal="true" aria-labelledby="copy_week_modal_title"
                             class="bg-slate-900 rounded-lg max-w-md w-full shadow-xl border border-slate-500">
@@ -200,7 +200,7 @@
                                     <i class="fa-solid fa-copy mr-2" aria-hidden="true"></i>{{ __('dashboard/manage-study-schedule/index.copy_week_title') }}
                                 </h3>
                                 <button type="button" @click="open = false" aria-label="{{ __('bible-study-schedule/index.close') }}"
-                                    class="grid place-items-center size-8 text-slate-300 hover:text-white cursor-pointer">
+                                    class="grid place-items-center size-8 text-slate-300 hover:text-ink cursor-pointer">
                                     <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
                                 </button>
                             </div>
@@ -211,13 +211,13 @@
 
                                 <div class="flex justify-end gap-3">
                                     <button type="button" @click="open = false"
-                                        class="px-6 py-2 bg-slate-900 hover:bg-slate-700 text-white font-medium border border-white rounded-sm cursor-pointer">
+                                        class="px-6 py-2 bg-slate-900 hover:bg-slate-700 text-ink font-medium border border-btn-line rounded-sm cursor-pointer">
                                         {{ __('dashboard/index.cancel') }}
                                     </button>
 
                                     <!-- Outside the form once teleported, so it names the form it submits -->
                                     <button type="submit" form="copy_week_form"
-                                        class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium border border-white rounded-sm cursor-pointer">
+                                        class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium border border-btn-line rounded-sm cursor-pointer">
                                         {{ __('dashboard/manage-study-schedule/index.copy_week_button') }}
                                     </button>
                                 </div>

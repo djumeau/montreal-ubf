@@ -6,13 +6,13 @@
 
 @endphp
 
-<x-layout noindex class="bg-slate-900" textColor="text-white">
+<x-layout noindex class="bg-slate-900" textColor="text-ink">
 
     <x-slot name="title">{{ __('auth/index.register') }}</x-slot>
 
     <h1 class='text-right text-4xl font-bold pb-8 pt-18'>{{ __('auth/index.register') }}</h1>
 
-    <div class="max-w-md mx-auto bg-slate-800 p-6 mb-6 rounded-md shadow-md outline-2 text-white">
+    <div class="max-w-md mx-auto bg-slate-800 p-6 mb-6 rounded-md shadow-md outline-2 outline-line text-ink">
 
         <form novalidate action="{{ route('register.store') }}" method="POST">
 
@@ -27,8 +27,8 @@
             <x-inputs.text id="password_confirmation" name="password_confirmation" type="password" placeholder="{{ __('auth/index.confirm_password') }}" value="{{ old('password_confirmation') }}" />
 
             <button type="submit"
-                class="bg-blue-500 align-right hover:bg-blue-700 text-white font-bold py-2 px-4 rounded
-                outline-1 outline-white hover:outline-2 focus:shadow-outline">{{ __('auth/index.register') }}
+                class="bg-blue-500 light:bg-blue-600 align-right hover:bg-blue-700 text-white font-bold py-2 px-4 rounded
+                outline-1 outline-btn-line hover:outline-2 focus:shadow-outline">{{ __('auth/index.register') }}
             </button>
 
             {{-- <p class="mt-4 text-gray-200 italic">

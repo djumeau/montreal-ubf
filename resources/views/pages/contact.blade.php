@@ -1,4 +1,4 @@
-<x-layout :description="__('seo.pages.contact')" class="bg-slate-900" textColor="text-white">
+<x-layout :description="__('seo.pages.contact')" class="bg-slate-900" textColor="text-ink">
 
     <x-slot name="title">{{ __('contact.title') }}</x-slot>
 
@@ -9,7 +9,7 @@
         mobile='storage/images/conferences/2026-07_franco_tour_mtl.jpg' />
     </x-slot>
 
-    <div class="flex flex-col justify-between items-center border rounded-sm outline-slate-100 ">
+    <div class="flex flex-col justify-between items-center border rounded-sm outline-slate-100 light:border-line light:bg-slate-800">
 
         <h2 class="p-4 pb-0 text-2xl font-medium text-slate-100">{{ __('contact.subtitle') }}</h2>
 

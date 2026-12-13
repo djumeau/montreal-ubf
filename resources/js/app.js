@@ -307,6 +307,30 @@ function animateHero() {
 
 animateHero();
 
+// Dark / light switch of the header (see the theme-toggle component). The page holds two, desktop and mobile menu:
+// both follow data-theme on <html>, which the layout sets to the saved choice before the page is drawn
+const themeToggles = document.querySelectorAll("[data-theme-toggle]");
+
+function syncThemeToggles() {
+    const light = document.documentElement.dataset.theme === "light";
+    themeToggles.forEach((toggle) => toggle.setAttribute("aria-checked", light)); // For screen readers
+}
+
+themeToggles.forEach((toggle) =>
+    toggle.addEventListener("click", () => {
+        const theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+        document.documentElement.dataset.theme = theme;
+        syncThemeToggles();
+
+        // Some browsers refuse localStorage in private mode: the choice then lasts until the next page
+        try {
+            localStorage.setItem("theme", theme);
+        } catch (e) {}
+    }),
+);
+
+syncThemeToggles();
+
 document.querySelector("#hamburger").addEventListener("click", function () {
     const menu = document.querySelector("#mobile-menu");
     const open = menu.classList.toggle("hidden") === false;

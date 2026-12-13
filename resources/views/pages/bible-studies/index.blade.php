@@ -25,14 +25,14 @@
     }
 @endphp
 
-<x-layout :description="__('seo.pages.bible_studies')" class="bg-slate-900" textColor="text-white">
+<x-layout :description="__('seo.pages.bible_studies')" class="bg-slate-900" textColor="text-ink">
 
     <x-slot name="title">{{ __('bible-study/index.resources_title') }}</x-slot>
 
     <!-- Hero Banner: full width from the top of the page, behind the fixed header (pt-16 keeps the text below it).
          Filtered series' desktop image, else the default series image -->
     <x-slot name="hero">
-        <section class="relative bg-cover bg-center h-72 md:h-96 pt-16 flex items-center justify-center"
+        <section class="theme-fixed relative bg-cover bg-center h-72 md:h-96 pt-16 flex items-center justify-center"
             style="background-image: url('{{ $heroImage }}')">
 
             <div class="absolute inset-0 bg-slate-900/60"></div>
@@ -77,13 +77,13 @@
                     <div class="relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400 pointer-events-none"></i>
                         <input type="search" id="search_q" name="q" value="{{ $search }}"
-                            class="w-full shadow appearance-none border border-slate-300 rounded-sm py-2 pl-9 pr-2 leading-tight bg-slate-900 focus:outline-none focus:shadow-outline text-sm">
+                            class="w-full shadow appearance-none border border-field rounded-sm py-2 pl-9 pr-2 leading-tight bg-slate-900 focus:outline-none focus:shadow-outline text-sm">
                     </div>
                 </div>
 
                 <!-- leading-tight + transparent border: same height as the input and the selects -->
                 <button type="submit"
-                    class="px-5 py-2 leading-tight border border-transparent bg-sky-900 hover:bg-sky-950 text-white text-sm font-medium rounded outline-1 outline-white hover:outline-2 focus:shadow-outline cursor-pointer">
+                    class="px-5 py-2 leading-tight border border-transparent bg-sky-900 hover:bg-sky-950 text-white text-sm font-medium rounded outline-1 outline-btn-line hover:outline-2 focus:shadow-outline cursor-pointer">
                     {{ __('dashboard/index.search') }}
                 </button>
             </div>

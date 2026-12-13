@@ -27,7 +27,7 @@
     };
 @endphp
 
-<x-layout :description="__('seo.pages.events')" class="bg-slate-900" textColor="text-white">
+<x-layout :description="__('seo.pages.events')" class="bg-slate-900" textColor="text-ink">
 
     <x-slot name="title">{{ __('events/index.title') }}</x-slot>
 
@@ -60,13 +60,13 @@
                     <div class="relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400 pointer-events-none"></i>
                         <input type="search" id="search_q" name="q" value="{{ $search }}"
-                            class="w-full shadow appearance-none border border-slate-300 rounded-sm py-2 pl-9 pr-2 leading-tight bg-slate-900 focus:outline-none focus:shadow-outline text-sm">
+                            class="w-full shadow appearance-none border border-field rounded-sm py-2 pl-9 pr-2 leading-tight bg-slate-900 focus:outline-none focus:shadow-outline text-sm">
                     </div>
                 </div>
 
                 <!-- leading-tight + transparent border: same height as the input and the select -->
                 <button type="submit"
-                    class="px-5 py-2 leading-tight border border-transparent bg-sky-900 hover:bg-sky-950 text-white text-sm font-medium rounded outline-1 outline-white hover:outline-2 focus:shadow-outline cursor-pointer">
+                    class="px-5 py-2 leading-tight border border-transparent bg-sky-900 hover:bg-sky-950 text-white text-sm font-medium rounded outline-1 outline-btn-line hover:outline-2 focus:shadow-outline cursor-pointer">
                     {{ __('dashboard/index.search') }}
                 </button>
             </div>
@@ -157,7 +157,7 @@
                                 </div>
 
                                 <a href="{{ route(__('nav.events.name') . '.show', $event) }}"
-                                    class="inline-flex items-center gap-2 whitespace-nowrap px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-sm">
+                                    class="inline-flex items-center gap-2 whitespace-nowrap px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-sm outline-1 outline-btn-line">
                                     {{ __('events/index.more_info') }}
                                     <i class="fa-solid fa-chevron-right text-[10px]"></i>
                                 </a>
@@ -201,7 +201,7 @@
                         @foreach ($section['events'] as $event)
                             @php [$dateLine, $timeLine] = $dateLines($event); @endphp
 
-                            <tr class="border-t border-slate-700 align-middle odd:bg-black/20">
+                            <tr class="border-t border-slate-700 align-middle odd:bg-black/20 light:odd:bg-slate-800">
                                 <td class="hidden xl:table-cell p-1">
                                     <img src="{{ $event->imageUrl('square') }}" loading="lazy" alt="{{ $event->current_title }}"
                                         class="w-20 h-12 rounded-sm object-cover">
@@ -267,7 +267,7 @@
                                 <!-- More info: event details page, /events/{id} or /evenements/{id} -->
                                 <td class="py-2 px-3">
                                     <a href="{{ route(__('nav.events.name') . '.show', $event) }}"
-                                        class="inline-flex items-center gap-2 whitespace-nowrap px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-sm">
+                                        class="inline-flex items-center gap-2 whitespace-nowrap px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-sm outline-1 outline-btn-line">
                                         {{ __('events/index.more_info') }}
                                         <i class="fa-solid fa-chevron-right text-[10px]"></i>
                                     </a>

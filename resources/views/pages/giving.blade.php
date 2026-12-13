@@ -23,7 +23,7 @@
 <x-layout :description="__('seo.pages.giving')" x-data="{ isOpen: false,
                     videoSrc: '{{ $filePath }}' }"
         class="giving bg-slate-900"
-        textColor="text-white">
+        textColor="text-ink">
 
     <!-- Video source: {{ $filePath }} -->
 
@@ -38,7 +38,7 @@
 
     <x-blurb title="{{ __('giving.scripture') }}" :variant="['slate-900', '#1e3a8a']"></x-blurb>
 
-    <x-wide-card image="./images/other/hands_glowing_cross.jpg" alt="{{ __('giving.title') }}" bgcolor="bg-slate-900" textcolor="text-white"
+    <x-wide-card image="./images/other/hands_glowing_cross.jpg" alt="{{ __('giving.title') }}" bgcolor="bg-slate-900 light:bg-slate-800 light:border-line" textcolor="text-ink"
         class="my-6">{{ __('giving.introduction') }}</x-wide-card>
 
     <!-- Responsive Grid Wrapper -->
@@ -65,7 +65,7 @@
                 <div class="w-full">
 
                     <!-- Trigger Button -->
-                    <button @click="isOpen = true" class="w-full px-4 py-2 bg-indigo-500 hover:bg-indigo-900 text-white rounded-md align-center" style="cursor: pointer;">
+                    <button @click="isOpen = true" class="w-full px-4 py-2 bg-indigo-500 hover:bg-indigo-900 text-white rounded-md outline-1 outline-btn-line align-center" style="cursor: pointer;">
                         <i class="fa-solid fa-video"></i> {{ __('giving.video') }}
                     </button>
 
@@ -93,7 +93,7 @@
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
         @keydown.escape.window="isOpen = false"
-        class="overlay p-4 bg-black/70 backdrop-blur-sm">
+        class="theme-fixed overlay p-4 bg-black/70 backdrop-blur-sm">
 
         <div @click.away="isOpen = false"
             x-show="isOpen"

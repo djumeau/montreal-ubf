@@ -6,7 +6,7 @@
 
 @endphp
 
-<x-layout noindex class="bg-slate-900" textColor="text-white">
+<x-layout noindex class="bg-slate-900" textColor="text-ink">
 
     <x-slot name="title">{{ __('auth/index.login') }}</x-slot>
 
@@ -21,7 +21,7 @@
             </div>
         @endif
 
-        <form class="flex flex-col rounded-sm shadow-md text-white border border-white p-4 w-90 justify-self-center gap-y-4 items-center" novalidate action="{{ $isFrench ? route('connexion.authentifier') : route('login.authenticate')}}" method="POST">
+        <form class="flex flex-col rounded-sm shadow-md text-ink border border-line light:bg-slate-800 p-4 w-90 justify-self-center gap-y-4 items-center" novalidate action="{{ $isFrench ? route('connexion.authentifier') : route('login.authenticate')}}" method="POST">
             @csrf
 
             <x-inputs.text class="w-80 md:w-82" id="email" name="email" type="email" placeholder="{{ __('auth/index.email') }}" value="{{ old('email') }}" :width=80 />

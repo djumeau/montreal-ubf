@@ -20,7 +20,7 @@
     $uploadedOn = fn (array $image) => $text('uploaded_on', ['date' => $image['uploaded_at']->isoFormat('ll')]);
 @endphp
 
-<x-layout noindex class="bg-slate-900" textColor="text-white">
+<x-layout noindex darkOnly class="bg-slate-900" textColor="text-white">
 
     <!-- dashboards/manage-home-page.blade.php -->
 

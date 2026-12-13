@@ -1,6 +1,6 @@
 @use('App\Enums\Role')
 
-<x-layout :description="__('seo.pages.about')" class="bg-slate-900" textColor="text-white">
+<x-layout :description="__('seo.pages.about')" class="bg-slate-900" textColor="text-ink">
 
      <x-slot name="title">{{ __('about/index.title')}}</x-slot>
 

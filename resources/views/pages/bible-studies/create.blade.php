@@ -3,7 +3,7 @@
     $locale = substr($locale, 0, 2);
 @endphp
 
-<x-layout noindex class="bg-slate-900" textColor="text-white" x-data="currentTab: 'en'
+<x-layout noindex darkOnly class="bg-slate-900" textColor="text-white" x-data="currentTab: 'en'
 }">
 
     <x-slot name="title">{{ __('bible-study/index.create') }}</x-slot>

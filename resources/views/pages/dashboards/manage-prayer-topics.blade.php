@@ -104,7 +104,7 @@
         . ($errors->getBag($bag)->has($name) ? 'border-red-500' : 'border-slate-300');
 @endphp
 
-<x-layout noindex class="bg-slate-900" textColor="text-white">
+<x-layout noindex darkOnly class="bg-slate-900" textColor="text-white">
 
     <!-- dashboards/manage-prayer-topics.blade.php -->
 

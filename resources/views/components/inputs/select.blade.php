@@ -20,7 +20,7 @@
             for="{{ $id }}">{{ $label }}</label>
     @endif
 
-    <div class="relative shadow border rounded {{ $fieldErrors->has($name) ? 'border-red-500' : 'border-slate-300' }}">
+    <div class="relative shadow border rounded {{ $fieldErrors->has($name) ? 'border-red-500' : 'border-field' }}">
 
         <select id="{{ $id }}" name="{{ $name }}" @if ($model) x-model="{{ $model }}" @endif
             class="w-full appearance-none border-0 rounded py-2 pl-3 pr-8 leading-tight focus:outline-none text-sm bg-slate-900">

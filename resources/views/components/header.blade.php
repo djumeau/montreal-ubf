@@ -1,3 +1,7 @@
+@props([
+    'themeToggle' => true, // The dark / light switch; false on the pages that are always dark
+])
+
 @php
     use Illuminate\Support\Str;
 
@@ -34,7 +38,7 @@
 
 <header
     id="main-header"
-    class="bg-slate-900/95 fixed top-0 left-0 w-full z-50 text-white p-4">
+    class="theme-fixed bg-slate-900/95 fixed top-0 left-0 w-full z-50 text-white p-4">
 
     <div class="container mx-auto flex justify-between items-center gap-4">
 
@@ -76,14 +80,14 @@
 
         </div>
 
-        <!-- Desktop Menu -->
-        <nav class="hidden md:flex items-center space-x-3 lg:space-x-4">
+        <!-- Desktop Menu. fa-width-auto on its icons: without the empty space Font Awesome leaves around them, so the gaps between items look equal -->
+        <nav class="hidden md:flex items-center space-x-3 text-sm lg:space-x-4 lg:text-base">
 
             <div class="relative inline-flex items-center" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
 
                 <button type="button" @click="open = !open"
                     class="inline-flex items-center text-white">
-                    <i class="fa-solid fa-caret-right mr-1 transition-transform duration-200" :class="{ 'rotate-90': open }"></i>
+                    <i class="fa-solid fa-caret-right fa-width-auto mr-1.5 transition-transform duration-200" :class="{ 'rotate-90': open }"></i>
                     <span class="hover:underline">{{ __('nav.info.title') }}</span>
                 </button>
 
@@ -112,7 +116,7 @@
 
                 <button type="button" @click="open = !open"
                     class="inline-flex items-center text-white">
-                    <i class="fa-solid fa-caret-right mr-1 transition-transform duration-200" :class="{ 'rotate-90': open }"></i>
+                    <i class="fa-solid fa-caret-right fa-width-auto mr-1.5 transition-transform duration-200" :class="{ 'rotate-90': open }"></i>
                     <span class="hover:underline">{{ __('nav.resources.title') }}</span>
                 </button>
 
@@ -134,6 +138,10 @@
             <x-nav-link url="{{ __('nav.giving.url') }}" :active="$givingActive" >{{__('nav.giving.title')}}</x-nav-link>
 
             <x-nav-link url="{{ __('nav.contact.url') }}" :active="$contactActive" >{{__('nav.contact.title')}}</x-nav-link>
+
+            @if ($themeToggle)
+                <x-theme-toggle />
+            @endif
 
             <x-nav-link :url="$switchUrl" icon="globe">
                 {{Str::upper(Str::before($newLocale, '_'))}}
@@ -167,7 +175,7 @@
     <!-- Mobile Menu -->
     <nav id="mobile-menu" class="hidden md:hidden text-white space-y-0.5">
 
-        <div class="p-3 text-gray-300 font-semibold tracking-wide">{{ __('nav.info.title') }}</div>
+        <div class="px-3 pt-2 pb-1 text-gray-300 font-semibold tracking-wide">{{ __('nav.info.title') }}</div>
 
         <div class="pl-6">
             <x-nav-link icon="cross" url="{{ __('nav.about_us.url') }}" :active="$aboutActive" :isMobile='true'>{{__('nav.about_us.title')}}</x-nav-link>
@@ -181,7 +189,7 @@
             <x-nav-link icon="cross" url="{{ __('nav.confidentiality.url') }}" :active="$privacyActive" :isMobile='true'>{{__('nav.confidentiality.title')}}</x-nav-link>
         </div>
 
-        <div class="p-3 text-gray-300 font-semibold tracking-wide">{{ __('nav.resources.title') }}</div>
+        <div class="px-3 pt-2 pb-1 text-gray-300 font-semibold tracking-wide">{{ __('nav.resources.title') }}</div>
 
         <div class="pl-6">
             <x-nav-link icon="cross" url="{{ __('nav.bible_studies.url') }}" :active="$bibleStudiesActive" :isMobile='true'>{{__('nav.bible_studies.title')}}</x-nav-link>
@@ -195,9 +203,16 @@
 
         <x-nav-link url="{{ __('nav.contact.url') }}" :active="$contactActive" :isMobile='true'>{{__('nav.contact.title')}}</x-nav-link>
 
-        <x-nav-link :url="$switchUrl" icon="globe" :isMobile='true' class="mb-2">
-            {{Str::upper(Str::before($newLocale, '_'))}}
-        </x-nav-link>
+        <!-- One line: dark / light switch on the left, language on the right -->
+        <div class="flex items-center justify-between mb-2">
+            @if ($themeToggle)
+                <x-theme-toggle class="ml-3" />
+            @endif
+
+            <x-nav-link :url="$switchUrl" icon="globe" :isMobile='true'>
+                {{Str::upper(Str::before($newLocale, '_'))}}
+            </x-nav-link>
+        </div>
 
         @auth
 

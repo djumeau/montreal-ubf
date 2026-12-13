@@ -31,12 +31,12 @@ $categories = collect(PrayerCategory::cases())
 
 @if ($categories->isNotEmpty())
     <!-- Prayer Topics Section: a card per category, then the "Need prayer?" call -->
-    <section id="prayer-topics" {{ $attributes->merge(['class' => 'text-white scroll-mt-24']) }} x-data="{ category: 'all' }"
+    <section id="prayer-topics" {{ $attributes->merge(['class' => 'text-ink scroll-mt-24']) }} x-data="{ category: 'all' }"
         aria-labelledby="prayer_topics_title">
 
         <!-- Heading -->
         <div class="flex flex-col md:flex-row justify-center items-center md:items-start pb-6">
-            <h2 id="prayer_topics_title" class="text-xl md:text-2xl font-bold text-white">{{ __('home/prayer.title') }}
+            <h2 id="prayer_topics_title" class="text-xl md:text-2xl font-bold text-ink">{{ __('home/prayer.title') }}
             </h2>
         </div>
 
@@ -47,8 +47,8 @@ $categories = collect(PrayerCategory::cases())
                     <button type="button" @click="category = '{{ $value }}'"
                         :aria-pressed="category === '{{ $value }}'"
                         :class="category === '{{ $value }}' ? 'bg-sky-900 outline-2' :
-                            'bg-sky-900/50 hover:bg-sky-950/50 outline-1 hover:outline-2'"
-                        class="px-3 py-1 text-sm text-white font-medium rounded outline-white focus:shadow-outline cursor-pointer">{{ $label }}</button>
+                            'bg-btn hover:bg-btn-hover outline-1 hover:outline-2'"
+                        class="px-3 py-1 text-sm text-white font-medium rounded outline-btn-line focus:shadow-outline cursor-pointer">{{ $label }}</button>
                 @endforeach
             </div>
         @endif

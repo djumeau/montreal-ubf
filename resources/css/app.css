@@ -4,9 +4,103 @@
 @source "../views/**/*.blade.php";
 @source "../../app/View/Components/**/*.php";
 
-@theme {
-  /* Customize theme tokens like colors or fonts here if needed */
+/* dark: classes follow the header's dark / light switch (data-theme on <html>), not the visitor's system setting */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
 
+/* Colours named after their role, used like any other (text-ink, border-line, bg-btn...). These are the dark mode
+   values; the light ones are below */
+@theme {
+  /* Text on the page or a panel. On a coloured button or a photo: text-white */
+  --color-ink: #fff;
+  /* Strong border of a card */
+  --color-line: #fff;
+  /* Border of a form field */
+  --color-field: var(--color-slate-300);
+  /* Heading strip of a card; its text is white in both modes */
+  --color-band: rgb(0 0 0 / 0.5);
+  /* Every other row of a list */
+  --color-stripe: rgb(0 0 0 / 0.5);
+  /* Background of a link box under the mouse */
+  --color-hover: var(--color-sky-950);
+  /* Standard blue button, with white text */
+  --color-btn: color-mix(in oklab, var(--color-sky-900) 50%, transparent);
+  /* The same, under the mouse */
+  --color-btn-hover: color-mix(in oklab, var(--color-sky-950) 50%, transparent);
+  /* Disabled button */
+  --color-btn-off: color-mix(in oklab, var(--color-sky-900) 40%, transparent);
+  /* Border of every button: white in dark mode, dark navy in light mode */
+  --color-btn-line: #fff;
+}
+
+/* Light mode (data-theme on <html>, see the theme-toggle component). Tailwind's colour classes read these variables,
+   so changing them here is enough: bg-slate-900, the page, becomes pale and text-slate-100 becomes dark.
+   --theme(... inline) is the original colour, whatever the mode */
+[data-theme="light"] {
+  --color-slate-100: --theme(--color-slate-900 inline);
+  --color-slate-200: --theme(--color-slate-800 inline);
+  --color-slate-300: --theme(--color-slate-700 inline);
+  --color-slate-400: --theme(--color-slate-600 inline);
+  --color-slate-600: --theme(--color-slate-400 inline);
+  --color-slate-700: --theme(--color-slate-300 inline);
+  --color-slate-800: #fff;
+  --color-slate-900: --theme(--color-slate-100 inline);
+  --color-sky-300: --theme(--color-sky-900 inline);
+  --color-sky-400: --theme(--color-sky-700 inline);
+  --color-emerald-300: --theme(--color-emerald-800 inline);
+  --color-emerald-400: --theme(--color-emerald-700 inline);
+  --color-amber-300: --theme(--color-amber-800 inline);
+  --color-red-400: --theme(--color-red-700 inline);
+  --color-red-500: --theme(--color-red-700 inline);
+
+  --color-ink: --theme(--color-slate-900 inline);
+  --color-line: --theme(--color-slate-400 inline);
+  --color-field: --theme(--color-slate-500 inline);
+  --color-band: --theme(--color-sky-900 inline);
+  --color-stripe: --theme(--color-slate-100 inline);
+  --color-hover: --theme(--color-sky-100 inline);
+  --color-btn: --theme(--color-sky-700 inline);
+  --color-btn-hover: --theme(--color-sky-900 inline);
+  --color-btn-off: --theme(--color-slate-200 inline);
+  --color-btn-line: --theme(--color-sky-950 inline);
+}
+
+/* theme-fixed: a part of the page that looks the same in both modes (header, footer, text on photos, white cards).
+   It puts back the original value of every colour changed above: keep the two lists in step */
+.theme-fixed {
+  --color-slate-100: --theme(--color-slate-100 inline);
+  --color-slate-200: --theme(--color-slate-200 inline);
+  --color-slate-300: --theme(--color-slate-300 inline);
+  --color-slate-400: --theme(--color-slate-400 inline);
+  --color-slate-600: --theme(--color-slate-600 inline);
+  --color-slate-700: --theme(--color-slate-700 inline);
+  --color-slate-800: --theme(--color-slate-800 inline);
+  --color-slate-900: --theme(--color-slate-900 inline);
+  --color-sky-300: --theme(--color-sky-300 inline);
+  --color-sky-400: --theme(--color-sky-400 inline);
+  --color-emerald-300: --theme(--color-emerald-300 inline);
+  --color-emerald-400: --theme(--color-emerald-400 inline);
+  --color-amber-300: --theme(--color-amber-300 inline);
+  --color-red-400: --theme(--color-red-400 inline);
+  --color-red-500: --theme(--color-red-500 inline);
+
+  --color-ink: #fff;
+  --color-line: #fff;
+  --color-field: --theme(--color-slate-300 inline);
+  --color-band: rgb(0 0 0 / 0.5);
+  --color-stripe: rgb(0 0 0 / 0.5);
+  --color-hover: --theme(--color-sky-950 inline);
+  --color-btn: color-mix(in oklab, var(--color-sky-900) 50%, transparent);
+  --color-btn-hover: color-mix(in oklab, var(--color-sky-950) 50%, transparent);
+  --color-btn-off: color-mix(in oklab, var(--color-sky-900) 40%, transparent);
+  --color-btn-line: #fff;
+}
+
+/* Text of a theme-fixed part without a colour of its own: white, instead of the light page's dark text */
+@layer base {
+  [data-theme="light"] .theme-fixed {
+    color: #fff;
+  }
 }
 
 /* Your custom CSS goes here */

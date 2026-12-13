@@ -21,7 +21,7 @@
 @if ($isMobile)
 
     <a  href="{!! $url !!}"
-        class="{{ $isCross ? 'flex items-start' : 'block' }} p-3 hover:bg-blue-700 {{ $active ? 'text-gray-400 opacity-100!' : 'text-white' }}"
+        class="{{ $isCross ? 'flex items-start px-3 py-1' : 'block p-3' }} hover:bg-blue-700 {{ $active ? 'text-gray-400 opacity-100!' : 'text-white' }}"
         {{ $active ? 'aria-disabled=true tabindex=-1' : '' }}>
 
         @if ($isCross)
@@ -43,7 +43,8 @@
             <svg viewBox="0 0 10 25" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"
                 style="width: 0.6em; height: 1.5em; margin-right: 0.45em; flex-shrink: 0;"><path d="M5 6v13M1.5 10h7" /></svg>
         @elseif ($icon)
-            <i class="fa fa-{{ $icon }} p-0 mr-1"></i>
+            {{-- Globe (language link of the header): without the empty space around it, for even gaps in the menu --}}
+            <i class="fa fa-{{ $icon }} p-0 {{ $icon === 'globe' ? 'fa-width-auto mr-1.5' : 'mr-1' }}"></i>
         @endif
 
         <span class="hover:underline">{{ $slot }}</span>

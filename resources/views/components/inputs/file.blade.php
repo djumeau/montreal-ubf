@@ -25,7 +25,7 @@
     <!-- The browser's own "Choose file / No file chosen" text ignores the page locale,
          so the native input is visually hidden and this translated label stands in for it -->
     <label
-        class="flex items-center gap-3 w-full border rounded py-2 px-3 text-sm cursor-pointer hover:bg-slate-700/50 focus-within:ring-2 focus-within:ring-sky-500 {{ $fieldError ? 'border-red-500' : 'border-slate-300' }}">
+        class="flex items-center gap-3 w-full border rounded py-2 px-3 text-sm cursor-pointer hover:bg-slate-700/50 focus-within:ring-2 focus-within:ring-sky-500 {{ $fieldError ? 'border-red-500' : 'border-field' }}">
 
         <input id="{{ $id }}" name="{{ $multiple ? $name . '[]' : $name }}" type="file" @if ($accept) accept="{{ $accept }}" @endif
             @if ($multiple) multiple @endif

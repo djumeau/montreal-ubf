@@ -1,10 +1,10 @@
-<x-layout class="bg-slate-900">
+<x-layout class="bg-slate-900" textColor="text-ink">
 
     <div class='container mx-auto px-4'>
 
         <!-- First Row: Heading -->
         <div class="flex flex-col md:flex-row justify-center items-center md:items-start pb-6">
-            <h2 class="text-xl md:text-2xl font-bold text-white">{{__('home/index.background')}}</h2>
+            <h2 class="text-xl md:text-2xl font-bold text-ink">{{__('home/index.background')}}</h2>
         </div>
 
         <!-- Brief Introduction to the site - 3 cards -->

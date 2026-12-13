@@ -22,7 +22,7 @@ $dayFormat = __('bible-study-schedule/index.list_day_format');
 
     <!-- Featured Event Section (mobile image below md:, desktop image from md: up) -->
     <section
-        {{ $attributes->merge(['class' => 'relative bg-cover bg-center bg-no-repeat min-h-75 md:min-h-95 bg-(image:--event-bg-mobile) md:bg-(image:--event-bg-desktop)']) }}
+        {{ $attributes->merge(['class' => 'theme-fixed relative bg-cover bg-center bg-no-repeat min-h-75 md:min-h-95 bg-(image:--event-bg-mobile) md:bg-(image:--event-bg-desktop)']) }}
         style="--event-bg-mobile: url('{{ $event->imageUrl('mobile') }}'); --event-bg-desktop: url('{{ $event->imageUrl('desktop') }}');">
 
         <div class="overlay bg-slate-900/40"></div>

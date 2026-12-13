@@ -32,12 +32,12 @@ class LocalizedRoutesTest extends TestCase
     {
         $this->withCookie('locale', 'fr_CA')->get('/about')
             ->assertOk()
-            ->assertSee('<html lang="en-CA">', false)
+            ->assertSee('<html lang="en-CA"', false)
             ->assertCookie('locale', 'en_CA'); // Remembered for the pages with one address
 
         $this->withCookie('locale', 'en_CA')->get('/apropos')
             ->assertOk()
-            ->assertSee('<html lang="fr-CA">', false)
+            ->assertSee('<html lang="fr-CA"', false)
             ->assertCookie('locale', 'fr_CA');
     }
 
@@ -54,8 +54,8 @@ class LocalizedRoutesTest extends TestCase
 
     public function test_the_home_page_is_french_at_slash_and_english_at_en(): void
     {
-        $this->get('/')->assertOk()->assertSee('<html lang="fr-CA">', false); // Search engines: no cookie
-        $this->get('/en')->assertOk()->assertSee('<html lang="en-CA">', false);
+        $this->get('/')->assertOk()->assertSee('<html lang="fr-CA"', false); // Search engines: no cookie
+        $this->get('/en')->assertOk()->assertSee('<html lang="en-CA"', false);
 
         // A visitor who chose English goes on from "/" to "/en"; one who chose French stays
         $this->withCookie('locale', 'en_CA')->get('/')->assertRedirect(route('home.en'));
@@ -73,7 +73,7 @@ class LocalizedRoutesTest extends TestCase
             ->assertRedirect(route('home'))
             ->assertCookie('locale', 'fr_CA');
 
-        $this->withCookie('locale', 'fr_CA')->get('/')->assertOk()->assertSee('<html lang="fr-CA">', false); // Stays in French
+        $this->withCookie('locale', 'fr_CA')->get('/')->assertOk()->assertSee('<html lang="fr-CA"', false); // Stays in French
 
         // And back: straight to "/en"
         $this->withCookie('locale', 'fr_CA')->get('/')->assertSee('href="' . route('home.en') . '"', false);
@@ -81,8 +81,8 @@ class LocalizedRoutesTest extends TestCase
 
     public function test_the_contact_page_is_english_at_contact_and_french_at_nous_joindre(): void
     {
-        $this->get('/contact')->assertOk()->assertSee('<html lang="en-CA">', false);
-        $this->get('/nous-joindre')->assertOk()->assertSee('<html lang="fr-CA">', false)
+        $this->get('/contact')->assertOk()->assertSee('<html lang="en-CA"', false);
+        $this->get('/nous-joindre')->assertOk()->assertSee('<html lang="fr-CA"', false)
             ->assertSee('href="/nous-joindre"', false); // The French menu links to it
     }
 

@@ -10,6 +10,9 @@
     'ogType' => 'website',
     'noindex' => false,
     'structuredData' => null,
+
+    // A page without light colours yet (the dashboards): always dark, without the dark / light switch
+    'darkOnly' => false,
 ])
 
 @php
@@ -60,13 +63,21 @@
 @endphp
 
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="dark">
 
 <head>
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+    {{-- Dark is the default; a visitor who chose light mode (theme-toggle component) gets it here, before anything is drawn,
+         so the page never flashes dark first. try: some browsers refuse localStorage in private mode --}}
+    @unless ($darkOnly)
+    <script>
+        try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light' } catch (e) {}
+    </script>
+    @endunless
 
     <link rel="icon" type="image/svg+xml" href="{{ asset('logo_ubf_favicon.svg') }}">
 
@@ -84,11 +95,10 @@
 
 {{-- Merge classes while cleanly isolating variables to prevent style duplication conflicts --}}
 <body
-    style="--layout-text: {{ $textColor === 'text-white' ? '#ffffff' : '#000000' }};"
     {{ $attributes->merge(['class' => implode(' ', array_filter([$fallbackBg, $bgSolid, $bgGradient, $textColor, 'min-h-screen']))]) }}
 >
 
-    <x-header />
+    <x-header :themeToggle="!$darkOnly" />
 
     @if(request()->routeIs('home', 'home.en'))
 
@@ -106,9 +116,11 @@
                 {{__('home/hero.welcome')}}
             </x-hero>
 
-            <!-- QR Code (Bible Study site) placed under the hero on mobile -->
+            <!-- QR Code (Bible Study site) placed under the hero on mobile. Its caption is white: in light mode it needs the navy
+                 background around it (the same colour as the page in dark mode, so it doesn't show there) -->
             <div class="flex justify-center pt-6 mb-4">
-                <a href="https://startbiblestudy.org/montreal-ubf" target="_blank" class="cursor-pointer">
+                <a href="https://startbiblestudy.org/montreal-ubf" target="_blank"
+                    class="theme-fixed cursor-pointer rounded-sm bg-slate-900 ring-8 ring-slate-900">
                     <img src="{{ asset(__('home/hero.image_2')) }}" alt="{{ __('home/hero.image_2_alt_text') }}" class="w-40 h-40"
                         width="160" height="160" loading="lazy">
                 </a>
@@ -167,7 +179,10 @@
 
     <x-footer />
 
-    <x-compliance-requirement />
+    {{-- theme-fixed is set here, not in the banner: any change to that file asks every visitor for their consent again --}}
+    <div class="theme-fixed">
+        <x-compliance-requirement />
+    </div>
 
 </body>
 

@@ -8,7 +8,7 @@
 @endphp
 
 <!-- Card heading: icon, name and description; the image fades in from the right -->
-<header class="relative flex items-start gap-4 p-4 bg-black/50 overflow-hidden">
+<header class="relative flex items-start gap-4 p-4 bg-band text-white overflow-hidden">
     @if ($headerImage)
         <img src="{{ $headerImage }}" alt="" loading="lazy"
             class="absolute inset-y-0 right-0 h-full w-1/2 object-cover mask-l-from-40%">
@@ -29,7 +29,7 @@
             <h3 class="text-base font-medium">{{ $category->description() }}</h3>
         @else
             <h3 class="text-lg font-bold">{{ $category->label() }}</h3>
-            <p class="text-sm text-slate-300">{{ $category->description() }}</p>
+            <p class="theme-fixed text-sm text-slate-300">{{ $category->description() }}</p>
         @endif
     </div>
 </header>

@@ -1,4 +1,4 @@
-<x-layout noindex class="bg-slate-900" textColor="text-white">
+<x-layout noindex darkOnly class="bg-slate-900" textColor="text-white">
 
     <!-- dashboard/index.blade.php -->
 

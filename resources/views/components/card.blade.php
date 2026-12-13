@@ -5,7 +5,7 @@
     'alt' => '', // Text of the image for screen readers and search engines; empty for a decorative image
 ])
 
-<div {{ $attributes->merge(['class' => 'bg-white rounded-xl shadow-md overflow-hidden border border-slate-200']) }}>
+<div {{ $attributes->merge(['class' => 'theme-fixed bg-white text-black rounded-xl shadow-md overflow-hidden border border-slate-200']) }}>
 
     <!-- Image Wrapper -->
     <div class="w-full h-52 overflow-hidden bg-slate-100">

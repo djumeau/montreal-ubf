@@ -30,7 +30,7 @@
     $isOnline = $event->category === \App\Enums\EventCategory::GBS_ONLINE;
 
     $linkButtonClass =
-        'inline-flex items-center gap-2 whitespace-nowrap bg-sky-900/50 hover:bg-sky-950/50 text-white font-bold mt-2 p-2 rounded outline-1 outline-white focus:shadow-outline';
+        'inline-flex items-center gap-2 whitespace-nowrap bg-btn hover:bg-btn-hover text-white font-bold mt-2 p-2 rounded outline-1 outline-btn-line focus:shadow-outline';
 
     // Description and post-event summary are safe HTML (see App\Support\SafeHtml);
 
@@ -53,7 +53,7 @@ $richTextClass = 'mt-3 text-slate-200 leading-relaxed space-y-3
 
 @endphp
 
-<x-layout class="bg-slate-900" textColor="text-white"
+<x-layout class="bg-slate-900" textColor="text-ink"
     :description="$seoDescription"
     :image="$event->imageUrl('desktop')"
     :noindex="!$isPublic"
@@ -206,12 +206,12 @@ $richTextClass = 'mt-3 text-slate-200 leading-relaxed space-y-3
                             @if ($media->count() > 1)
                                 <button type="button" @click="go(active - 1)"
                                     aria-label="{{ __('events/index.previous') }}"
-                                    class="absolute left-1 top-1/2 -translate-y-1/2 size-9 rounded-full border-2 border-white bg-slate-900/70 hover:bg-slate-900 cursor-pointer">
+                                    class="absolute left-1 top-1/2 -translate-y-1/2 theme-fixed size-9 rounded-full border-2 border-white bg-slate-900/70 hover:bg-slate-900 cursor-pointer">
                                     <i class="fa-solid fa-arrow-left"></i>
                                 </button>
                                 <button type="button" @click="go(active + 1)"
                                     aria-label="{{ __('events/index.next') }}"
-                                    class="absolute right-1 top-1/2 -translate-y-1/2 size-9 rounded-full border-2 border-white bg-slate-900/70 hover:bg-slate-900 cursor-pointer">
+                                    class="absolute right-1 top-1/2 -translate-y-1/2 theme-fixed size-9 rounded-full border-2 border-white bg-slate-900/70 hover:bg-slate-900 cursor-pointer">
                                     <i class="fa-solid fa-arrow-right"></i>
                                 </button>
                             @endif
@@ -245,17 +245,17 @@ $richTextClass = 'mt-3 text-slate-200 leading-relaxed space-y-3
                                 </template>
 
                                 <button type="button" x-ref="close" @click="closeViewer()" aria-label="{{ __('events/index.close') }}"
-                                    class="absolute top-4 right-4 size-11 rounded-full border-2 border-white bg-slate-900/70 hover:bg-slate-900 text-xl cursor-pointer">
+                                    class="absolute top-4 right-4 theme-fixed size-11 rounded-full border-2 border-white bg-slate-900/70 hover:bg-slate-900 text-xl cursor-pointer">
                                     <i class="fa-solid fa-xmark"></i>
                                 </button>
 
                                 @if ($media->count() > 1)
                                     <button type="button" @click="step(-1)" aria-label="{{ __('events/index.previous') }}"
-                                        class="absolute left-2 md:left-6 top-1/2 -translate-y-1/2 size-11 rounded-full border-2 border-white bg-slate-900/70 hover:bg-slate-900 cursor-pointer">
+                                        class="absolute left-2 md:left-6 top-1/2 -translate-y-1/2 theme-fixed size-11 rounded-full border-2 border-white bg-slate-900/70 hover:bg-slate-900 cursor-pointer">
                                         <i class="fa-solid fa-arrow-left"></i>
                                     </button>
                                     <button type="button" @click="step(1)" aria-label="{{ __('events/index.next') }}"
-                                        class="absolute right-2 md:right-6 top-1/2 -translate-y-1/2 size-11 rounded-full border-2 border-white bg-slate-900/70 hover:bg-slate-900 cursor-pointer">
+                                        class="absolute right-2 md:right-6 top-1/2 -translate-y-1/2 theme-fixed size-11 rounded-full border-2 border-white bg-slate-900/70 hover:bg-slate-900 cursor-pointer">
                                         <i class="fa-solid fa-arrow-right"></i>
                                     </button>
                                 @endif

@@ -2,8 +2,8 @@
     'topic', // One main topic of the category, with its subtopics
 ])
 
-<li class="flex gap-3 px-4 py-3 even:bg-black/50">
-    <i class="fa-solid fa-cross mt-1 shrink-0 text-white" aria-hidden="true"></i>
+<li class="flex gap-3 px-4 py-3 even:bg-stripe">
+    <i class="fa-solid fa-cross mt-1 shrink-0 text-ink" aria-hidden="true"></i>
 
     <div class="flex-1 min-w-0">
         <p class="whitespace-pre-line">{{ $topic->current_topic }}</p>

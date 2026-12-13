@@ -1,4 +1,4 @@
-<x-layout :description="__('seo.pages.bible_study_schedule')" class="bg-slate-900" textColor="text-white">
+<x-layout :description="__('seo.pages.bible_study_schedule')" class="bg-slate-900" textColor="text-ink">
 
     <x-slot name="title">{{ __('bible-study-schedule/index.title') }}</x-slot>
 
@@ -44,7 +44,7 @@
                 <div class="flex items-center justify-between px-5 py-3 bg-slate-800 rounded-t-lg">
                     <h3 id="contact_modal_title" class="text-lg font-bold" x-text="contactStudy.heading"></h3>
                     <button type="button" @click="showContactModal = false" aria-label="{{ __('bible-study-schedule/index.close') }}"
-                        class="grid place-items-center size-8 text-slate-300 hover:text-white cursor-pointer">
+                        class="grid place-items-center size-8 text-slate-300 hover:text-ink cursor-pointer">
                         <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
                     </button>
                 </div>
@@ -54,7 +54,7 @@
 
                     <!-- The study clicked, on the colours of its block: title, when, and where when it has a location
                          (linked to Google Maps when it is a place) -->
-                    <div class="mb-5 p-3 border border-white rounded-md text-sm space-y-1"
+                    <div class="mb-5 p-3 border border-btn-line rounded-md text-sm space-y-1"
                         :class="contactStudy.colourClass" :style="contactStudy.colourStyle">
                         <p class="font-medium text-base" x-text="contactStudy.title"></p>
                         <p class="flex gap-2">
@@ -84,12 +84,12 @@
 
                     <div class="flex justify-end gap-3">
                         <button type="button" @click="showContactModal = false"
-                            class="px-6 py-2 bg-slate-900 hover:bg-slate-700 text-white font-medium border border-white rounded-sm cursor-pointer">
+                            class="px-6 py-2 bg-slate-900 hover:bg-slate-700 text-ink font-medium border border-btn-line rounded-sm cursor-pointer">
                             {{ __('bible-study-schedule/index.close') }}
                         </button>
 
                         <a :href="contactStudy.url"
-                            class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium border border-white rounded-sm">
+                            class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium border border-btn-line rounded-sm">
                             {{ __('bible-study-schedule/index.contact_modal_link') }}<i class="fa-solid fa-arrow-right ml-2" aria-hidden="true"></i>
                         </a>
                     </div>

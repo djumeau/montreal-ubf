@@ -26,7 +26,7 @@
         value="{{ old($name, $value) }}"
         placeholder="{{ $placeholder }}"
         @if ($model) x-model="{{ $model }}" @endif
-        class="w-full shadow appearance-none border rounded-sm p-2 focus:outline-none focus:shadow-outline text-sm {{ $fieldErrors->has($name) ? 'border-red-500' : 'border-slate-300' }}"
+        class="w-full shadow appearance-none border rounded-sm p-2 focus:outline-none focus:shadow-outline text-sm {{ $fieldErrors->has($name) ? 'border-red-500' : 'border-field' }}"
     />
 
     @if ($fieldErrors->has($name))

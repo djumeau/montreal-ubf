@@ -44,7 +44,7 @@
         <!-- Passage opens in Bible Gateway (NIV / SG21) -->
         @if ($study->display_passage)
             <a href="{{ $study->bible_gateway_url }}" target="_blank" rel="noopener"
-                class="w-fit text-slate-300 hover:text-white hover:underline">
+                class="w-fit text-slate-300 hover:text-ink hover:underline">
                 {{ $study->display_passage }}
             </a>
         @endif
@@ -67,7 +67,7 @@
                     <li>
                         <a href="{{ route('attachments.show', $file) }}" @if ($isPdf) target="_blank" rel="noopener" @endif
                             title="{{ $label }}"
-                            class="flex items-center gap-2 px-3 py-2 text-sm text-slate-100 border border-slate-600 rounded-sm bg-slate-900/50 hover:bg-sky-950 hover:border-slate-400 transition-colors">
+                            class="flex items-center gap-2 px-3 py-2 text-sm text-slate-100 border border-slate-600 rounded-sm bg-slate-900/50 hover:bg-hover hover:border-slate-400 transition-colors">
                             <i class="fa-solid {{ $isPdf ? 'fa-file-pdf text-red-400' : 'fa-file-word text-sky-400' }}" aria-hidden="true"></i>
                             <span class="flex-1 min-w-0 truncate">{{ $label }}</span>
                             <i class="fa-solid fa-download text-sky-400" aria-hidden="true"></i>

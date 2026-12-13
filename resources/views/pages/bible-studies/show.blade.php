@@ -52,7 +52,7 @@
     // the seo component leaves it out while the page is noindex
 @endphp
 
-<x-layout class="bg-slate-900" textColor="text-white"
+<x-layout class="bg-slate-900" textColor="text-ink"
     :description="$seoDescription"
     :image="$biblestudy->imageUrl('desktop')"
     :noindex="$noindex"
@@ -102,7 +102,7 @@
                         @endphp
                         <li>
                             <a href="{{ route('attachments.show', $file) }}" @if ($isPdf) target="_blank" rel="noopener" @endif
-                                class="flex items-center gap-3 px-3 py-3 text-slate-100 border border-slate-600 rounded-sm bg-slate-900/50 hover:bg-sky-950 hover:border-slate-400 transition-colors">
+                                class="flex items-center gap-3 px-3 py-3 text-slate-100 border border-slate-600 rounded-sm bg-slate-900/50 hover:bg-hover hover:border-slate-400 transition-colors">
                                 <i class="fa-solid {{ $isPdf ? 'fa-file-pdf text-red-400' : 'fa-file-word text-sky-400' }} text-xl" aria-hidden="true"></i>
                                 <span class="flex-1 min-w-0 truncate">{{ $label }}</span>
                                 <i class="fa-solid fa-download text-sky-400" aria-hidden="true"></i>

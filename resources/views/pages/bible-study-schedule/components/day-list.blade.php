@@ -20,7 +20,7 @@
             $dayLabel = ucfirst($day->isoFormat(__('bible-study-schedule/index.list_day_format')));
         @endphp
 
-        <li class="border rounded-sm overflow-hidden {{ $day->isToday() ? 'border-white' : 'border-slate-700' }}"
+        <li class="border rounded-sm overflow-hidden {{ $day->isToday() ? 'border-ink' : 'border-slate-700' }}"
             @if ($day->isToday()) aria-current="date" @endif>
 
             <!-- Header: today's white on blue, as on the week grid -->
@@ -33,7 +33,7 @@
 
                 @if ($editable)
                     <button type="button" @click="openAdd('{{ $day->toDateString() }}', '{{ $addTime }}')"
-                        class="grid place-items-center size-8 shrink-0 border border-white rounded-sm bg-slate-900 hover:bg-slate-700 text-white cursor-pointer"
+                        class="grid place-items-center size-8 shrink-0 border border-btn-line rounded-sm bg-slate-900 hover:bg-slate-700 text-ink cursor-pointer"
                         aria-label="{{ __('dashboard/manage-study-schedule/index.add_event_at') }} {{ $dayLabel }}">
                         <i class="fa-solid fa-plus" aria-hidden="true"></i>
                     </button>

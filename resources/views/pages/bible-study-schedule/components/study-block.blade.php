@@ -31,7 +31,7 @@
     // white text keeps ≥ 4.5:1 on each background, dark text on amber
     $palette = [
         'bg-blue-600 text-white',
-        'bg-amber-400 text-slate-900',
+        'bg-amber-400 text-[#0f172b]', // slate-900, written out: the named colour turns pale in light mode
         'bg-violet-600 text-white',
         'bg-red-600 text-white',
         'bg-green-700 text-white',
@@ -96,8 +96,8 @@
 <{{ $clickable ? 'button' : 'div' }}
     @if ($editable) type="button" @click="openEdit({{ $study->id }})" @endif
     @if ($inquire) type="button" @click="openContact(@js($contactStudy))" @endif
-    {{ $attributes->merge(['class' => "$layoutClass flex items-start gap-2 px-2 py-1 border border-white rounded-md shadow overflow-hidden leading-tight text-left $colour"
-        . ($clickable ? ' border-white cursor-pointer hover:ring-2 hover:ring-white focus-visible:ring-2 focus-visible:ring-white focus:outline-none' : '')]) }}
+    {{ $attributes->merge(['class' => "$layoutClass flex items-start gap-2 px-2 py-1 border border-btn-line rounded-md shadow overflow-hidden leading-tight text-left $colour"
+        . ($clickable ? ' cursor-pointer hover:ring-2 hover:ring-btn-line focus-visible:ring-2 focus-visible:ring-btn-line focus:outline-none' : '')]) }}
     style="{{ $layoutStyle }} {{ $colourStyle }}"
     title="{{ $study->category->label() }} · {{ $time }} – {{ $endTime }} · {{ $study->current_title }}">
     @unless ($narrow)

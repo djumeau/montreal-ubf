@@ -1,6 +1,6 @@
 <!-- Need prayer? Sends to the contact page, with "Prayer Support" chosen as the subject -->
-<aside class="flex flex-col sm:flex-row items-center gap-4 p-5 bg-slate-800/60 border border-white rounded-lg">
-    <span class="shrink-0 grid place-items-center size-14 rounded-full bg-sky-900 outline-1 outline-white"
+<aside class="flex flex-col sm:flex-row items-center gap-4 p-5 bg-slate-800/60 border border-line rounded-lg">
+    <span class="shrink-0 grid place-items-center size-14 rounded-full bg-sky-900 text-white outline-1 outline-btn-line"
         aria-hidden="true">
         <i class="fa-solid fa-hands-praying text-2xl"></i>
     </span>
@@ -11,7 +11,7 @@
     </div>
 
     <a href="{{ route(__('nav.contact.name'), ['inquiry' => \App\Enums\InquiryType::PRAYER->value]) }}"
-        class="shrink-0 inline-flex items-center gap-2 p-2 leading-tight border border-transparent bg-sky-900 hover:bg-sky-950 text-white text-sm font-medium rounded outline-1 outline-white hover:outline-2 focus:shadow-outline cursor-pointer">
+        class="shrink-0 inline-flex items-center gap-2 p-2 leading-tight border border-transparent bg-sky-900 hover:bg-sky-950 text-white text-sm font-medium rounded outline-1 outline-btn-line hover:outline-2 focus:shadow-outline cursor-pointer">
         {{ __('home/prayer.need_button') }}<i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
     </a>
 </aside>

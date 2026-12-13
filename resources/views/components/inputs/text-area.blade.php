@@ -13,7 +13,7 @@
         id="{{ $id }}"
         name="{{ $name }}"
         placeholder="{{ $placeholder }}"
-        class="w-full shadow appearance-none border rounded-sm py-2 px-3 leading-tight focus:outline-none focus:shadow-outline text-sm {{ $errors->has($name) ? 'border-red-500' : 'border-slate-300' }}"
+        class="w-full shadow appearance-none border rounded-sm py-2 px-3 leading-tight focus:outline-none focus:shadow-outline text-sm {{ $errors->has($name) ? 'border-red-500' : 'border-field' }}"
     >{{ old($name, $value) }}</textarea>
 
     @error($name)

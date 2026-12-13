@@ -16,7 +16,7 @@
     <tr class="bg-slate-800">
         <th class="w-14"><span class="sr-only">{{ __('bible-study-schedule/index.time') }}</span></th>
         @foreach ($days as $day)
-            <th scope="col" class="py-2 px-1 font-normal {{ $day->isToday() ? 'bg-blue-600 text-white border border-white' : 'border-l border-slate-700 text-slate-100' }}"
+            <th scope="col" class="py-2 px-1 font-normal {{ $day->isToday() ? 'bg-blue-600 text-white border border-ink' : 'border-l border-slate-700 text-slate-100' }}"
                 @if ($day->isToday()) aria-current="date" @endif>
                 <div class="text-base font-medium">{{ $weekdayName($day) }}</div>
                 <div>{{ $day->isoFormat(__('bible-study-schedule/index.day_format')) }}</div>

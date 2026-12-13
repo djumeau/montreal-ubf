@@ -4,7 +4,7 @@
 
 @endphp
 
-<x-layout :description="__('seo.pages.privacy')" class="bg-slate-900" textColor="text-white">
+<x-layout :description="__('seo.pages.privacy')" class="bg-slate-900" textColor="text-ink">
 
     <x-slot name="title">{{ __('nav.confidentiality.title') }}</x-slot>
 
@@ -23,7 +23,7 @@
     </p>
 
     {{-- Intro Statement --}}
-    <p class="text-xl leading-relaxed px-8 pt-4 mb-8 text-white">
+    <p class="text-xl leading-relaxed px-8 pt-4 mb-8 text-ink">
         {{ __('home/index.privacy.intro') }}
     </p>
 
@@ -31,7 +31,7 @@
     <div class="space-y-8 px-8">
         @foreach (__('home/index.privacy.sections') as $section)
             <section class="space-y-2">
-                <h2 class="text-lg font-bold text-white">
+                <h2 class="text-lg font-bold text-ink">
                     {{ $section['title'] }}
                 </h2>
                 <p class="text-sm leading-relaxed text-slate-200">
@@ -50,7 +50,7 @@
     </div>
 
     {{-- Officer --}}
-    <p class="text-base leading-relaxed pt-8 mb-2 text-white">
+    <p class="text-base leading-relaxed pt-8 mb-2 text-ink">
         <span class="font-medium">{{ __('home/index.privacy.contact') }}
             @if ($isFrench)
             : @else:
@@ -60,7 +60,7 @@
     </p>
 
     {{-- Email --}}
-    <p class="text-base leading-relaxed mb-2 text-white">
+    <p class="text-base leading-relaxed mb-2 text-ink">
         <i class="fa-solid fa-envelope"></i> <a href="mailto:{{ __('home/index.privacy.email') }}"
             class="hover:underline">{{ __('home/index.privacy.email') }}</a>
     </p>
