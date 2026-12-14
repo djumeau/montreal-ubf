@@ -62,6 +62,22 @@ Route::get('/confidentialite', [ConfidentialityPolicyController::class, 'index']
 
 Route::get('/language/{locale}', [SwitchLanguageController::class, 'setLocale'])->name('locale');
 
+// Addresses of earlier versions of the site, still known to Google and in old links (Search Console, "Not found (404)"):
+// sent for good (301) to today's page. Old pages with no equivalent (news, view-pdf...) are left as 404 on purpose
+foreach ([
+    '/fr' => '/',
+    '/index.html' => '/',
+    '/index_fr.html' => '/',
+    '/about.html' => '/about',
+    '/en/about' => '/about',
+    '/en/event/list' => '/events',
+    '/event/list' => '/evenements',
+    '/fr/privacy' => '/confidentialite',
+    '/donnez' => '/donner',
+] as $old => $current) {
+    Route::permanentRedirect($old, $current);
+}
+
 // Sitemap for search engines: the public pages and events in both languages (listed in public/robots.txt)
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 

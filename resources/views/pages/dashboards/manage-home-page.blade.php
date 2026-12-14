@@ -289,7 +289,7 @@
                                 </div>
                             @endif
 
-                            <div class="flex gap-3 overflow-x-auto pb-3 [scrollbar-width:thin] [scrollbar-color:var(--color-slate-500)_transparent]">
+                            <div class="flex gap-3 overflow-x-auto pb-3 [scrollbar-thin] [scrollbar-color:var(--color-slate-500)_transparent]">
                                 @foreach ($slides as $slide)
                                     @php $previewIndex = $previewSlides->search(fn ($previewSlide) => $previewSlide['slug'] === $slide['slug']); @endphp
 
@@ -353,7 +353,7 @@
                                                 @method('DELETE')
                                                 <span class="text-amber-300">{{ $text('delete_slide_confirm') }}</span>
                                                 <button type="button" @click="confirming = false"
-                                                    class="px-2 py-1 border border-white rounded-sm hover:bg-sky-950/50 cursor-pointer">
+                                                    class="px-2 py-1 border border-white rounded-sm hover:bg-btn-hover cursor-pointer">
                                                     {{ __('dashboard/index.no') }}
                                                 </button>
                                                 <button type="submit"
