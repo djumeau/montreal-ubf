@@ -115,11 +115,16 @@ class HeroImages
     }
 
     /**
-     * Choose the slide of link previews and make its copy (see makeShareImage), or choose none (null).
+     * Choose the slide of link previews and make its copy (see makeShareImage), or choose none (null). The text that
+     * described the former image is cleared.
      */
     public static function setShareSlug(?string $slug): void
     {
         $disk = Storage::disk(self::DISK);
+
+        if ($slug !== self::shareSlug()) {
+            SiteText::clearImageAlt();
+        }
 
         if ($slug === null) {
             $disk->delete([self::SHARE_FILE, self::SHARE_IMAGE]);

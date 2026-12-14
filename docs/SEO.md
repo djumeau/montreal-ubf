@@ -8,7 +8,7 @@ What search engines and link previews (Facebook, WhatsApp, …) see. Progress an
 
 - `title` (the `title` slot): shown as "Montreal UBF | Page", or "CBU Montréal | Page" in French. The home page passes none: the words written on Manage Home Page follow the site's name (`SiteText::title()`);
 - `description`: a page's own text from [lang/en_CA/seo.php](../lang/en_CA/seo.php) (`seo.pages.*`), or built from its data on event and Bible study pages; cut to about 160 characters. Pages that give none, the home page included, use the one written on Manage Home Page (`SiteText::description()`), else `seo.default_description`. The Events page names the next event open to everyone, Sunday services aside (`seo.next_event`), and uses `seo.pages.events` when there is none;
-- `image`: the link-preview image, else the slide chosen on Manage Home Page (`HeroImages::shareImage()`, saved as a 1200×630 copy), else the church photo;
+- `image`: the link-preview image, else the slide chosen on Manage Home Page (`HeroImages::shareImage()`, saved as a 1200×630 copy), else the church photo. `og:image:alt` says what that picture shows (`SiteText::imageAlt()`): the text written on Manage Home Page, cleared when the picture changes, or `seo.default_image_alt` for the church photo. A slide without a text, or a page's own image, has no such tag;
 - `noindex`: keeps a page out of search engines. Dashboards, login, register and the study form have it; so do events for members only and Bible studies without a question sheet;
 - `structuredData`: schema.org data in JSON-LD, left out on `noindex` pages. Event pages give `Event::structuredData()` (dates, place, images, description, organizer), Bible study pages `BibleStudy::breadcrumbData()`.
 

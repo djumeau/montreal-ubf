@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Support\HeroImages;
 use App\Support\SiteText;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -93,6 +94,48 @@ class SiteTextTest extends TestCase
 
         // And the form shows what was saved
         $this->get(route('manage-home-page'))->assertOk()->assertSee('Study the Bible with us.');
+    }
+
+    public function test_the_link_preview_image_is_described_until_it_changes(): void
+    {
+        $alt = fn (string $text) => '<meta property="og:image:alt" content="' . e($text) . '">';
+        $disk = Storage::disk(HeroImages::DISK);
+
+        // No slide chosen: the church photo, in each language
+        $this->get(route('home.en'))->assertSee($alt(__('seo.default_image_alt', [], 'en_CA')), false);
+        $this->get(route('home'))->assertSee($alt(__('seo.default_image_alt', [], 'fr_CA')), false);
+
+        foreach (['wheel', 'church'] as $slug) {
+            foreach (HeroImages::TYPES as $type) {
+                $disk->put("home/{$slug}-{$type}.jpg", UploadedFile::fake()->image('slide.jpg', 1200, 675)->getContent());
+            }
+        }
+
+        // A slide nobody has described: no tag
+        $this->actingAs($this->admin())->post(route('hero-images.share', 'wheel'))->assertSessionHasNoErrors();
+        $this->get(route('home.en'))->assertDontSee('og:image:alt', false);
+
+        $texts = ['title_en' => 'Bible study', 'image_en' => 'Friends by the "big" wheel', 'image_fr' => "Des amis devant la roue, l'été"];
+        $this->put(route('site-text.update'), $texts)->assertSessionHasNoErrors();
+        $this->get(route('home.en'))->assertSee($alt($texts['image_en']), false);
+        $this->get(route('home'))->assertSee($alt($texts['image_fr']), false);
+        $this->get(route('manage-home-page'))->assertOk()->assertSee('site_image_en', false);
+
+        // An event's page shows the event's own image, not this one
+        $this->get(route('events.show', $this->event([])))->assertOk()->assertDontSee('og:image:alt', false);
+
+        // Same slide chosen again: kept. Its desktop image replaced, or another slide chosen: cleared, the title stays
+        $this->post(route('hero-images.share', 'wheel'));
+        $this->assertSame($texts['image_en'], SiteText::all()['image_en']);
+
+        $this->post(route('hero-images.store'), ['desktop' => UploadedFile::fake()->image('wheel-desktop.jpg', 1200, 675)])->assertSessionHasNoErrors();
+        $this->assertNull(SiteText::all()['image_en']);
+
+        $this->put(route('site-text.update'), $texts);
+        $this->post(route('hero-images.share', 'church'));
+        $this->assertNull(SiteText::all()['image_en']);
+        $this->assertNull(SiteText::all()['image_fr']);
+        $this->assertSame('Bible study', SiteText::all()['title_en']);
     }
 
     public function test_texts_too_long_are_refused(): void

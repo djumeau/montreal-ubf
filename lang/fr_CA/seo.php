@@ -6,6 +6,9 @@ return [
     "site_name" => "CBU Montréal",
     "default_description" => "Une communauté chrétienne d'étudiants et de familles à Montréal, dédiée à l'étude biblique et à l'évangélisation sur les campus du monde entier.",
 
+    // Photo de l'église (public/images/ministry), l'image des aperçus de liens quand aucune diapositive n'est choisie : ce qu'elle montre
+    "default_image_alt" => "Des membres de CBU Montréal, assis et debout en rangées pour une photo de groupe",
+
     // Descriptions des pages au contenu fixe (moins de 160 caractères environ chacune)
     "pages" => [
         "about" => "Fondée en 1991, CBU Montréal fait partie de l'Église University Bible Fellowship, un ministère dans 96 pays. Découvrez notre mission et notre confession de foi.",

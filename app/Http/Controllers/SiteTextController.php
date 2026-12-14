@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 
 class SiteTextController extends Controller
 {
-    // @desc Save the home page's title and the site's description for search results and link previews, in both languages
+    // @desc Save the home page's title, the site's description and what its image shows, for search results and link previews, in both languages
     // @route PUT /manage-home-page/site-text
     public function update(Request $request): RedirectResponse
     {

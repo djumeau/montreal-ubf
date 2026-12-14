@@ -6,6 +6,9 @@ return [
     "site_name" => "Montreal UBF",
     "default_description" => "A Christian community of students and families in Montreal, dedicated to Bible study and to sharing the gospel on campuses around the world.",
 
+    // Church photo (public/images/ministry), the link-preview image when no slide is chosen: what it shows
+    "default_image_alt" => "Members of Montreal UBF, seated and standing in rows for a group photo",
+
     // Descriptions of the pages with fixed content (under about 160 characters each)
     "pages" => [
         "about" => "Founded in 1991, Montreal UBF is part of the University Bible Fellowship church, a ministry in 96 countries. Read our mission and statement of faith.",

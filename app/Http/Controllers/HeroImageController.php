@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Support\HeroImages;
 use App\Support\ImageOptimizer;
+use App\Support\SiteText;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -60,9 +61,10 @@ class HeroImageController extends Controller
             // smaller than other mobile images (see ImageOptimizer::SIZES)
             ImageOptimizer::store($file, HeroImages::DIRECTORY, "{$slug}-{$type}", HeroImages::DISK, $type === 'mobile' ? 'slide-mobile' : $type);
 
-            // New desktop image of the slide of link previews: their copy is made again from it
+            // New desktop image of the slide of link previews: their copy is made again from it, and the text that described the old one is cleared
             if ($type === 'desktop' && $slug === HeroImages::shareSlug()) {
                 HeroImages::makeShareImage();
+                SiteText::clearImageAlt();
             }
         }
 

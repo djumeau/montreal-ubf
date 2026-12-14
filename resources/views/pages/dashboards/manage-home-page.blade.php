@@ -388,10 +388,10 @@
                                         @php
                                             $field = "{$name}_{$language}";
                                             $error = $errors->saveSiteText->first($field);
-                                            $example = __('dashboard/manage-home-page/index.site_text_title_example', [], $locale);
-                                            $hint = $name === 'title'
-                                                ? $text('site_text_title_hint', ['example' => __('seo.site_name', [], $locale) . ' | ' . $example])
-                                                : $text('site_text_description_hint');
+                                            $example = $name === 'description'
+                                                ? __('seo.default_description', [], $locale)
+                                                : __("dashboard/manage-home-page/index.site_text_{$name}_example", [], $locale);
+                                            $hint = $text("site_text_{$name}_hint", ['example' => __('seo.site_name', [], $locale) . ' | ' . $example]);
                                         @endphp
 
                                         <!-- The counter turns amber at the limit, where the field stops taking letters -->
@@ -402,13 +402,13 @@
                                                     aria-hidden="true"><span x-text="value.length">0</span> / {{ $max }}</span>
                                             </div>
 
-                                            @if ($name === 'title')
+                                            @if ($name !== 'description')
                                                 <input id="site_{{ $field }}" type="text" name="{{ $field }}" x-model="value" maxlength="{{ $max }}"
                                                     lang="{{ $language }}" placeholder="{{ $example }}" aria-describedby="site_{{ $field }}_hint"
                                                     class="w-full px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 bg-slate-800 border {{ $error ? 'border-red-500' : 'border-slate-500' }} rounded-sm">
                                             @else
                                                 <textarea id="site_{{ $field }}" name="{{ $field }}" x-model="value" maxlength="{{ $max }}" rows="4"
-                                                    lang="{{ $language }}" placeholder="{{ __('seo.default_description', [], $locale) }}" aria-describedby="site_{{ $field }}_hint"
+                                                    lang="{{ $language }}" placeholder="{{ $example }}" aria-describedby="site_{{ $field }}_hint"
                                                     class="w-full px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 bg-slate-800 border {{ $error ? 'border-red-500' : 'border-slate-500' }} rounded-sm"></textarea>
                                             @endif
 

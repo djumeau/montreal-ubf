@@ -27,7 +27,7 @@
         ->toString();
 
     // Image of link previews: the page's own, else the slide chosen on Manage Home Page, else the site's photo
-    $imageWidth = $imageHeight = null;
+    $imageWidth = $imageHeight = $imageAlt = null;
 
     if ($image) {
         $imageUrl = \Illuminate\Support\Str::startsWith($image, ['http://', 'https://'])
@@ -35,6 +35,7 @@
             : asset(ltrim($image, './'));
     } else {
         ['url' => $imageUrl, 'width' => $imageWidth, 'height' => $imageHeight] = \App\Support\HeroImages::siteImage();
+        $imageAlt = \App\Support\SiteText::imageAlt();
     }
 
     // Canonical URL: the page without its query string, except the page number of a paginated list
@@ -92,6 +93,11 @@
     {{-- Lets Facebook show the picture from the first share, before it has fetched the image --}}
     <meta property="og:image:width" content="{{ $imageWidth }}">
     <meta property="og:image:height" content="{{ $imageHeight }}">
+@endif
+
+@if ($imageAlt)
+    {{-- What the picture shows, read aloud by screen readers --}}
+    <meta property="og:image:alt" content="{{ $imageAlt }}">
 @endif
 
     <meta property="og:locale" content="{{ $locale }}">
