@@ -355,7 +355,7 @@ class AnalyticsReport
         })->values();
 
         if ($small->isNotEmpty()) {
-            $shown->push(['label' => __('dashboard/analytics/index.other_places', ['count' => $small->count()]), 'code' => null, 'total' => (int) $small->sum('total'), 'other' => true]);
+            $shown->push(['label' => trans_choice('dashboard/analytics/index.other_places', $small->count(), ['count' => $small->count()]), 'code' => null, 'total' => (int) $small->sum('total'), 'other' => true]);
         }
 
         return ['rows' => $shown, 'unknown' => (clone $query)->whereNull('location_id')->count()];

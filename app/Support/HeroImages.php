@@ -31,6 +31,9 @@ class HeroImages
     public const SHARE_HEIGHT = 630;
     public const SHARE_QUALITY = 80;
 
+    // Photo of the church, under public/: stands for the site when no slide is chosen
+    public const DEFAULT_IMAGE = 'images/ministry/2026-08-11_mtl_ubf.jpeg';
+
     /**
      * Slides of the folder, newest first: ['slug', 'complete', 'uploaded_at', 'desktop' => image|null, 'mobile' => image|null],
      * an image being ['name', 'url', 'uploaded_at'].
@@ -202,5 +205,20 @@ class HeroImages
             'width' => $width,
             'height' => $height,
         ];
+    }
+
+    /**
+     * Image that stands for the site, ['url', 'width', 'height']: the slide chosen (see shareImage), else the church photo.
+     * Used by link previews (components/seo) and by the JSON API (GET /api/site), so both show the same picture.
+     */
+    public static function siteImage(): array
+    {
+        if ($image = self::shareImage()) {
+            return $image;
+        }
+
+        [$width, $height] = @getimagesize(public_path(self::DEFAULT_IMAGE)) ?: [null, null];
+
+        return ['url' => asset(self::DEFAULT_IMAGE), 'width' => $width, 'height' => $height];
     }
 }

@@ -8,8 +8,11 @@ use App\Enums\Role;
 use App\Models\ApiClient;
 use App\Models\Event;
 use App\Models\PrayerTopic;
+use App\Support\HeroImages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
@@ -176,6 +179,34 @@ class FeedApiTest extends TestCase
         $zoom = collect($response->json('data'))->firstWhere('title.en', 'Zoom event');
         $this->assertTrue($zoom['online']);
         $this->assertNull($zoom['location']);
+    }
+
+    public function test_the_site_sends_its_name_home_pages_and_the_church_photo_when_no_image_is_chosen(): void
+    {
+        Storage::fake(HeroImages::DISK);
+
+        $this->getJson('/api/site')
+            ->assertOk()
+            ->assertJsonPath('data.name', ['en' => 'Montreal UBF', 'fr' => 'CBU Montréal'])
+            ->assertJsonPath('data.url', ['en' => route('home.en'), 'fr' => route('home')])
+            ->assertJsonPath('data.image.url', asset(HeroImages::DEFAULT_IMAGE))
+            ->assertJsonPath('meta.role', 'guest');
+    }
+
+    public function test_the_site_sends_the_image_chosen_for_link_previews(): void
+    {
+        Storage::fake(HeroImages::DISK);
+        UploadedFile::fake()->image('sunset-desktop.jpg', 1920, 1080)->storeAs(HeroImages::DIRECTORY, 'sunset-desktop.jpg', HeroImages::DISK);
+        HeroImages::setShareSlug('sunset');
+
+        $image = $this->getJson('/api/site')->assertOk()->json('data.image');
+
+        $this->assertStringContainsString('/private/home/share-image.jpg?v=', $image['url']);
+        $this->assertSame([HeroImages::SHARE_WIDTH, HeroImages::SHARE_HEIGHT], [$image['width'], $image['height']]);
+
+        // Open to anyone, and the same picture as the home page's link preview
+        $this->get($image['url'])->assertOk();
+        $this->get(route('home'))->assertSee('<meta property="og:image" content="' . $image['url'] . '">', false);
     }
 
     public function test_event_times_are_sent_as_montreal_clock_times(): void

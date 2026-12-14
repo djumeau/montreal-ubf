@@ -66,7 +66,7 @@ The details live in [docs](docs):
 | [docs/SEO.md](docs/SEO.md) | Search engines and link previews: the `seo` component, the sitemap, Google's data (JSON-LD), Search Console, domains, page speed |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Updating the live site, the maintenance routes, the cron job for scheduled tasks |
 | [docs/ANALYTICS.md](docs/ANALYTICS.md) | Running the site's own analytics: settings, location databases, bot filtering |
-| [docs/API.md](docs/API.md) | The JSON API (events, prayer topics) and how a partner site connects to it; tokens |
+| [docs/API.md](docs/API.md) | The JSON API (events, prayer topics, the site's name and image) and how a partner site connects to it; tokens |
 | [docs/ANALYTICS_IMPLEMENTATION.md](docs/ANALYTICS_IMPLEMENTATION.md) | The analytics specification and the decisions taken |
 | [docs/TODO.md](docs/TODO.md) | Open work, progress and what was done when |
 

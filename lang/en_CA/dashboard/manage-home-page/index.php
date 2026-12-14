@@ -54,4 +54,9 @@ return [
     "share_use" => "Use for link previews",
     "share_current" => "Link preview image",
     "share_saved" => "Link preview image saved.",
+    "share_help_title" => "Choose the picture that represents the home page on social media",
+    "share_help_choose" => "Click \":button\" under the slide you want. It then shows the green \":badge\" label; only one slide can have it.",
+    "share_help_paste" => "Paste the home page's address in your post or message (Facebook, WhatsApp, …); the picture appears by itself:",
+    "share_help_refresh" => "Still seeing the old picture? These apps keep it for a while. For Facebook, enter the address in its Sharing Debugger (developers.facebook.com/tools/debug) and click \"Scrape Again\".",
+    "share_help_scope" => "Other pages without a picture of their own use it too. Partner websites receive it too, in the JSON feed (/api/site), to represent our site. Events in the feed keep their own images (Manage Schedule).",
 ];

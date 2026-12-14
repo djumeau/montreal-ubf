@@ -197,6 +197,8 @@ class AnalyticsDashboardTest extends TestCase
 
     public function test_small_cities_are_grouped_as_other(): void
     {
+        app()->setLocale('en_CA');
+
         foreach (range(1, 5) as $i) {
             $this->pageView('2026-11-18', 'about', str_repeat((string) $i, 16));                  // Sherbrooke: 5
         }
@@ -204,11 +206,29 @@ class AnalyticsDashboardTest extends TestCase
 
         $cities = $this->report()->locations('city');
 
-        $this->assertSame(['Sherbrooke, QC, Canada', __('dashboard/analytics/index.other_places', ['count' => 1])], $cities['rows']->pluck('label')->all());
+        $this->assertSame(['Sherbrooke, QC, Canada', 'Other (1 place)'], $cities['rows']->pluck('label')->all());
         $this->assertSame([5, 1], $cities['rows']->pluck('total')->all());
 
         // Countries are never grouped
         $this->assertSame(['Canada', 'France'], $this->report()->locations('country')['rows']->pluck('label')->all());
+    }
+
+    public function test_the_other_label_is_singular_or_plural_in_both_languages(): void
+    {
+        $this->pageView('2026-11-18'); // Sherbrooke: 1, so grouped
+
+        // Written out, not built with trans_choice: the test must see what the reader sees
+        foreach (['en_CA' => 'Other (1 place)', 'fr_CA' => 'Autres (1 lieu)'] as $locale => $label) {
+            app()->setLocale($locale);
+            $this->assertSame([$label], $this->report()->locations('city')['rows']->pluck('label')->all());
+        }
+
+        $this->pageView('2026-11-18', 'about', 'ffffffffffffffff', ['location_id' => $this->paris->id]);
+
+        foreach (['en_CA' => ['/analytics', 'Other (2 places)'], 'fr_CA' => ['/analytique', 'Autres (2 lieux)']] as $locale => [$url, $label]) {
+            $this->withCookie('locale', $locale)->actingAs($this->admin)->get("{$url}?section=locations")
+                ->assertOk()->assertSee($label)->assertDontSee('[2,*]', false);
+        }
     }
 
     public function test_documents_show_the_study_and_survive_its_deletion(): void

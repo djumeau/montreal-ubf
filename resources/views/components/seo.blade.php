@@ -30,11 +30,8 @@
         $imageUrl = \Illuminate\Support\Str::startsWith($image, ['http://', 'https://'])
             ? $image
             : asset(ltrim($image, './'));
-    } elseif ($shareImage = \App\Support\HeroImages::shareImage()) {
-        ['url' => $imageUrl, 'width' => $imageWidth, 'height' => $imageHeight] = $shareImage;
     } else {
-        $imageUrl = asset('images/ministry/2026-08-11_mtl_ubf.jpeg');
-        [$imageWidth, $imageHeight] = @getimagesize(public_path('images/ministry/2026-08-11_mtl_ubf.jpeg')) ?: [null, null];
+        ['url' => $imageUrl, 'width' => $imageWidth, 'height' => $imageHeight] = \App\Support\HeroImages::siteImage();
     }
 
     // Canonical URL: the page without its query string, except the page number of a paginated list

@@ -272,6 +272,21 @@
 
                             @if ($slides->isEmpty())
                                 <p class="py-4 text-center text-sm text-slate-400">{{ $text('library_empty') }}</p>
+                            @else
+                                <!-- Choosing the picture that represents the home page when its link is pasted on social media -->
+                                <div id="share-instructions" class="mb-3 p-3 rounded-sm bg-black/30 text-xs text-slate-300">
+                                    <h5 class="mb-2 text-sm font-bold text-slate-100">
+                                        <i class="fa-solid fa-share-nodes mr-1 text-blue-400" aria-hidden="true"></i>{{ $text('share_help_title') }}
+                                    </h5>
+
+                                    <ol class="space-y-1 list-decimal pl-4 marker:text-blue-400">
+                                        <li>{{ $text('share_help_choose', ['button' => $text('share_use'), 'badge' => $text('share_current')]) }}</li>
+                                        <li>{{ $text('share_help_paste') }} <code class="px-1.5 py-0.5 rounded-sm bg-slate-700 text-slate-100 break-all">{{ route(app()->getLocale() === 'fr_CA' ? 'home' : 'home.en') }}</code></li>
+                                        <li>{{ $text('share_help_refresh') }}</li>
+                                    </ol>
+
+                                    <p class="mt-2 text-slate-400">{{ $text('share_help_scope') }}</p>
+                                </div>
                             @endif
 
                             <div class="flex gap-3 overflow-x-auto pb-3 [scrollbar-width:thin] [scrollbar-color:var(--color-slate-500)_transparent]">

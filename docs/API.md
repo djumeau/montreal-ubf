@@ -1,6 +1,6 @@
 # JSON API: connecting a partner site
 
-How a partner site, such as `www.university-bible-fellowship.ca` (Laravel 13), shows this site's **events** and **prayer topics**.
+How a partner site, such as `www.university-bible-fellowship.ca` (Laravel 13), shows this site's **events** and **prayer topics**, and a card linking to it with its **name and image**.
 
 - Base URL: `https://montreal.university-bible-fellowship.ca/api`
 - Format: JSON, both languages in every item (`en` and `fr`), so the partner site picks the one it shows.
@@ -69,7 +69,27 @@ Prayer topics in the order set on Manage Prayer Topics, each with its subtopics.
 }
 ```
 
-Both endpoints also return `"meta": { "role": "guest" }`: the role the answer was made for.
+### `GET /api/site`
+
+The site itself, for a card or a link on the partner site. Public, and the same whatever the token.
+
+```json
+{
+  "name": { "en": "Montreal UBF", "fr": "CBU Montréal" },
+  "description": { "en": "A Christian community of students and families in Montreal…", "fr": "Une communauté chrétienne d'étudiants et de familles à Montréal…" },
+  "url": { "en": "https://…/en", "fr": "https://…" },
+  "image": { "url": "https://…/share-image.jpg?v=1765700000", "width": 1200, "height": 630 }
+}
+```
+
+- `data` is a single object here, not a list.
+- `image` is the slide chosen with **Use for link previews** on **Manage Home Page → Image Library**: the same picture Facebook and WhatsApp show. When none is chosen, it is the church photo.
+- The end of the image address (`?v=…`) changes when the picture does, so browsers fetch the new one. Use the address as received rather than copying it into a page.
+- `width` and `height` can be `null` if the image can't be measured.
+
+### Every endpoint
+
+The items above are in `"data"`. Each endpoint also returns `"meta": { "role": "guest" }`: the role the answer was made for.
 
 ### Responses
 
@@ -85,7 +105,7 @@ Both endpoints also return `"meta": { "role": "guest" }`: the role the answer wa
 
 | The partner site shows | Token |
 |---|---|
-| Public events and prayer topics only | **No.** Call the API without one. |
+| Public events, prayer topics and the site's card only | **No.** Call the API without one. |
 | Events reserved for members (or another role) | **Yes**, and only from the partner site's **server**. |
 
 **Never put a token in browser JavaScript, a Blade view, or Git.** Anyone can read a page's JavaScript, so they could copy the token and receive members-only events. Without a token, the API can also be called directly from the browser: it allows any origin (CORS).
@@ -139,7 +159,7 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Events and prayer topics from the Montréal UBF site's JSON API, cached so the partner site stays fast
+ * Events, prayer topics and the site's card from the Montréal UBF site's JSON API, cached so the partner site stays fast
  * and keeps showing the last good copy if the API is unreachable.
  */
 class MontrealUbfFeed
@@ -152,6 +172,12 @@ class MontrealUbfFeed
     public function prayerTopics(): array
     {
         return $this->get('prayer-topics');
+    }
+
+    // Name, description, home page and image of the Montréal site; empty if it was never reached
+    public function site(): array
+    {
+        return $this->get('site');
     }
 
     private function get(string $endpoint, array $query = []): array
@@ -195,12 +221,21 @@ public function index(MontrealUbfFeed $feed)
     return view('montreal.index', [
         'events' => $feed->events(),
         'prayerTopics' => $feed->prayerTopics(),
+        'site' => $feed->site(),
     ]);
 }
 ```
 
 ```blade
 @php($lang = app()->getLocale() === 'fr_CA' ? 'fr' : 'en')
+
+@if ($site)
+    <a href="{{ $site['url'][$lang] }}">
+        <img src="{{ $site['image']['url'] }}" alt="" width="{{ $site['image']['width'] }}" height="{{ $site['image']['height'] }}" loading="lazy">
+        <h2>{{ $site['name'][$lang] }}</h2>
+        <p>{{ $site['description'][$lang] }}</p>
+    </a>
+@endif
 
 @foreach ($events as $event)
     <article>
@@ -242,6 +277,7 @@ Escape every text field with `{{ }}`. Only `description_html` and `post_event_su
 ## Where this lives on the Montréal UBF site
 
 - Routes: `routes/api.php`; controller: `app/Http/Controllers/Api/FeedController.php`
+- Image of `/api/site` and of link previews: `HeroImages::siteImage()` in `app/Support/HeroImages.php`
 - Role per token: `app/Http/Middleware/ResolveApiRole.php`; clients: `app/Models/ApiClient.php`
 - API Access page (Administrators): `app/Http/Controllers/ApiClientController.php`, gate `manage-api-clients`
 - Tests: `tests/Feature/Api/FeedApiTest.php`, `tests/Feature/ApiAccessTest.php`

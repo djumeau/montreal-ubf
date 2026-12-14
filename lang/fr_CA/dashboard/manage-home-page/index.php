@@ -54,4 +54,9 @@ return [
     "share_use" => "Utiliser pour les aperçus de liens",
     "share_current" => "Image des aperçus de liens",
     "share_saved" => "Image des aperçus de liens enregistrée.",
+    "share_help_title" => "Choisir l'image qui représente la page d'accueil sur les réseaux sociaux",
+    "share_help_choose" => "Cliquez sur « :button » sous la diapositive voulue. Elle porte alors l'étiquette verte « :badge »; une seule diapositive peut l'avoir.",
+    "share_help_paste" => "Collez l'adresse de la page d'accueil dans votre publication ou votre message (Facebook, WhatsApp, …); l'image apparaît d'elle-même :",
+    "share_help_refresh" => "L'ancienne image s'affiche encore? Ces applications la gardent un certain temps. Pour Facebook, entrez l'adresse dans son outil de débogage du partage (developers.facebook.com/tools/debug) et demandez une nouvelle analyse.",
+    "share_help_scope" => "Les autres pages qui n'ont pas leur propre image l'utilisent aussi. Les sites partenaires la reçoivent également, dans le flux JSON (/api/site), pour représenter notre site. Les événements du flux gardent leurs propres images (Gérer l'horaire).",
 ];

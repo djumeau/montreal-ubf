@@ -13,9 +13,11 @@ use Illuminate\Support\Facades\Route;
 | or less with ?role=member (ResolveApiRole). Tokens are made by an Administrator on the dashboard's API Access page
 | (/api-access), shown once. Connecting a partner site: docs/API.md.
 | Prayer topics: always Guest ones only, whatever the token (topics for the User role and above stay within the church ministry).
+| Site: name, home page addresses and the image chosen on Manage Home Page; public, the same whatever the token.
 */
 
 Route::middleware([ResolveApiRole::class, 'throttle:60,1'])->group(function () {
     Route::get('/events', [FeedController::class, 'events'])->name('api.events');
     Route::get('/prayer-topics', [FeedController::class, 'prayerTopics'])->name('api.prayer-topics');
+    Route::get('/site', [FeedController::class, 'site'])->name('api.site');
 });

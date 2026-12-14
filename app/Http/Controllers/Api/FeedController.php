@@ -8,13 +8,16 @@ use App\Http\Resources\EventResource;
 use App\Http\Resources\PrayerTopicResource;
 use App\Models\Event;
 use App\Models\PrayerTopic;
+use App\Support\HeroImages;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
  * JSON API read by other websites (routes/api.php). Events are answered with the role worked out by the
- * ResolveApiRole middleware: Guest without a token, up to the client's max_role with one. Prayer topics are always public ones.
+ * ResolveApiRole middleware: Guest without a token, up to the client's max_role with one. Prayer topics are always public ones,
+ * and the site's card is the same for everyone.
  */
 class FeedController extends Controller
 {
@@ -55,6 +58,24 @@ class FeedController extends Controller
             ->get();
 
         return PrayerTopicResource::collection($topics)->additional(['meta' => ['role' => $role->value]]);
+    }
+
+    // @desc The site itself, for a card or link on another website: its name, description and home page in both languages,
+    //       and the image chosen on Manage Home Page ("Use for link previews"), else the church photo. Same for every role
+    // @route GET /api/site
+    public function site(): JsonResponse
+    {
+        $text = fn (string $key) => ['en' => __($key, [], 'en_CA'), 'fr' => __($key, [], 'fr_CA')];
+
+        return response()->json([
+            'data' => [
+                'name' => $text('seo.site_name'),
+                'description' => $text('seo.default_description'),
+                'url' => ['en' => route('home.en'), 'fr' => route('home')],
+                'image' => HeroImages::siteImage(),
+            ],
+            'meta' => ['role' => Role::GUEST->value],
+        ]);
     }
 
     /**
