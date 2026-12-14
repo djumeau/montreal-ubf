@@ -5,6 +5,12 @@
 
     RewriteEngine On
 
+    # One address for the site: www.montreal... -> montreal... (permanent), so search engines don't see two copies.
+    # /.well-known is left alone: cPanel uses it to renew the SSL certificate
+    RewriteCond %{HTTP_HOST} ^www\.montreal\.university-bible-fellowship\.ca$ [NC]
+    RewriteCond %{REQUEST_URI} !^/\.well-known/
+    RewriteRule ^ https://montreal.university-bible-fellowship.ca%{REQUEST_URI} [L,R=301]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
