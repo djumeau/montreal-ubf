@@ -106,6 +106,7 @@ Done so far: page titles and descriptions, link-preview image (Manage Home Page)
 
 ## Done
 
+- 2026-12-14: home page title and site description editable in Manage Home Page (`SiteText`); the Events page description names the next event
 - 2026-12-08: description and post-event summary fields in Manage Schedule; Christmas 2026 description written; image backups deleted
 - 2026-12-08: README SEO section, `/en` and `/nous-joindre` under Localization, link-preview image under Manage Home Page
 - 2026-12-08: Bible study pages: their own page, open to search engines once a study has a question sheet (sitemap 46 to 186 pages), search description, breadcrumbs

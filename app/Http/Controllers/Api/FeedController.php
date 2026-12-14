@@ -9,6 +9,7 @@ use App\Http\Resources\PrayerTopicResource;
 use App\Models\Event;
 use App\Models\PrayerTopic;
 use App\Support\HeroImages;
+use App\Support\SiteText;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -70,7 +71,7 @@ class FeedController extends Controller
         return response()->json([
             'data' => [
                 'name' => $text('seo.site_name'),
-                'description' => $text('seo.default_description'),
+                'description' => ['en' => SiteText::description('en_CA'), 'fr' => SiteText::description('fr_CA')],
                 'url' => ['en' => route('home.en'), 'fr' => route('home')],
                 'image' => HeroImages::siteImage(),
             ],

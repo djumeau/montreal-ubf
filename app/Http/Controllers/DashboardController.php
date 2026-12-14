@@ -8,6 +8,7 @@ use App\Models\BibleStudy;
 use App\Models\StudySeries;
 use App\Models\User;
 use App\Support\HeroImages;
+use App\Support\SiteText;
 
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -112,7 +113,10 @@ class DashboardController extends Controller
         // Slide used as the image of link previews (Facebook, WhatsApp, …), if any
         $shareSlug = HeroImages::shareSlug();
 
-        return view('pages.dashboards.manage-home-page', compact('user', 'slides', 'shareSlug'));
+        // Title and description of the site in search results and link previews (null: not written)
+        $siteText = SiteText::all();
+
+        return view('pages.dashboards.manage-home-page', compact('user', 'slides', 'shareSlug', 'siteText'));
     }
 
 }

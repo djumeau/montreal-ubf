@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\EventCategory;
+use App\Enums\Role;
 use App\Models\Event;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\Collection;
@@ -47,7 +49,17 @@ class EventController extends Controller
         $upcoming = $upcoming ? $this->paginate($upcoming, 'upcoming') : null;
         $past = $past ? $this->paginate($past, 'past') : null;
 
-        return view('pages.events.index', compact('upcoming', 'past', 'show', 'search'));
+        // Named in the page's description (search results, link previews): the next event open to everyone, whoever is
+        // looking and whatever the filters. The weekly Sunday service is left out, it would always be the next one
+        $nextEvent = Event::publicListing()
+            ->where('minimum_profile', Role::GUEST)
+            ->where('category', '!=', EventCategory::SUNDAY_SERVICE)
+            ->where('start_date', '>=', now()->startOfDay())
+            ->upcoming()
+            ->orderBy('start_date')
+            ->first();
+
+        return view('pages.events.index', compact('upcoming', 'past', 'show', 'search', 'nextEvent'));
     }
 
     // Paginates an already loaded list (the search is finished in PHP, so the database cannot page it).

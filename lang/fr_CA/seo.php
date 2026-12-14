@@ -17,6 +17,9 @@ return [
         "privacy" => "Comment CBU Montréal traite vos renseignements personnels selon la Loi 25 du Québec : ce que le site recueille, pourquoi, et vos droits.",
     ],
 
+    // Page des événements, quand un événement est à venir (sinon pages.events)
+    "next_event" => "Prochain événement : :title, :date. Événements de CBU Montréal : services du dimanche, conférences et activités.",
+
     // Pages des études bibliques : la description pour les moteurs de recherche (voir pages/bible-studies/show), puis le nom du site
     "study_description" => [
         "passage_series" => "Étude biblique sur :passage, série :series.",

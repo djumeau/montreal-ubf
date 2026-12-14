@@ -59,4 +59,16 @@ return [
     "share_help_paste" => "Collez l'adresse de la page d'accueil dans votre publication ou votre message (Facebook, WhatsApp, …); l'image apparaît d'elle-même :",
     "share_help_refresh" => "L'ancienne image s'affiche encore? Ces applications la gardent un certain temps. Pour Facebook, entrez l'adresse dans son outil de débogage du partage (developers.facebook.com/tools/debug) et demandez une nouvelle analyse.",
     "share_help_scope" => "Les autres pages qui n'ont pas leur propre image l'utilisent aussi. Les sites partenaires la reçoivent également, dans le flux JSON (/api/site), pour représenter notre site. Les événements du flux gardent leurs propres images (Gérer l'horaire).",
+
+    // Résultats de recherche et aperçus de liens
+    "site_text" => "Recherche et aperçus de liens",
+    "site_text_intro" => "Les mots qui présentent le site dans les résultats de Google et quand son adresse est collée sur les réseaux sociaux. L'image se choisit dans la bibliothèque d'images ci-dessus.",
+    "site_text_title_hint" => "Page d'accueil seulement. Il suit le nom du site : « :example ».",
+    "site_text_title_example" => "Étude biblique pour étudiants à Montréal",
+    "site_text_description_hint" => "Page d'accueil, et toute page sans description propre. Certaines applications ne montrent que l'image et le titre. Laissé vide, le texte en gris est utilisé.",
+    "site_title_en" => "Titre de la page d'accueil (anglais)",
+    "site_title_fr" => "Titre de la page d'accueil (français)",
+    "site_description_en" => "Description du site (anglais)",
+    "site_description_fr" => "Description du site (français)",
+    "site_text_saved" => "Titre et description enregistrés.",
 ];

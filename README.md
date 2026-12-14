@@ -95,7 +95,7 @@ Access depends on the user's role, from lowest to highest: Guest, User, Music, M
 | Manage Schedule | Events (Sunday services, Bible studies, activities), weekly copying, images and attachments, description and post-event summary ([docs/FEATURES.md](docs/FEATURES.md#event-descriptions-and-summaries)) |
 | Manage Inquiries | Messages from the contact form |
 | Manage Prayer Topics | Prayer topics and their order |
-| Manage Home Page | Hero slideshow images, and the slide used as the link-preview image ([docs/SEO.md](docs/SEO.md#the-seo-component)) |
+| Manage Home Page | Hero slideshow images, the slide used as the link-preview image, and the home page title and site description for search results and link previews ([docs/SEO.md](docs/SEO.md#the-seo-component)) |
 | Analytics | Visits and downloads, Admin and Elder ([docs/ANALYTICS.md](docs/ANALYTICS.md)) |
 | API Access | Tokens for partner websites reading the JSON API, Admin only ([docs/API.md](docs/API.md)) |
 

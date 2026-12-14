@@ -59,4 +59,16 @@ return [
     "share_help_paste" => "Paste the home page's address in your post or message (Facebook, WhatsApp, …); the picture appears by itself:",
     "share_help_refresh" => "Still seeing the old picture? These apps keep it for a while. For Facebook, enter the address in its Sharing Debugger (developers.facebook.com/tools/debug) and click \"Scrape Again\".",
     "share_help_scope" => "Other pages without a picture of their own use it too. Partner websites receive it too, in the JSON feed (/api/site), to represent our site. Events in the feed keep their own images (Manage Schedule).",
+
+    // Search results and link previews
+    "site_text" => "Search and Link Previews",
+    "site_text_intro" => "The words that present the site in Google's results and when its address is pasted on social media. The picture is chosen in the Image Library above.",
+    "site_text_title_hint" => "Home page only. It comes after the site's name: \":example\".",
+    "site_text_title_example" => "Bible study for students in Montreal",
+    "site_text_description_hint" => "Home page, and any page without its own description. Some apps show only the picture and the title. Left empty, the text in grey is used.",
+    "site_title_en" => "Home page title (English)",
+    "site_title_fr" => "Home page title (French)",
+    "site_description_en" => "Site description (English)",
+    "site_description_fr" => "Site description (French)",
+    "site_text_saved" => "Title and description saved.",
 ];

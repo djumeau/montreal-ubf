@@ -1,5 +1,6 @@
 @php
     use App\Support\HeroImages;
+    use App\Support\SiteText;
 
     $text = fn (string $key, array $replace = []) => __('dashboard/manage-home-page/index.' . $key, $replace);
 
@@ -366,6 +367,68 @@
                                 @endforeach
                             </div>
                         </div>
+
+                    </section>
+
+                    <!-- Search and Link Previews: the home page's title and the site's description, in both languages -->
+                    <section id="site-text" class="px-4 pb-4 space-y-4">
+
+                        <div>
+                            <h3 class="text-2xl font-bold text-slate-100">{{ $text('site_text') }}</h3>
+                            <p class="mt-1 text-sm text-slate-300">{{ $text('site_text_intro') }}</p>
+                        </div>
+
+                        <form action="{{ route('site-text.update') }}" method="POST" class="border border-slate-600 rounded-sm p-3">
+                            @csrf
+                            @method('PUT')
+
+                            <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                                @foreach (SiteText::MAX as $name => $max)
+                                    @foreach (SiteText::LANGUAGES as $language => $locale)
+                                        @php
+                                            $field = "{$name}_{$language}";
+                                            $error = $errors->saveSiteText->first($field);
+                                            $example = __('dashboard/manage-home-page/index.site_text_title_example', [], $locale);
+                                            $hint = $name === 'title'
+                                                ? $text('site_text_title_hint', ['example' => __('seo.site_name', [], $locale) . ' | ' . $example])
+                                                : $text('site_text_description_hint');
+                                        @endphp
+
+                                        <!-- The counter turns amber at the limit, where the field stops taking letters -->
+                                        <div x-data="{ value: @js(old($field, $siteText[$field]) ?? '') }">
+                                            <div class="flex items-baseline justify-between gap-3 mb-1 text-sm">
+                                                <label for="site_{{ $field }}" class="font-bold text-slate-100">{{ $text("site_{$field}") }}</label>
+                                                <span class="shrink-0 text-xs" :class="value.length >= {{ $max }} ? 'text-amber-300' : 'text-slate-400'"
+                                                    aria-hidden="true"><span x-text="value.length">0</span> / {{ $max }}</span>
+                                            </div>
+
+                                            @if ($name === 'title')
+                                                <input id="site_{{ $field }}" type="text" name="{{ $field }}" x-model="value" maxlength="{{ $max }}"
+                                                    lang="{{ $language }}" placeholder="{{ $example }}" aria-describedby="site_{{ $field }}_hint"
+                                                    class="w-full px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 bg-slate-800 border {{ $error ? 'border-red-500' : 'border-slate-500' }} rounded-sm">
+                                            @else
+                                                <textarea id="site_{{ $field }}" name="{{ $field }}" x-model="value" maxlength="{{ $max }}" rows="4"
+                                                    lang="{{ $language }}" placeholder="{{ __('seo.default_description', [], $locale) }}" aria-describedby="site_{{ $field }}_hint"
+                                                    class="w-full px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 bg-slate-800 border {{ $error ? 'border-red-500' : 'border-slate-500' }} rounded-sm"></textarea>
+                                            @endif
+
+                                            <p id="site_{{ $field }}_hint" class="text-xs text-slate-400">{{ $hint }}</p>
+
+                                            @if ($error)
+                                                <p class="text-xs text-red-500 mt-1">{{ $error }}</p>
+                                            @endif
+                                        </div>
+                                    @endforeach
+                                @endforeach
+                            </div>
+
+                            <div class="flex justify-end mt-3">
+                                <button type="submit"
+                                    class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium border border-white rounded-sm cursor-pointer">
+                                    <i class="fa-solid fa-floppy-disk mr-1" aria-hidden="true"></i>{{ __('dashboard/index.save') }}
+                                </button>
+                            </div>
+                        </form>
 
                     </section>
 

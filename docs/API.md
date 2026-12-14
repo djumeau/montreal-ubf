@@ -83,6 +83,7 @@ The site itself, for a card or a link on the partner site. Public, and the same 
 ```
 
 - `data` is a single object here, not a list.
+- `description` is the one written on **Manage Home Page → Search and Link Previews**, else the site's own text.
 - `image` is the slide chosen with **Use for link previews** on **Manage Home Page → Image Library**: the same picture Facebook and WhatsApp show. When none is chosen, it is the church photo.
 - The end of the image address (`?v=…`) changes when the picture does, so browsers fetch the new one. Use the address as received rather than copying it into a page.
 - `width` and `height` can be `null` if the image can't be measured.

@@ -17,6 +17,9 @@ return [
         "privacy" => "How Montreal UBF handles your personal information under Quebec's Law 25: what the site collects, why, and your rights.",
     ],
 
+    // Events page, when an event is coming up (else pages.events)
+    "next_event" => "Next event: :title, :date. Upcoming and past events of Montreal UBF: worship services, conferences and activities.",
+
     // Bible study pages: the search description (see pages/bible-studies/show), then the site's name
     "study_description" => [
         "passage_series" => "Bible study on :passage from the series :series.",

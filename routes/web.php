@@ -31,6 +31,7 @@ use App\Http\Controllers\PrayerTopicsController;
 use App\Http\Controllers\ScheduleController;
 
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\SiteTextController;
 use App\Http\Controllers\SwitchLanguageController;
 
 use App\Http\Controllers\GivingController;
@@ -167,12 +168,13 @@ Route::middleware('auth')->group(function () {
     });
 
     // Manage Home Page actions - Upload hero images (desktop / mobile), Delete a slide (both of its images),
-    // Use a slide as the image of link previews
+    // Use a slide as the image of link previews, Save the site's title and description (search results, link previews)
     Route::post('/manage-home-page/hero-images', [HeroImageController::class, 'store'])->name('hero-images.store');
     Route::delete('/manage-home-page/hero-images/{slide}', [HeroImageController::class, 'destroy'])
         ->where('slide', '[a-z0-9][a-z0-9-]*')->name('hero-images.destroy');
     Route::post('/manage-home-page/hero-images/{slide}/share', [HeroImageController::class, 'share'])
         ->where('slide', '[a-z0-9][a-z0-9-]*')->name('hero-images.share');
+    Route::put('/manage-home-page/site-text', [SiteTextController::class, 'update'])->name('site-text.update');
 
     // Manage Prayer Topics actions - Add, Edit, Move up / down, Delete
     Route::post('/manage-prayer-topics', [PrayerTopicsController::class, 'store'])->name('prayer-topics.store');

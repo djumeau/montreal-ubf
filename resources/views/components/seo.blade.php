@@ -1,5 +1,5 @@
 @props([
-    'title' => null, // Page title, without the site name; null on the home page
+    'title' => null, // Page title, without the site name; null on the home page (its own comes from Manage Home Page)
     'description' => null, // Plain text or HTML: tags are stripped and the text cut to about 160 characters
     'image' => null, // Path under public/ or a full URL, for link previews (Facebook, WhatsApp, …)
     'type' => 'website', // Open Graph type: website, article, …
@@ -14,10 +14,13 @@
     // Plain text, whether given as an attribute or as a <x-slot name="title"> (already escaped HTML)
     $title = \Illuminate\Support\Str::squish(html_entity_decode(strip_tags((string) $title), ENT_QUOTES)) ?: null;
 
-    $fullTitle = filled($title) ? $siteName . ' | ' . $title : $siteName;
+    // Home page: the words written on Manage Home Page follow the site's name
+    $titleEnd = $title ?? (request()->routeIs('home', 'home.en') ? \App\Support\SiteText::title() : null);
+
+    $fullTitle = filled($titleEnd) ? $siteName . ' | ' . $titleEnd : $siteName;
 
     $metaDescription = \Illuminate\Support\Str::of(
-        strip_tags(html_entity_decode((string) ($description ?: __('seo.default_description')))),
+        strip_tags(html_entity_decode((string) ($description ?: \App\Support\SiteText::description()))),
     )
         ->squish()
         ->limit(160, '…')
@@ -80,7 +83,7 @@
 {{-- Open Graph: link previews on Facebook, Messenger, WhatsApp, LinkedIn, iMessage, … --}}
     <meta property="og:site_name" content="{{ $siteName }}">
     <meta property="og:type" content="{{ $type }}">
-    <meta property="og:title" content="{{ $title ?: $siteName }}">
+    <meta property="og:title" content="{{ $title ?: $fullTitle }}">
     <meta property="og:description" content="{{ $metaDescription }}">
     <meta property="og:url" content="{{ $canonical }}">
     <meta property="og:image" content="{{ $imageUrl }}">

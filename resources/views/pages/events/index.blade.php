@@ -25,9 +25,17 @@
             $start->isoFormat('ddd ' . $timeFormat) . ($end ? ' – ' . $end->isoFormat($timeFormat) : ''),
         ];
     };
+
+    // Search results and link previews: the next event, else what the page lists. A long title is cut, not the date
+    $seoDescription = $nextEvent
+        ? __('seo.next_event', [
+            'title' => \Illuminate\Support\Str::limit($nextEvent->current_title, 40, '…'),
+            'date' => $nextEvent->start_date->isoFormat($dateFormat),
+        ])
+        : __('seo.pages.events');
 @endphp
 
-<x-layout :description="__('seo.pages.events')" class="bg-slate-900" textColor="text-ink">
+<x-layout :description="$seoDescription" class="bg-slate-900" textColor="text-ink">
 
     <x-slot name="title">{{ __('events/index.title') }}</x-slot>
 
