@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
+use App\Http\Middleware\NoIndex;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\TrackPageView;
 use App\Http\Middleware\UploadRedirect;
@@ -26,6 +27,13 @@ return Application::configure(basePath: dirname(__DIR__))
             SetLocale::class,
             UploadRedirect::class,
             TrackPageView::class, // Counts public page views after the response is sent (config/analytics.php)
+        ]);
+
+        // JSON API (routes/api.php): every response, errors included, stays out of search results.
+        // Prepended, not appended: Laravel moves the rate limit (throttle) ahead of the group's other middleware, so only
+        // the first one also wraps its "429 Too Many Requests"
+        $middleware->api(prepend: [
+            NoIndex::class,
         ]);
 
         // Pages that need an account send visitors to the login page in their language (/login or /connexion),

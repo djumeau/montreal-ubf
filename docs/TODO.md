@@ -76,6 +76,10 @@ Done so far: page titles and descriptions, link-preview image (Manage Home Page)
   - Skipped for now (2026-12-05): a summary field per study (database change); a "when we study it" list of dates
 - [x] **Monthly Search Console check**: a Claude scheduled task checks the live site on the 1st of each month at 9:00 and emails what to look at in Search Console (https://claude.ai/code/routines/trig_01RvkRbtY7GgzTaejiubvdsa). It reads the open items in this file.
 - [ ] **Main site** (https://www.university-bible-fellowship.ca): when it is rebuilt, link to the Montreal site.
+- [ ] **JSON API kept out of search results**: every `/api/...` response, errors included, sends `X-Robots-Tag: noindex` (`NoIndex` middleware, tests in `tests/Feature/Api/NoIndexTest.php`)
+  - [ ] Commit and deploy
+  - [ ] Check the live header: `curl -I https://montreal.university-bible-fellowship.ca/api/events` shows `X-Robots-Tag: noindex`
+- [ ] **Church details for Google (JSON-LD `Church`)** on the home page: name, address, image, Sunday service; later, the main site as its parent organization
 
 ## Public site
 
