@@ -17,7 +17,7 @@
 
     {{-- Date of the current version, in the page's language: "Last updated: December 9, 2026" / "Dernière mise à jour : le 9 décembre 2026".
          Change it with every edit of the policy (editing it also shows the consent banner again, see compliance-requirement) --}}
-    @php($lastUpdated = \Carbon\Carbon::parse('2026-12-09')->locale(app()->getLocale()))
+    @php($lastUpdated = \Carbon\Carbon::parse('2026-12-13')->locale(app()->getLocale()))
     <p class="text-xs italic text-slate-100 mb-2">
         {{ __('home/index.privacy.last_updated', ['date' => $lastUpdated->isoFormat($isFrench ? 'D MMMM YYYY' : 'MMMM D, YYYY')]) }}
     </p>
