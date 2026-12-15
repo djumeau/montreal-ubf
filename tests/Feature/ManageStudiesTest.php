@@ -159,6 +159,30 @@ class ManageStudiesTest extends TestCase
         $this->assertStringEndsWith('sq.webp?v=' . $study->updated_at->timestamp, $study->imageUrl('square'));
     }
 
+    public function test_replacing_an_image_with_the_same_file_name_changes_its_url_version(): void
+    {
+        $study = $this->studyWithImages();
+        $study->update(['image_links' => ['square' => 'sq.webp'] + $study->image_links]);
+        $before = $study->imageUrl('square');
+
+        $this->travel(5)->minutes();
+
+        // Same name as before and no other change: image_links stays the same, yet the URL must change
+        $this->actingAs($this->admin)
+            ->from('/manage-studies')
+            ->put(route('study.update', $study), [
+                'study_series_id' => $this->series->id,
+                'book_id' => $this->john->id,
+                'bible_passage' => '3:1-21',
+                'title_en' => $study->title_en,
+                'title_fr' => $study->title_fr,
+                'square' => UploadedFile::fake()->image('sq.jpg'),
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertNotSame($before, $study->refresh()->imageUrl('square'));
+    }
+
     public function test_update_with_all_fields_empty_is_allowed(): void
     {
         $study = $this->studyWithImages();

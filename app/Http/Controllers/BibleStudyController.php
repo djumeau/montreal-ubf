@@ -153,6 +153,13 @@ class BibleStudyController extends Controller
         $study->moveDocumentsFrom($oldDocumentDirectory);
 
         $study->image_links = $this->storeImages($request, $study);
+
+        // A replacement with the same file name leaves image_links unchanged, so nothing would be saved and
+        // updated_at (the "?v=" in imageUrl()) would stay put: browsers would keep showing the old image
+        if (collect(self::IMAGE_TYPES)->contains(fn ($type) => $request->hasFile($type))) {
+            $study->updated_at = $study->freshTimestamp();
+        }
+
         $study->save();
 
         return back()->with('status', __('dashboard/manage-studies/index.study_updated', ['name' => $this->displayName($study)]));
