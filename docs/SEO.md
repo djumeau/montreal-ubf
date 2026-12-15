@@ -29,6 +29,12 @@ The address decides the language: each public page has an English and a French a
 
 `/sitemap.xml` (`SitemapController`, [resources/views/sitemap.blade.php](../resources/views/sitemap.blade.php)) is built on each request: the public pages, public events and Bible studies with a question sheet, each in both languages with its other language's address. [public/robots.txt](../public/robots.txt) lets every crawler in and gives the sitemap's address.
 
+## JSON API
+
+The JSON API (`/api/events`, `/api/prayer-topics`, `/api/site`, see [API.md](API.md)) is for partner sites, not for search results: every response, errors included, sends `X-Robots-Tag: noindex` ([NoIndex middleware](../app/Http/Middleware/NoIndex.php), on the `api` group in [bootstrap/app.php](../bootstrap/app.php)). Google learns about the events from the JSON-LD of the event pages instead, built from the same data.
+
+`robots.txt` doesn't block `/api/` on purpose: a blocked address is never fetched, so Google wouldn't see the header, and it can still be listed (without a description) when another site links to it.
+
 ## Event pages
 
 Public events (minimum profile Guest) are indexed; their description comes from the event's description (written in Manage Schedule), and `Event::structuredData()` gives Google their dates, place (the church's address when an event has no location), images, description and organizer. Events for members only are `noindex`.
