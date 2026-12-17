@@ -55,6 +55,28 @@ return [
     "schedule_week_skipped" => "{1} Non copié, un événement existe déjà au même jour et à la même heure : :events.|[2,*] Non copiés, des événements existent déjà au même jour et à la même heure : :events.",
     "schedule_event_overlaps" => "Remarque : cet événement a lieu en même temps que :events.",
 
+    // Import Calendar Events modal (Google Calendar)
+    "import_events" => "Importer du calendrier",
+    "import_visible_to" => "Visible par :",
+    "import_refresh" => "Interroger Google Agenda de nouveau",
+    "import_loading" => "Lecture de Google Agenda…",
+    "import_retry" => "Réessayer",
+    "import_none" => "Aucun événement dans Google Agenda cette semaine.",
+    "import_all_day" => "Toute la journée",
+    "import_set_time" => "Ajouté à 9 h 00 : réglez l'heure ensuite.",
+    "import_same_time" => "En même temps que :",
+    "import_same_day" => "Le même jour que :",
+    "import_added" => "Ajouté",
+    "import_add" => "Ajouter au site",
+    "import_remove" => "Retirer du site",
+    "import_remove_confirm" => "Retirer du site ?",
+    "import_hint" => "Une fois ajouté, cliquez sur un événement de l'horaire pour le modifier. Google Agenda n'est jamais modifié.",
+    "import_not_found" => "Cet événement n'est plus dans Google Agenda. Actualisez la liste.",
+    "import_not_configured" => "Google Agenda n'est pas encore relié au site.",
+    "import_unreachable" => "Impossible de joindre Google Agenda.",
+    "import_failed" => "Une erreur est survenue. Veuillez réessayer.",
+    "import_expired" => "Votre session a expiré. Rechargez la page.",
+
     // Attachments and Images modal
     "manage_files" => "Pièces jointes et images",
     "edit_event" => "Modifier l'événement",

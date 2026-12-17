@@ -55,6 +55,28 @@ return [
     "schedule_week_skipped" => "{1} Not copied, an event already exists at the same day and time: :events.|[2,*] Not copied, events already exist at the same day and time: :events.",
     "schedule_event_overlaps" => "Note: this event is at the same time as :events.",
 
+    // Import Calendar Events modal (Google Calendar)
+    "import_events" => "Import Calendar Events",
+    "import_visible_to" => "Visible to:",
+    "import_refresh" => "Ask Google Calendar again",
+    "import_loading" => "Reading Google Calendar…",
+    "import_retry" => "Try again",
+    "import_none" => "No events in Google Calendar this week.",
+    "import_all_day" => "All day",
+    "import_set_time" => "Added at 9:00 AM: set the time afterwards.",
+    "import_same_time" => "Same time as:",
+    "import_same_day" => "Same day as:",
+    "import_added" => "Added",
+    "import_add" => "Add to the website",
+    "import_remove" => "Remove from the website",
+    "import_remove_confirm" => "Remove from the website?",
+    "import_hint" => "Once added, click on an event in the schedule to edit it. Google Calendar is never changed.",
+    "import_not_found" => "This event is no longer in Google Calendar. Refresh the list.",
+    "import_not_configured" => "Google Calendar isn't connected to the website yet.",
+    "import_unreachable" => "Google Calendar could not be reached.",
+    "import_failed" => "Something went wrong. Please try again.",
+    "import_expired" => "Your session has expired. Reload the page.",
+
     // Attachments and Images modal
     "manage_files" => "Attachments and Images",
     "edit_event" => "Edit Event",

@@ -184,6 +184,113 @@ Alpine.data("richText", (initial = "") => ({
     },
 }));
 
+// Import Calendar Events modal of Manage Schedule (manage-schedule::import-modal): asks the site for a week of the ministry's
+// Google Calendar, then adds or removes one event at a time. Every answer holds the whole week again, since adding one event
+// can put another in conflict. Closing after a change reloads the page on that week
+Alpine.data("importCalendar", (config) => ({
+    open: false,
+    loading: false,
+    date: null, // Day of the week asked for (null: next week)
+    week: null, // { start, previous, next, label } of the week shown
+    rows: [],
+    error: null, // The week could not be read
+    failed: null, // { id, message } of the last event that could not be added or removed
+    confirming: null, // Event whose trash can was clicked: asks before removing it
+    busy: null, // Event being added or removed: one at a time
+    changedWeek: null, // Last week changed: shown when the modal closes
+    profile: config.profile,
+
+    show() {
+        this.open = true;
+        this.$nextTick(() => this.$refs.close.focus());
+        this.load(null);
+    },
+
+    close() {
+        if (!this.open || this.busy !== null) return;
+        this.open = false;
+
+        if (this.changedWeek) {
+            window.location.href = window.location.pathname + "?" + new URLSearchParams({ view: config.view, date: this.changedWeek });
+        }
+    },
+
+    get days() {
+        const days = [];
+        this.rows.forEach((row) => {
+            if (days.at(-1)?.name !== row.day) days.push({ name: row.day, rows: [] });
+            days.at(-1).rows.push(row);
+        });
+        return days;
+    },
+
+    async load(date, refresh = false) {
+        if (this.loading || this.busy !== null) return;
+        this.date = date;
+        this.loading = true;
+        this.error = this.failed = this.confirming = null;
+
+        const query = new URLSearchParams({ ...(date && { date }), ...(refresh && { refresh: 1 }) });
+        try {
+            this.receive(await this.request(config.url + "?" + query));
+        } catch (error) {
+            this.error = error.message;
+        } finally {
+            this.loading = false;
+        }
+    },
+
+    add(row) {
+        return this.change(row, config.url, { google_event_id: row.google_event_id, minimum_profile: this.profile });
+    },
+
+    remove(row) {
+        return this.change(row, row.destroy_url, { _method: "DELETE" });
+    },
+
+    async change(row, url, data) {
+        if (this.busy !== null) return;
+        this.busy = row.google_event_id;
+        this.failed = this.confirming = null;
+
+        try {
+            this.receive(await this.request(url, { ...data, date: this.week.start }));
+            this.changedWeek = this.week.start;
+        } catch (error) {
+            this.failed = { id: row.google_event_id, message: error.message };
+        } finally {
+            this.busy = null;
+        }
+    },
+
+    receive(data) {
+        this.week = data.week;
+        this.date = data.week.start;
+        this.rows = data.rows;
+    },
+
+    // GET, or POST with data. Anything but a good answer throws an error with a message to show
+    async request(url, data = null) {
+        let response, body;
+        try {
+            response = await fetch(url, {
+                method: data ? "POST" : "GET",
+                headers: { Accept: "application/json", "Content-Type": "application/json", "X-CSRF-TOKEN": config.token },
+                body: data ? JSON.stringify(data) : undefined,
+            });
+            body = await response.json();
+        } catch (e) {
+            throw new Error(config.text.failed); // No connection, or not an answer of the site's own
+        }
+
+        if ([401, 419].includes(response.status)) throw new Error(config.text.expired);
+        // The site's own messages: not allowed, no longer in the calendar, Google can't be reached
+        if (!response.ok) throw new Error(([403, 404, 502].includes(response.status) && body.message) || config.text.failed);
+
+        return body;
+    },
+}));
+
 // Dashboard uploads (see the upload-progress component): the page sends the form itself to show how much of it has gone,
 // then goes where the server sends it (UploadRedirect middleware), and that page shows the usual status message or errors.
 // A form uses it with @submit.prevent="$store.upload.send($el)"; its buttons with :disabled="$store.upload.uploading". One upload at a time

@@ -608,6 +608,8 @@
 
             <x-manage-schedule::text-modal :bag="$textErrors" />
 
+            <x-manage-schedule::import-modal :view="$view" />
+
         @endif
 
     </div>

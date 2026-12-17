@@ -63,6 +63,7 @@ The details live in [docs](docs):
 | File | What it covers |
 |---|---|
 | [docs/FEATURES.md](docs/FEATURES.md) | How some features work in detail: Bible study pages, event descriptions and summaries |
+| [docs/Features - Import Next Week's calendar events.md](<docs/Features - Import Next Week's calendar events.md>) | Import Calendar Events (Manage Schedule): connecting Google Calendar, how events are added |
 | [docs/SEO.md](docs/SEO.md) | Search engines and link previews: the `seo` component, the sitemap, Google's data (JSON-LD), Search Console, domains, page speed |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Updating the live site, the maintenance routes, the cron job for scheduled tasks |
 | [docs/ANALYTICS.md](docs/ANALYTICS.md) | Running the site's own analytics: settings, location databases, bot filtering |

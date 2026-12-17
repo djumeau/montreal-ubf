@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\LoginController;
 
 use App\Http\Controllers\AnalyticsController;
+use App\Http\Controllers\CalendarImportController;
 use App\Http\Controllers\ApiClientController;
 use App\Http\Controllers\PageViewSignalController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -215,6 +216,13 @@ Route::middleware('auth')->group(function () {
     Route::put('/manage-schedule/{event}', [ScheduleController::class, 'update'])->name('schedule.update');
     Route::put('/manage-schedule/{event}/text', [ScheduleController::class, 'updateText'])->name('schedule.text.update');
     Route::delete('/manage-schedule/{event}', [ScheduleController::class, 'destroy'])->name('schedule.destroy');
+
+    // Manage Schedule, Import Calendar Events modal (JSON) - List a week of the Google Calendar, Add an event, Remove an imported one
+    Route::middleware('throttle:60,1')->group(function () {
+        Route::get('/manage-schedule/google-calendar', [CalendarImportController::class, 'index'])->name('calendar-import.index');
+        Route::post('/manage-schedule/google-calendar', [CalendarImportController::class, 'store'])->name('calendar-import.store');
+        Route::delete('/manage-schedule/google-calendar/{event}', [CalendarImportController::class, 'destroy'])->name('calendar-import.destroy');
+    });
 
     // Manage Schedule attachments and images actions - Upload, Delete
     Route::post('/manage-schedule/{event}/attachments', [EventAttachmentController::class, 'store'])->name('event-attachments.store');

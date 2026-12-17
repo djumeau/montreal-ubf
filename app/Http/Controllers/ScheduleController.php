@@ -175,8 +175,9 @@ class ScheduleController extends Controller
                 continue;
             }
 
-            // Images and attachments stay with the original: their folders are named after its start date
-            $copy = $event->replicate(['images']);
+            // Images and attachments stay with the original: their folders are named after its start date.
+            // So does the Google Calendar entry: the copy isn't that one
+            $copy = $event->replicate(['images', 'google_event_id']);
             $copy->start_date = $startDate;
             $copy->end_date = $event->end_date?->copy()->addWeek();
             $copy->save();
@@ -352,7 +353,7 @@ class ScheduleController extends Controller
         $previous = $start->copy()->subWeek();
         $next = $start->copy()->addWeek();
 
-        $rangeLabel = $this->weekLabel($start, $end);
+        $rangeLabel = self::weekLabel($start, $end);
 
         return compact('view', 'start', 'end', 'previous', 'next', 'rangeLabel');
     }
@@ -361,7 +362,7 @@ class ScheduleController extends Controller
      * Week range in the current language, shortest form that stays clear, e.g.
      * "21 – 27 septembre 2026", "28 sept. – 4 oct. 2026", "29 déc. 2026 – 4 janv. 2027".
      */
-    private function weekLabel(Carbon $start, Carbon $end): string
+    public static function weekLabel(Carbon $start, Carbon $end): string
     {
         $key = match (true) {
             $start->isSameMonth($end) => 'range_same_month',

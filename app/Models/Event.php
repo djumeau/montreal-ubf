@@ -34,6 +34,7 @@ class Event extends Model
     public const LOCAL_TIMEZONE = 'America/Toronto';
 
     protected $fillable = [
+        'google_event_id', // Google Calendar entry it was imported from (null: made by hand)
         'title_en',
         'title_fr',
         'images',

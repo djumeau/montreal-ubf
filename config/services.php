@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // Manage Schedule, Import Calendar Events: the calendar, and the JSON key of the service account it is shared with
+    // (a path on the private disk, storage/app/private)
+    'google_calendar' => [
+        'id' => env('GOOGLE_CALENDAR_ID'),
+        'credentials' => env('GOOGLE_CALENDAR_CREDENTIALS', 'google/calendar.json'),
+    ],
+
 ];

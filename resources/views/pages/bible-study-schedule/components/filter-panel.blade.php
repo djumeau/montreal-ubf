@@ -226,6 +226,13 @@
                     </div>
                 </template>
             </form>
+
+            <!-- Opens the Import Calendar Events modal of the page (manage-schedule::import-modal); icon only on phones -->
+            <button type="button" x-data @click="$dispatch('open-import')" class="{{ $buttonClass }} border-white! cursor-pointer" aria-haspopup="dialog"
+                aria-label="{{ __('dashboard/manage-study-schedule/index.import_events') }}" title="{{ __('dashboard/manage-study-schedule/index.import_events') }}">
+                <i class="fa-solid fa-calendar-plus" aria-hidden="true"></i>
+                <span class="max-lg:hidden">{{ __('dashboard/manage-study-schedule/index.import_events') }}</span>
+            </button>
         @endif
     </div>
 

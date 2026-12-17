@@ -46,16 +46,19 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => route(__('nav.login.name')));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Addresses answering errors in JSON: the API, and the requests of the Import Calendar Events modal (Manage Schedule)
+        $jsonPaths = ['api/*', 'manage-schedule/google-calendar*'];
+
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*'),
+            fn (Request $request) => $request->is($jsonPaths),
         );
 
         // Form sent after the session expired (the "419 Page Expired" error): back to the login page with a message,
         // and back to the page the form was on once logged in. Still logged in (the page was just left open too long):
         // back to that page with a fresh form. Dashboard uploads (X-Upload-Progress) get the address to go to, as UploadRedirect does
         // (Laravel hands it over as a 419 HttpException wrapping the TokenMismatchException)
-        $exceptions->render(function (HttpException $e, Request $request) {
-            if (! $e->getPrevious() instanceof TokenMismatchException || $request->is('api/*')) {
+        $exceptions->render(function (HttpException $e, Request $request) use ($jsonPaths) {
+            if (! $e->getPrevious() instanceof TokenMismatchException || $request->is($jsonPaths)) {
                 return null;
             }
 
