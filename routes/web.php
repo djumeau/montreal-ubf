@@ -173,6 +173,7 @@ Route::middleware('auth')->group(function () {
     // (clear the caches, run the migrations not yet run) - see docs/DEPLOYMENT.md. One address in both languages
     Route::middleware('can:use-maintenance')->group(function () {
         Route::get('/maintenance', [MaintenanceController::class, 'index'])->name('maintenance');
+        Route::get('/maintenance/features.docx', [MaintenanceController::class, 'downloadFeatures'])->middleware('throttle:20,1')->name('maintenance.features');
         Route::post('/maintenance/clear-caches', [MaintenanceController::class, 'clearCaches'])->middleware('throttle:10,1')->name('maintenance.clear-caches');
         Route::post('/maintenance/migrate', [MaintenanceController::class, 'migrate'])->middleware('throttle:10,1')->name('maintenance.migrate');
     });

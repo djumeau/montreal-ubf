@@ -76,8 +76,13 @@
 
     <!-- Administrators only: clear the caches and run the migrations after a deploy -->
     @can('use-maintenance')
+        <!-- Badge: live features handling personal data that the Privacy Policy doesn't describe yet (config/site-features.php) -->
+        @php($privacyFlags = \App\Support\SiteFeatures::needingPrivacyUpdate()->count())
         <x-feature-button :url="__('nav.maintenance.url')" :isActive="$isMaintenanceActive"
-            icon="fa-screwdriver-wrench">{{ __('nav.maintenance.title') }}</x-feature-button>
+            icon="fa-screwdriver-wrench">{{ __('nav.maintenance.title') }}@if ($privacyFlags > 0)
+                <span class="ml-1 px-1.5 py-0.5 rounded-sm bg-amber-400 text-slate-900 text-xs font-bold" data-test="privacy-badge"
+                    title="{{ __('dashboard/maintenance/index.sidebar_badge') }}"><i class="fa-solid fa-shield-halved mr-0.5"></i>{{ $privacyFlags }}</span>
+            @endif</x-feature-button>
     @endcan
 
 </nav>

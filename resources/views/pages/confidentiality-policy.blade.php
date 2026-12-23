@@ -16,8 +16,9 @@
     </x-slot>
 
     {{-- Date of the current version, in the page's language: "Last updated: December 9, 2026" / "Dernière mise à jour : le 9 décembre 2026".
-         Change it with every edit of the policy (editing it also shows the consent banner again, see compliance-requirement) --}}
-    @php($lastUpdated = \Carbon\Carbon::parse('2026-12-13')->locale(app()->getLocale()))
+         Change it (config/site-features.php, privacy_policy_updated) with every edit of the policy: it also clears the
+         "update needed" flags on the dashboard's Maintenance page (editing the text shows the consent banner again, see compliance-requirement) --}}
+    @php($lastUpdated = \App\Support\SiteFeatures::privacyPolicyUpdated()->locale(app()->getLocale()))
     <p class="text-xs italic text-slate-100 mb-2">
         {{ __('home/index.privacy.last_updated', ['date' => $lastUpdated->isoFormat($isFrench ? 'D MMMM YYYY' : 'MMMM D, YYYY')]) }}
     </p>
