@@ -94,4 +94,9 @@ return [
                         "name" => "acces-api",
                  ],
 
+    "maintenance" => [ "title" => "Maintenance",
+                        "url" => "/maintenance",
+                        "name" => "maintenance",
+                 ],
+
 ];

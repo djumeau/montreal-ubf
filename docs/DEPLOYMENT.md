@@ -9,13 +9,14 @@ Production runs on shared cPanel hosting with no SSH access:
    - after `composer update`: run `composer install --no-dev --optimize-autoloader`, zip `vendor/`, then run `composer install` to restore dev tools locally;
    - after any CSS/JS or Blade class change: `npm run build`, then zip `public/build/`.
    - Zip with `tar -a -cf name.zip *` from **inside** the folder, and extract the zip **inside** the matching folder on the server.
-3. Log in, then visit `/clear-all` to clear Laravel's caches.
+3. Log in, then in the dashboard open **Maintenance** and click **Clear caches** (or visit `/clear-all`). If a new migration was deployed, back up the database, then click **Run migrations**.
 
 ## Maintenance routes
 
 [routes/web.php](../routes/web.php) has a few helper routes that run Artisan over HTTP, since the server has no shell:
 
-- `/clear-all`: always on, signed-in users only; clears caches (`optimize:clear`).
+- **Dashboard → Maintenance** (`/maintenance`, Admin only): a **Clear caches** button (`optimize:clear`) and a **Run migrations** button (`config:clear` then `migrate --force`), which is disabled while every migration has run and lists the ones waiting when a new file is deployed. The migration status is shown below. Back up the database before running migrations. This replaces uncommenting `/run-migrations` for an ordinary deploy.
+- `/clear-all`: always on, signed-in users only; clears caches (`optimize:clear`). Kept as a fallback when a dashboard page won't load after a deploy.
 - `/migration-status`: always on, signed-in users only; lists migrations as Ran / Pending.
 - `/optimize-images`: always on, Admin only; recompresses the images already on the site (`images:optimize`). It reports what it would do; with `?apply=1` it does the heaviest 15 (reload until none are left), keeping the originals in `storage/app/private/image-backups`, to delete once the images are checked.
 - `/run-migrations`, `/run-seeders`, `/fresh-migrations`, `/reset-migrations`, `/repair-storage` and the seeder routes: in a commented-out block. Uncomment only for the one deploy that needs them, then comment them out again. **`/run-seeders`, `/fresh-migrations` and `/reset-migrations` wipe live data**, and some of these routes don't require sign-in. The event seeder only loaded the first events when the site was set up; running it again would replace every event.

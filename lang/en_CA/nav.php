@@ -92,4 +92,9 @@ return [
                         "name" => "api-access",
                  ],
 
+    "maintenance" => [ "title" => "Maintenance",
+                        "url" => "/maintenance",
+                        "name" => "maintenance",
+                 ],
+
 ];

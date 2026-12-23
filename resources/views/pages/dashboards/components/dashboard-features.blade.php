@@ -24,6 +24,8 @@
 
     $isApiAccessActive = request()->routeIs('api-access', 'api-access.*', 'acces-api');
 
+    $isMaintenanceActive = request()->routeIs('maintenance', 'maintenance.*');
+
     // Manage Inquiries button: "(total - N new)"; new = not read yet (no follow-up, or one without a read date)
     if (auth()->user()->canManageRoles()) {
         $inquiryCount = \App\Models\Inquiry::count();
@@ -70,6 +72,12 @@
     @can('manage-api-clients')
         <x-feature-button :url="__('nav.api-access.url')" :isActive="$isApiAccessActive"
             icon="fa-key">{{ __('nav.api-access.title') }}</x-feature-button>
+    @endcan
+
+    <!-- Administrators only: clear the caches and run the migrations after a deploy -->
+    @can('use-maintenance')
+        <x-feature-button :url="__('nav.maintenance.url')" :isActive="$isMaintenanceActive"
+            icon="fa-screwdriver-wrench">{{ __('nav.maintenance.title') }}</x-feature-button>
     @endcan
 
 </nav>

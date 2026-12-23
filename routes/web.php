@@ -28,6 +28,7 @@ use App\Http\Controllers\HeroImageController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventAttachmentController;
 use App\Http\Controllers\InquiryController;
+use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\PrayerTopicsController;
 use App\Http\Controllers\ScheduleController;
 
@@ -166,6 +167,14 @@ Route::middleware('auth')->group(function () {
         Route::post('/api-access', [ApiClientController::class, 'store'])->middleware('throttle:10,1')->name('api-access.store');
         Route::delete('/api-access/{apiClient}', [ApiClientController::class, 'destroy'])->name('api-access.destroy');
         Route::get('/acces-api', [ApiClientController::class, 'index'])->name('acces-api'); // fr_CA
+    });
+
+    // Maintenance (Administrators only): the host has no SSH, so a deploy's Artisan steps run from these buttons
+    // (clear the caches, run the migrations not yet run) - see docs/DEPLOYMENT.md. One address in both languages
+    Route::middleware('can:use-maintenance')->group(function () {
+        Route::get('/maintenance', [MaintenanceController::class, 'index'])->name('maintenance');
+        Route::post('/maintenance/clear-caches', [MaintenanceController::class, 'clearCaches'])->middleware('throttle:10,1')->name('maintenance.clear-caches');
+        Route::post('/maintenance/migrate', [MaintenanceController::class, 'migrate'])->middleware('throttle:10,1')->name('maintenance.migrate');
     });
 
     // Manage Home Page actions - Upload hero images (desktop / mobile), Delete a slide (both of its images),

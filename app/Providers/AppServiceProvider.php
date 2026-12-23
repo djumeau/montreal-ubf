@@ -42,6 +42,9 @@ class AppServiceProvider extends ServiceProvider
         // API Access (tokens for partner websites reading the JSON API): Administrators only
         Gate::define('manage-api-clients', fn (User $user) => $user->isAdmin());
 
+        // Maintenance page (clear the caches, run the migrations after a deploy): Administrators only
+        Gate::define('use-maintenance', fn (User $user) => $user->isAdmin());
+
         // Components kept with the Analytics dashboard page, e.g. <x-analytics::bar-list :rows="$rows" />
         Blade::anonymousComponentPath(resource_path('views/pages/dashboards/analytics'), 'analytics');
 
