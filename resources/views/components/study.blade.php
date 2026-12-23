@@ -18,12 +18,12 @@
 
 <!-- Bible Study Section (mobile image below md:, desktop image from md: up) -->
 
-<section {{ $attributes->merge(['class' => 'theme-fixed relative bg-cover bg-center bg-no-repeat min-h-75 md:min-h-95 bg-(image:--study-bg-mobile) md:bg-(image:--study-bg-desktop)']) }}
+<section {{ $attributes->merge(['class' => 'theme-fixed relative flex items-center bg-cover bg-center bg-no-repeat min-h-75 md:min-h-95 bg-(image:--study-bg-mobile) md:bg-(image:--study-bg-desktop)']) }}
     style="--study-bg-mobile: url('{{ $study->imageUrl('mobile') }}'); --study-bg-desktop: url('{{ $study->imageUrl('desktop') }}');">
 
     <div class="overlay bg-slate-900/60"></div>
 
-    <div class="flex flex-col mx-auto text-center z-10">
+    <div class="flex flex-col w-full mx-auto text-center z-10">
 
         <!-- Top Left Badge: Study Series -->
 
@@ -31,18 +31,18 @@
             @if ($heading) {{ $heading }} @else {{ __('home/study.heading') }} @endif
         </div>
 
-        <!-- Main Content Cluster (padding, not a translate, so the section grows with its content) -->
-        <div class="flex-col text-center pt-12 md:pt-18 pb-6 md:pb-8 px-4 z-10">
+        <!-- Main Content Cluster: centered in the image from md: up (equal padding, clear of the badge); padding, not a translate, so the section grows with its content -->
+        <div class="flex-col text-center pt-20 pb-6 md:py-18 px-4 z-10">
 
-            <!-- Series Title (a study can have no series, e.g. after its series was deleted) -->
+            <!-- Series Title, kept discreet: the study title is the main line (a study can have no series, e.g. after its series was deleted) -->
             @if ($study->series)
-                <h2 class="text-4xl md:text-6xl font-serif italic font-normal tracking-wide drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] text-white">
+                <h2 class="text-lg md:text-2xl font-serif italic font-normal tracking-wide drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] text-amber-50/80">
                     {{ $study->series->current_name }}
                 </h2>
             @endif
 
             <!-- Date Stamp -->
-            <p class="font-sans text-xs md:text-base tracking-wider text-white mt-4">
+            <p class="font-sans text-xs md:text-base tracking-wider text-white mt-2">
                 {{ $formattedDate }}
             </p>
 
@@ -57,7 +57,7 @@
             </p>
 
             <!-- Question Sheets: stacked on mobile, one line from md: up -->
-            <div id="download-links" class="flex flex-col md:flex-row md:justify-center gap-2 md:gap-6 font-sans text-sm md:text-base mb-5 text-white/90">
+            <div id="download-links" class="flex flex-col md:flex-row md:justify-center gap-2 md:gap-6 font-sans text-sm md:text-base mb-5 md:mb-0 text-white/90">
 
                 @foreach($questionSheets as $sheet)
                 <a href="{{ route('attachments.show', $sheet) }}" target="_blank">
