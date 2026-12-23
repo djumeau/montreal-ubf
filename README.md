@@ -99,6 +99,7 @@ Access depends on the user's role, from lowest to highest: Guest, User, Music, M
 | Manage Home Page | Hero slideshow images, the slide used as the link-preview image, and the home page title, site description and picture description for search results and link previews ([docs/SEO.md](docs/SEO.md#the-seo-component)) |
 | Analytics | Visits and downloads, Admin and Elder ([docs/ANALYTICS.md](docs/ANALYTICS.md)) |
 | API Access | Tokens for partner websites reading the JSON API, Admin only ([docs/API.md](docs/API.md)) |
+| Maintenance | Clear caches and run migrations after a deploy, the site's features with a Word download, and a flag when the Privacy Policy needs updating, Admin only ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)) |
 
 ## Project Structure Notes
 
@@ -118,4 +119,4 @@ Access depends on the user's role, from lowest to highest: Guest, User, Music, M
 
 ## Deployment
 
-Production runs on shared cPanel hosting with no SSH access. In short: push to GitHub, click **Update from Remote** in cPanel → Git Version Control, upload `public/build/` (or `vendor/`) when it changed, then visit `/clear-all`. The full steps, the maintenance routes and the cron job are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Production runs on shared cPanel hosting with no SSH access. In short: push to GitHub, click **Update from Remote** in cPanel → Git Version Control, upload `public/build/` (or `vendor/`) when it changed, then click **Clear caches** (and **Run migrations** when a migration was deployed) on the dashboard's Maintenance page, or visit `/clear-all`. The full steps, the maintenance routes and the cron job are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
